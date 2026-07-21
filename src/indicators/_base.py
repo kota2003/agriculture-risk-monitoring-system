@@ -209,7 +209,7 @@ def load_silo_year(variable: str, year: int) -> xr.DataArray:
     ------
     FileNotFoundError if the processed file does not exist.
     """
-    nc_path = SILO_PROCESSED_DIR / variable / f"{year}.nc"
+    nc_path = SILO_PROCESSED_DIR / variable / f"{year}.{variable}.nc"
     if not nc_path.exists():
         raise FileNotFoundError(f"SILO processed file not found: {nc_path}")
     ds = xr.open_dataset(nc_path)
