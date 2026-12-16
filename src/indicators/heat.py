@@ -36,7 +36,10 @@ EHF reference (planned):
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
+import pandas as pd
 import xarray as xr
 
 from src.indicators._base import (
@@ -296,52 +299,197 @@ def gdd_timeseries_cells(
     return result[["year", "lat", "lon", "aagis_code", "gdd_season"]]
 
 
+# ---------------------------------------------------------------------------
+# EHF memory model (Phase 04 s05 repair)
+# ---------------------------------------------------------------------------
+#
+# The masked SILO files carry the full continental grid (681 x 841 cells), of
+# which only the broadacre cropping cells (28,577 at t005) are finite.  The
+# original implementation materialised full-grid float64 arrays for every
+# baseline year (~45 GB for T90) and looped over days on the full grid, which
+# raised MemoryError on real data.  All EHF work is now done on a
+# (n_days, n_cells) float32 matrix of the finite cells only, with time read in
+# chunks; results are scattered back onto the (lat, lon) grid (NaN elsewhere).
+#
+# Definitions are unchanged by this repair (pooled-baseline percentile T90;
+# EHF = max(1, EHI_accl) x EHI_sig; heatwave day = EHF > 0).  The one
+# behavioural change: a cell whose T_mean is NaN now yields NaN EHF instead of
+# 0.0 (the old grid-wide loop wrote 0.0 into masked cells).
+
+_READ_CHUNK_DAYS: int = 73  # matches the SILO NetCDF time-chunk size
+_PCTL_CELL_CHUNK: int = 2000
+
+
+def _finite_cell_index(variable: str, year: int) -> np.ndarray:
+    """Flat (lat*lon) indices of cells with any finite value in one SILO year."""
+    da = load_silo_year(variable, year)
+    nlat, nlon = da.sizes["lat"], da.sizes["lon"]
+    finite = np.zeros(nlat * nlon, dtype=bool)
+    for start in range(0, da.sizes["time"], _READ_CHUNK_DAYS):
+        block = np.asarray(da.isel(time=slice(start, start + _READ_CHUNK_DAYS)).values)
+        finite |= np.isfinite(block.reshape(block.shape[0], -1)).any(axis=0)
+    return np.flatnonzero(finite)
+
+
+def _tmean_cells(year: int, flat_idx: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Daily T_mean (°C) at the given flat cell indices.
+
+    Returns (values, times): values has shape (n_days, n_cells), float32.
+    Time is read in chunks so a full-year float64 grid is never held.
+    """
+    tmax = load_silo_year(TMAX, year)
+    tmin = load_silo_year(TMIN, year)
+    n_days = tmax.sizes["time"]
+    out = np.empty((n_days, flat_idx.size), dtype=np.float32)
+    for start in range(0, n_days, _READ_CHUNK_DAYS):
+        sl = slice(start, start + _READ_CHUNK_DAYS)
+        hi = np.asarray(tmax.isel(time=sl).values)
+        lo = np.asarray(tmin.isel(time=sl).values)
+        n = hi.shape[0]
+        out[start : start + n] = (
+            hi.reshape(n, -1)[:, flat_idx] + lo.reshape(n, -1)[:, flat_idx]
+        ) / 2.0
+    return out, tmax.time.values
+
+
+def _scatter_to_grid(
+    values: np.ndarray, flat_idx: np.ndarray, nlat: int, nlon: int
+) -> np.ndarray:
+    """Place (..., n_cells) values onto a (..., nlat, nlon) grid, NaN elsewhere."""
+    lead = values.shape[:-1]
+    grid = np.full(lead + (nlat * nlon,), np.nan, dtype=np.float32)
+    grid[..., flat_idx] = values
+    return grid.reshape(lead + (nlat, nlon))
+
+
+def _window_mean(
+    csum: np.ndarray, ccount: np.ndarray, start: np.ndarray, stop: np.ndarray
+) -> np.ndarray:
+    """NaN-aware mean over rows [start, stop) for each target row, via cumsums.
+
+    Rows whose window starts before index 0 are returned as NaN.
+    """
+    ok = start >= 0
+    s0 = np.where(ok, start, 0)
+    total = csum[stop] - csum[s0]
+    count = ccount[stop] - ccount[s0]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = total / count
+    mean[count == 0] = np.nan
+    mean[~ok] = np.nan
+    return mean
+
+
+def _ehf_from_tmean(
+    tmean_prev: np.ndarray, tmean_curr: np.ndarray, t90_cells: np.ndarray
+) -> np.ndarray:
+    """Vectorised daily EHF for one year on a (n_days, n_cells) matrix.
+
+    tmean_prev supplies the warm-up (NaN-filled when the prior year is absent).
+    T3day  = mean of days i-2..i;   T30day = mean of days i-32..i-3.
+    EHI_sig = T3day - T90;  EHI_accl = T3day - T30day.
+    EHF = max(1, EHI_accl) * EHI_sig where EHI_sig > 0, else 0; NaN where
+    EHI_sig is NaN.
+    """
+    tm = np.concatenate([tmean_prev, tmean_curr], axis=0).astype(np.float64)
+    n_prev, n_curr = tmean_prev.shape[0], tmean_curr.shape[0]
+    valid = np.isfinite(tm)
+    csum = np.zeros((tm.shape[0] + 1, tm.shape[1]))
+    csum[1:] = np.cumsum(np.where(valid, tm, 0.0), axis=0)
+    ccount = np.zeros_like(csum)
+    ccount[1:] = np.cumsum(valid, axis=0)
+    del tm, valid
+
+    i = np.arange(n_prev, n_prev + n_curr)
+    t3 = _window_mean(csum, ccount, i - 2, i + 1)
+    t30 = _window_mean(csum, ccount, i - 32, i - 2)
+
+    ehi_sig = t3 - t90_cells[np.newaxis, :]
+    ehi_accl = t3 - t30
+    ehf = np.where(ehi_sig > 0, np.maximum(1.0, ehi_accl) * ehi_sig, 0.0)
+    ehf[np.isnan(ehi_sig)] = np.nan
+    return ehf.astype(np.float32)
+
+
+def _ehf_cells_for_year(
+    year: int, t90_cells: np.ndarray, flat_idx: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Daily EHF (n_days, n_cells) for one year plus its time coordinate."""
+    curr, times = _tmean_cells(year, flat_idx)
+    try:
+        prev, _ = _tmean_cells(year - 1, flat_idx)
+    except FileNotFoundError:
+        prev = np.full_like(curr, np.nan)
+    return _ehf_from_tmean(prev, curr, t90_cells), times
+
+
+def _t90_cells(t90: xr.DataArray) -> tuple[np.ndarray, np.ndarray, int, int]:
+    """Finite T90 cells: (t90 values, flat indices, nlat, nlon)."""
+    t90_np = np.asarray(t90.values, dtype=np.float32)
+    nlat, nlon = t90_np.shape
+    flat = t90_np.ravel()
+    flat_idx = np.flatnonzero(np.isfinite(flat))
+    return flat[flat_idx], flat_idx, nlat, nlon
+
+
 def compute_t90_baseline(
     baseline_years: list[int],
+    percentile: float = EHF_T90_PERCENTILE,
 ) -> xr.DataArray:
-    """Compute the climatological 90th-percentile daily Tmean per grid cell.
+    """Compute the climatological percentile of daily Tmean per grid cell.
 
-    Adaptive override: uses the annual 90th percentile of daily T_mean pooled
-    over all baseline years (not a per-calendar-day smoothed percentile).
-    See module-level comment and PROJECT_LOG Phase 04 Step 04a.
+    Adaptive override: uses the percentile of daily T_mean pooled over all
+    baseline years (not a per-calendar-day smoothed percentile).
+    See module-level comment.
 
     Parameters
     ----------
     baseline_years:
         List of years for the baseline (e.g. list(range(1961, 1991))).
+    percentile:
+        Percentile of the pooled daily T_mean (default EHF_T90_PERCENTILE).
 
     Returns
     -------
-    xr.DataArray with dims (lat, lon).  Values are the 90th percentile of
-    daily T_mean (°C) over the pooled baseline period.
+    xr.DataArray with dims (lat, lon), float32.  NaN outside the cells that
+    carry SILO data (the cropping mask).
     """
-    lat = lon = None
-    annual_means: list[np.ndarray] = []
+    first = load_silo_year(TMAX, baseline_years[0])
+    lat = first.lat.values
+    lon = first.lon.values
+    flat_idx = _finite_cell_index(TMAX, baseline_years[0])
 
+    n_total = sum(load_silo_year(TMAX, yr).sizes["time"] for yr in baseline_years)
+    pooled = np.empty((n_total, flat_idx.size), dtype=np.float32)
+    pos = 0
     for yr in baseline_years:
-        tmax_da = load_silo_year(TMAX, yr)
-        tmin_da = load_silo_year(TMIN, yr)
-        tmean = ((tmax_da + tmin_da) / 2.0).values  # (n_days, nlat, nlon)
-        if lat is None:
-            lat = tmax_da.lat.values
-            lon = tmax_da.lon.values
-        annual_means.append(tmean)
+        tm, _ = _tmean_cells(yr, flat_idx)
+        pooled[pos : pos + tm.shape[0]] = tm
+        pos += tm.shape[0]
 
-    all_days = np.concatenate(annual_means, axis=0)  # (n_baseline_days, nlat, nlon)
-    t90 = np.nanpercentile(all_days, EHF_T90_PERCENTILE, axis=0)  # (nlat, nlon)
+    t90_vals = np.empty(flat_idx.size, dtype=np.float32)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=RuntimeWarning)
+        for s in range(0, flat_idx.size, _PCTL_CELL_CHUNK):
+            t90_vals[s : s + _PCTL_CELL_CHUNK] = np.nanpercentile(
+                pooled[:, s : s + _PCTL_CELL_CHUNK], percentile, axis=0
+            )
+    del pooled
 
     t90_da = xr.DataArray(
-        t90,
+        _scatter_to_grid(t90_vals, flat_idx, lat.size, lon.size),
         dims=["lat", "lon"],
         coords={"lat": lat, "lon": lon},
     )
     t90_da.attrs["units"] = "°C"
-    t90_da.attrs["long_name"] = "90th percentile daily Tmean (EHF threshold)"
-    t90_da.attrs["percentile"] = EHF_T90_PERCENTILE
+    t90_da.attrs["long_name"] = (
+        f"{percentile:g}th percentile daily Tmean (EHF threshold)"
+    )
+    t90_da.attrs["percentile"] = percentile
     t90_da.attrs["baseline_start"] = baseline_years[0]
     t90_da.attrs["baseline_end"] = baseline_years[-1]
     t90_da.attrs["baseline_note"] = (
-        "Annual T90 adaptive override: pooled over baseline years per grid cell"
+        "Pooled-baseline percentile of daily Tmean per grid cell"
     )
     return t90_da
 
@@ -361,70 +509,19 @@ def ehf_for_year(
 
     Returns
     -------
-    xr.DataArray with dims (time, lat, lon), daily frequency.
-        EHF > 0 indicates a heatwave day.  EHF ≤ 0 is stored as 0.0.
-        Days 1–32 of each year are NaN (insufficient warm-up for T30day).
+    xr.DataArray with dims (time, lat, lon), daily frequency, float32.
+        EHF > 0 indicates a heatwave day; EHF = 0 otherwise.  NaN where T_mean
+        is missing (outside the mask) or the 30-day warm-up is unavailable.
+
+    Note: returns a full-grid array (~0.8 GB for one SILO year).  Batch
+    pipelines should use ehf_season_summary(), which stays on the cell subset.
     """
-    tmax_yr = load_silo_year(TMAX, year)
-    tmin_yr = load_silo_year(TMIN, year)
-    tmean_yr = ((tmax_yr + tmin_yr) / 2.0).values  # (n_days, nlat, nlon)
-    times_yr = tmax_yr.time.values
-    lat = tmax_yr.lat.values
-    lon = tmax_yr.lon.values
-
-    # Prepend previous year for 30-day background warm-up.
-    try:
-        tmax_prev = load_silo_year(TMAX, year - 1)
-        tmin_prev = load_silo_year(TMIN, year - 1)
-        tmean_prev = ((tmax_prev + tmin_prev) / 2.0).values
-    except FileNotFoundError:
-        tmean_prev = np.full_like(tmean_yr, np.nan)
-
-    tmean_all = np.concatenate([tmean_prev, tmean_yr], axis=0)
-    n_prev = tmean_prev.shape[0]
-    n_curr = tmean_yr.shape[0]
-    t90_np = t90.values  # (nlat, nlon)
-
-    ehf_np = np.full((n_curr, t90_np.shape[0], t90_np.shape[1]), np.nan)
-
-    for i_curr in range(n_curr):
-        i_all = n_prev + i_curr
-
-        # T3day: 3-day mean ending today (requires at least 2 prior days).
-        if i_all < 2:
-            continue
-        t3_window = tmean_all[i_all - 2 : i_all + 1, :, :]
-        if np.all(np.isnan(t3_window)):
-            continue
-        t3day = np.nanmean(t3_window, axis=0)
-
-        # EHI_sig = T3day − T90.
-        ehi_sig = t3day - t90_np
-
-        if not np.any(ehi_sig > 0):
-            ehf_np[i_curr, :, :] = 0.0
-            continue
-
-        # T30day: mean of 30 days lagged 3 days (days i-32..i-3).
-        t30_start = i_all - 32
-        t30_end = i_all - 2
-        if t30_start < 0:
-            # Insufficient warm-up — leave NaN.
-            continue
-        t30_window = tmean_all[t30_start:t30_end, :, :]
-        t30day = np.nanmean(t30_window, axis=0)
-
-        # EHI_accum = T3day − T30day.
-        ehi_accum = t3day - t30day
-
-        # EHF = max(1, EHI_accum) × EHI_sig; zero where EHI_sig ≤ 0.
-        ehf = np.where(ehi_sig > 0, np.maximum(1.0, ehi_accum) * ehi_sig, 0.0)
-        ehf_np[i_curr, :, :] = ehf
-
+    t90_vals, flat_idx, nlat, nlon = _t90_cells(t90)
+    ehf_c, times = _ehf_cells_for_year(year, t90_vals, flat_idx)
     ehf_da = xr.DataArray(
-        ehf_np,
+        _scatter_to_grid(ehf_c, flat_idx, nlat, nlon),
         dims=["time", "lat", "lon"],
-        coords={"time": times_yr, "lat": lat, "lon": lon},
+        coords={"time": times, "lat": t90.lat.values, "lon": t90.lon.values},
     )
     ehf_da.attrs["units"] = "°C²"
     ehf_da.attrs["long_name"] = "Excess Heat Factor (Nairn & Fawcett 2015)"
@@ -450,34 +547,32 @@ def ehf_season_summary(
 
     Returns
     -------
-    xr.DataArray of shape (lat, lon) — count of heatwave days in season.
+    xr.DataArray of shape (lat, lon) — count of heatwave days in season
+    (NaN where every season day is NaN, including cells outside the mask).
     """
-    ehf_curr = ehf_for_year(year, t90)
+    t90_vals, flat_idx, nlat, nlon = _t90_cells(t90)
+    ehf_c, times = _ehf_cells_for_year(year, t90_vals, flat_idx)
+    times = pd.DatetimeIndex(times)
 
     if window.cross_year:
-        ehf_next = ehf_for_year(year + 1, t90)
-        ehf_full = xr.concat([ehf_curr, ehf_next], dim="time")
-    else:
-        ehf_full = ehf_curr
-
-    if window.cross_year:
-        mask_yr0 = ehf_full.time.dt.year == year
-        mask_yr1 = ehf_full.time.dt.year == year + 1
-        in_season = (mask_yr0 & ehf_full.time.dt.month.isin(window.months_yr0)) | (
-            mask_yr1 & ehf_full.time.dt.month.isin(window.months_yr1)
+        ehf_next, times_next = _ehf_cells_for_year(year + 1, t90_vals, flat_idx)
+        ehf_c = np.concatenate([ehf_c, ehf_next], axis=0)
+        times = times.append(pd.DatetimeIndex(times_next))
+        in_season = ((times.year == year) & times.month.isin(window.months_yr0)) | (
+            (times.year == year + 1) & times.month.isin(window.months_yr1)
         )
     else:
-        in_season = ehf_full.time.dt.month.isin(window.months_yr0)
+        in_season = times.month.isin(window.months_yr0)
 
-    ehf_season = ehf_full.sel(time=in_season)
+    season = ehf_c[np.asarray(in_season)]
+    hw = (season > 0).sum(axis=0).astype(np.float32)
+    hw[np.all(np.isnan(season), axis=0)] = np.nan
 
-    # Count heatwave days (EHF > 0).
-    hw_days = (ehf_season > 0).sum(dim="time", skipna=True).astype(float)
-
-    # Restore NaN for fully-masked cells (all NaN across season).
-    all_nan = np.all(np.isnan(ehf_season.values), axis=0)
-    hw_days.values[all_nan] = np.nan
-
+    hw_days = xr.DataArray(
+        _scatter_to_grid(hw, flat_idx, nlat, nlon),
+        dims=["lat", "lon"],
+        coords={"lat": t90.lat.values, "lon": t90.lon.values},
+    )
     hw_days.attrs["units"] = "days"
     hw_days.attrs["long_name"] = f"Heatwave days (EHF > 0) — {window.label} — {year}"
     hw_days.attrs["season_year"] = year

@@ -17,6 +17,7 @@ Data-backed tests are marked @requires_data and skipped automatically.
 from __future__ import annotations
 
 import sys
+import warnings
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -278,6 +279,102 @@ class TestEhfForYear:
         ehf = ehf_for_year(2000, t90)
         finite = ehf.values[np.isfinite(ehf.values)]
         assert np.all(finite >= 0.0), f"EHF should be ≥ 0; min={np.min(finite):.3f}"
+
+
+class TestEhfMemorySafeRepair:
+    """Phase 04 s05: the cell-subset, vectorised EHF must reproduce the original
+    per-day loop and keep cells without data as NaN."""
+
+    @staticmethod
+    def _reference_ehf(tmean_prev, tmean_curr, t90):
+        """Original per-day loop semantics, evaluated per cell."""
+        tm = np.concatenate([tmean_prev, tmean_curr], axis=0)
+        n_prev = tmean_prev.shape[0]
+        out = np.full(tmean_curr.shape, np.nan)
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=RuntimeWarning)
+            for ic in range(tmean_curr.shape[0]):
+                i = n_prev + ic
+                if i < 2:
+                    continue
+                t3 = np.nanmean(tm[i - 2 : i + 1], axis=0)
+                sig = t3 - t90
+                if i - 32 < 0:
+                    t30 = np.full_like(t3, np.nan)
+                else:
+                    t30 = np.nanmean(tm[i - 32 : i - 2], axis=0)
+                ehf = np.where(sig > 0, np.maximum(1.0, t3 - t30) * sig, 0.0)
+                ehf[np.isnan(sig)] = np.nan
+                out[ic] = ehf
+        return out
+
+    def test_vectorised_matches_reference_loop(self):
+        from src.indicators.heat import _ehf_from_tmean
+
+        rng = np.random.default_rng(42)
+        prev = 20.0 + rng.normal(0, 4, (365, 50))
+        curr = 20.0 + rng.normal(0, 4, (365, 50))
+        curr[rng.random(curr.shape) < 0.02] = np.nan  # sporadic gaps
+        t90 = 24.0 + rng.normal(0, 1, 50)
+        got = _ehf_from_tmean(prev.astype(np.float32), curr.astype(np.float32), t90)
+        want = self._reference_ehf(
+            prev.astype(np.float32).astype(float),
+            curr.astype(np.float32).astype(float),
+            t90,
+        )
+        np.testing.assert_allclose(got, want, rtol=1e-4, atol=1e-3, equal_nan=True)
+
+    def test_vectorised_matches_reference_without_prev_year(self):
+        from src.indicators.heat import _ehf_from_tmean
+
+        rng = np.random.default_rng(7)
+        curr = (30.0 + rng.normal(0, 3, (365, 20))).astype(np.float32)
+        prev = np.full_like(curr, np.nan)
+        t90 = np.full(20, 25.0)
+        got = _ehf_from_tmean(prev, curr, t90)
+        want = self._reference_ehf(prev.astype(float), curr.astype(float), t90)
+        np.testing.assert_allclose(got, want, rtol=1e-4, atol=1e-3, equal_nan=True)
+
+    def test_t90_chunked_matches_direct_percentile(self, monkeypatch):
+        import src.indicators.heat as heat_mod
+
+        years = [1961, 1962, 1963]
+        ymap = {}
+        for yr in years:
+            ymap[("max_temp", yr)] = _make_varying_temp_da(yr, "max_temp", seed=1)
+            ymap[("min_temp", yr)] = _make_varying_temp_da(yr, "min_temp", seed=2)
+        _patch_heat(monkeypatch, ymap)
+        monkeypatch.setattr(heat_mod, "_PCTL_CELL_CHUNK", 5)  # exercise chunking
+        t90 = compute_t90_baseline(baseline_years=years)
+        stack = np.concatenate(
+            [
+                (ymap[("max_temp", y)].values + ymap[("min_temp", y)].values) / 2.0
+                for y in years
+            ],
+            axis=0,
+        ).astype(np.float32)
+        expected = np.percentile(stack, EHF_T90_PERCENTILE, axis=0)
+        np.testing.assert_allclose(t90.values, expected, rtol=1e-5, atol=1e-4)
+
+    def test_cells_without_data_stay_nan(self, monkeypatch):
+        years = [1999, 2000]
+        ymap = {}
+        for yr in years:
+            hi = _make_temp_da(yr, "max_temp", 40.0)
+            lo = _make_temp_da(yr, "min_temp", 30.0)
+            hi.values[:, 0, 0] = np.nan  # a masked (non-cropping) cell
+            lo.values[:, 0, 0] = np.nan
+            ymap[("max_temp", yr)] = hi
+            ymap[("min_temp", yr)] = lo
+        _patch_heat(monkeypatch, ymap)
+        t90 = compute_t90_baseline(baseline_years=years)
+        assert np.isnan(t90.values[0, 0])
+        assert np.all(np.isfinite(t90.values.ravel()[1:]))
+        ehf = ehf_for_year(2000, t90)
+        assert np.all(np.isnan(ehf.values[:, 0, 0]))
+        hw = ehf_season_summary(2000, t90, GROWING_WINDOWS["southern_winter"])
+        assert np.isnan(hw.values[0, 0])
+        assert np.all(np.isfinite(hw.values.ravel()[1:]))
 
 
 # ---------------------------------------------------------------------------
