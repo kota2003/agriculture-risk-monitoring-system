@@ -1576,3 +1576,22 @@ Sanity: driest October SPEI-3 years are 2019, 2006, 2023, 2002; wettest 2022, 19
 **Scope:** no revision in this step. Scope v5.3 statements about Phase 04 (test count, deliverables, branch note) and the Phase 03 finding in v5.2 are to be corrected together in the Phase 03 correction step.
 
 **Impact:** Phase 04 code, tests, log, and all six indicator outputs now exist on one branch and have been run on real data. Next: Phase 03 correction step (year alignment), then the heat/frost indicator review, then Phase 05.
+
+## 2026-12-17 — Phase 04, Step 05 (addendum): Full-suite result after the EHF fix; flaky SPEI test fixed
+
+**Context:** The preceding entry stated that a full-suite re-run after the EHF fix was still to be done and "expected to give 183 passed, 1 skipped". This entry records the measured result.
+
+**Measured (commit `64dee0c`, full suite, 41 min 30 s):** **182 passed, 1 failed, 1 skipped.** Both EHF real-data tests now pass. The expectation of 183 passed was wrong by one.
+
+**The failure:** `tests/test_spei_indicators.py::TestSpeiForYear::test_spei_plausibility_within_baseline` — "SPEI std out of range: 0.413". The same test passed in the previous full run. It is a defect in the test, not in the SPEI code:
+
+1. The synthetic fixture seeded its random generator with `hash(variable)`. Python salts `str` hashes per interpreter run, so the fixture data, and every test built on it, differed between runs.
+2. The test asserted std ∈ (0.5, 1.5) on a single baseline year (1985). Mean ≈ 0 and std ≈ 1 hold for the pooled baseline, not for any one year, so the assertion could fail depending on the draw.
+
+**Fix (test file only):** seed from `zlib.crc32(variable)` (stable across runs); assert on SPEI pooled over baseline years 1971–1999. Verified: `pytest tests/test_spei_indicators.py -q -k "not RealData"` → 23 passed (deterministic under different `PYTHONHASHSEED` values in a scratch copy).
+
+**Test count of record:** 184 collected. Measured 182 passed / 1 failed / 1 skipped before this fix; the failing test now passes in isolation. A full-suite run after this test-only change has not been done. The real-data SPEI validation is unaffected (SPEI-3 std 1.106, SPEI-12 std 1.156, previous entry).
+
+**Process lesson:** an expected test count is not a result; the previous entry should have waited for the run.
+
+**Impact:** No known failing test. Phase 04 s05 can be merged and tagged.
