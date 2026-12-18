@@ -19,6 +19,7 @@ Data-backed tests (require SILO processed files) are marked with
 from __future__ import annotations
 
 import sys
+import zlib
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -96,7 +97,10 @@ def _make_varying_daily_da(year: int, variable: str) -> xr.DataArray:
     base_shift = (
         0.0 if variable == "daily_rain" else 1.0
     )  # evap slightly higher baseline
-    rng_seed = hash(variable) % (2**31)
+    # zlib.crc32 is stable across processes; the built-in hash() of a str is
+    # salted per interpreter run (PYTHONHASHSEED), which made this fixture, and
+    # every test built on it, non-deterministic.
+    rng_seed = zlib.crc32(variable.encode("utf-8")) % (2**31)
     rng = np.random.default_rng(rng_seed + year)
     for i in range(_NLAT):
         for j in range(_NLON):
@@ -391,16 +395,17 @@ class TestSpeiForYear:
         assert np.all(np.isnan(spei.values[1, :, :])), "Month 2 should be NaN for k=3"
 
     def test_spei_plausibility_within_baseline(self, monkeypatch):
-        """SPEI computed for a baseline year should have mean ~0, std ~1."""
+        """SPEI pooled over the baseline should have mean ~0, std ~1."""
         years = list(range(1970, 2000))
         ymap = _build_year_map_varying(years)
         _patch_load_silo(monkeypatch, ymap)
         params = fit_spei_params(baseline_years=years, k=3)
 
-        # Pick a mid-baseline year for validation.
-        target = 1985
-        spei = spei_for_year(target, params)
-        vals = spei.values[2:, :, :]  # skip NaN months (0,1 for k=3)
+        # Standardisation (mean ~0, std ~1) is a property of the pooled
+        # baseline, not of any single year, so pool across baseline years.
+        # 1970 is excluded: its first k-1 months have no prior-year data.
+        pooled = [spei_for_year(yr, params).values.ravel() for yr in years[1:]]
+        vals = np.concatenate(pooled)
         finite = vals[np.isfinite(vals)]
         assert len(finite) > 0, "No finite SPEI values"
         mean_spei = float(np.mean(finite))

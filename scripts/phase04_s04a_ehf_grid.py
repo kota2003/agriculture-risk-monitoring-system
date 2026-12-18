@@ -1,7 +1,12 @@
 """Phase 04 Step 04a — EHF grid computation.
 
-Computes daily EHF and growing-season heatwave-day counts for all years
-1961–2024 at SILO grid resolution.
+Computes growing-season heatwave-day counts (EHF > 0) for all years
+1961–2024 at SILO grid resolution, then aggregates to AAGIS regions.
+
+Phase 04 s05 repair: EHF is computed on the cropping-cell subset only
+(see src/indicators/heat.py "EHF memory model").  Daily full-grid EHF is no
+longer persisted: at ~1.5 GB per year it was neither needed downstream nor
+affordable on disk; it can be recomputed cheaply from the cached T90.
 
 Usage (dry-run):
     python scripts/phase04_s04a_ehf_grid.py --dry-run
@@ -15,7 +20,6 @@ indicators/ehf/
     t90_baseline.nc                  — 90th-percentile T_mean (lat, lon)
 
 indicators/ehf/annual/
-    {year}.ehf_daily.nc              — daily EHF (time, lat, lon)
     {year}.ehf_hwdays.nc             — heatwave-day count per season (lat, lon)
 
 indicators/ehf/
@@ -58,7 +62,6 @@ from src.indicators.heat import (  # noqa: E402
     EHF_BASELINE_END,
     EHF_BASELINE_START,
     compute_t90_baseline,
-    ehf_for_year,
     ehf_season_summary,
 )
 
@@ -100,7 +103,9 @@ def _save_nc(da_or_ds, path: Path, dry_run: bool) -> None:
         log.info("[DRY-RUN] would write → %s", path)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    da_or_ds.to_netcdf(path)
+    tmp = path.with_suffix(path.suffix + ".part")
+    da_or_ds.to_netcdf(tmp)
+    tmp.replace(path)  # atomic write (PROJECT_WORKFLOW §8.4)
     log.info("Saved → %s", path)
 
 
@@ -179,22 +184,19 @@ def main(dry_run: bool = False) -> None:
     any_positive = False
 
     for year in EHF_YEARS:
-        daily_path = ANNUAL_DIR / f"{year}.ehf_daily.nc"
         hwdays_path = ANNUAL_DIR / f"{year}.ehf_hwdays.nc"
 
-        if daily_path.exists() and hwdays_path.exists() and not dry_run:
+        if hwdays_path.exists() and not dry_run:
             log.debug("Skipping %d (already exists)", year)
             hw_da = xr.open_dataarray(hwdays_path)
         else:
             try:
                 log.info("EHF %d …", year)
-                ehf_da = ehf_for_year(year, t90)
                 hw_da = ehf_season_summary(year, t90, DEFAULT_WINDOW)
             except FileNotFoundError as exc:
                 log.warning("EHF %d: skipping — %s", year, exc)
                 continue
 
-            _save_nc(ehf_da, daily_path, dry_run)
             _save_nc(hw_da, hwdays_path, dry_run)
 
         # Validate: hw count ≥ 0.
@@ -219,7 +221,9 @@ def main(dry_run: bool = False) -> None:
         df_all = df_all.sort_values(["year", "aagis_code"])
         if not dry_run:
             REGION_TS_PATH.parent.mkdir(parents=True, exist_ok=True)
-            df_all.to_parquet(REGION_TS_PATH, index=False)
+            tmp = REGION_TS_PATH.with_suffix(".parquet.part")
+            df_all.to_parquet(tmp, index=False)
+            tmp.replace(REGION_TS_PATH)
             log.info("Region time-series → %s  (%d rows)", REGION_TS_PATH, len(df_all))
         else:
             log.info("[DRY-RUN] would write region time-series → %s", REGION_TS_PATH)

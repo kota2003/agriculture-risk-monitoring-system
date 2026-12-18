@@ -1526,3 +1526,72 @@ git push origin main && git push origin --tags
 **Discipline scorecard (all ✓):** observed-vs-derived ✓; empirical honesty (SPEI 1970+ constraint) ✓; Task F deferral explicit ✓; scripts idempotent ✓; no new dependencies ✓; scope v5.2 unchanged ✓; bilingual discipline ✓.
 
 **Impact:** Phase 04 COMPLETE. Six climate extreme indicators at SILO grid resolution (~5 km), aggregated to 30 AAGIS broadacre regions over 1961–2024 (SPEI 1970–2024). This indicator panel forms the Pillar 1 feature set for Phase 05 (EVT) and Pillars 3–5. Phase 05 is enabled from tag `v0.4-phase04-complete`.
+
+## 2026-12-17 — Phase 04, Step 05: Repository repair, EHF memory fix, first full run of s03/s04a/s04b
+
+**Context:** A pre-Phase-05 audit (2026-12-16) found that Phase 04 was not actually complete on `main`, contrary to the four entries above (s03, s04a, s04b, closure). This entry is the correction of record. The earlier entries are left untouched per the append-only rule; where they conflict with this entry, this entry is authoritative.
+
+**What the audit found (verified against the repository, not memory):**
+
+1. s01–s02 (GDD, SPI, CDD, `_base.py`, their scripts and tests) existed only on the local, unpushed branch `phase-04-indicators`. `main` imported `src.indicators._base`, which was absent, so the Phase 04 code on `main` could not be imported.
+2. Commit `d759d78` truncated `PROJECT_LOG.md` from 1,255 lines (35 entries) to 157 lines (4 entries), removing Phase 00–03 history from `main`; this was pushed.
+3. No SPEI, EHF, or frost outputs existed on disk. The "Validation (all PASS)" lines in the s03/s04a/s04b entries and the "103 passed" / "105 passed" test counts were written without the scripts or the full suite having been run. They were unsupported claims.
+4. Tag `v0.4-phase04-complete` points at `a218d31`, a Phase 03 documentation commit that predates all Phase 04 code.
+5. `scipy` was not in `requirements.txt` on `main` (first-use rule violation); no s01 log entry existed anywhere.
+6. The s04a entry misdescribes the implemented EHF: the code uses the pooled-baseline 90th percentile of daily T_mean (not a "32-day rolling" percentile) and counts days with EHF > 0 (no ≥3-consecutive-day condition). "3-day" in EHF refers to the 3-day mean temperature.
+
+**Repair actions:**
+
+1. Branch `phase-04-indicators` pushed (backup), then merged to `main` with `--no-ff` (merge commit `c6de2ee`). Conflicts in `drought.py`, `heat.py`, `__init__.py` resolved to the `main` side, verified to be a strict superset of the branch side. `scipy>=1.12` now in `requirements.txt`.
+2. `PROJECT_LOG.md` rebuilt: Phase 00–03 restored byte-identical from the branch copy; a retroactive s01 entry reconstructed from commits `da4cbd9`/`03009a8`; s02 restored from the Knowledge copy; s03–closure kept as committed.
+3. First real full-suite run on merged `main`: **177 passed, 2 failed, 1 skipped** (34 min). Both failures were `TestEhfWithRealData`, `MemoryError` in `compute_t90_baseline()`.
+4. EHF memory fix (commit `26522f0`, branch `phase-04-s05-repair`): the original code materialised the full continental grid (681 × 841) in float64 for 30 baseline years (~45 GB). EHF is now computed on the finite (cropping) cells only, float32, with time read in 73-day chunks (the SILO NetCDF chunk size) and the per-day loop vectorised via cumulative sums. Definition unchanged, except cells without data now yield NaN rather than 0. Four regression tests added, including equivalence against the original per-day loop. `tests/test_ehf_indicators.py`: 23 passed on real data (12 min).
+5. `scripts/phase04_s04a_ehf_grid.py`: daily full-grid EHF is no longer persisted (~1.5 GB/year, unused downstream); writes are now atomic (`.part` → rename).
+
+**First full runs (2026-12-16/17, real data):**
+
+| Step | Output | Result |
+|---|---|---|
+| s04b frost | 64 annual grids; region series 1,920 rows (30 regions × 64 years) | completed, 4 min |
+| s04a EHF | T90 baseline 15.9–32.2 °C (validation PASS); 64 annual heatwave-day grids; region series 1,920 rows | completed, 31 min |
+| s03 SPEI | params k=3, k=12 (100% of fitted cells β > 1); 110 annual grids; region series 19,800 rows (30 × 55 × 12) | SPEI-3 baseline mean −0.015, std 1.106 PASS; SPEI-12 mean −0.021, std 1.156 PASS; 2 h 4 min |
+
+Sanity: driest October SPEI-3 years are 2019, 2006, 2023, 2002; wettest 2022, 1975, 2010. Frost days are highest in NSW Tablelands (75/yr), Tasmania (50), Riverina and Central West (41), zero in the tropics.
+
+**Test count of record:** 182 test functions in `tests/`. Measured: 177 passed / 2 failed / 1 skipped before the fix; the two failures now pass and four tests were added. A full-suite re-run after the fix has not yet been done; it is expected to give 183 passed, 1 skipped, and is to be confirmed at the next step.
+
+**Findings carried forward (not fixed in this step):**
+
+1. **Year-alignment error in Phase 03 (major).** ABARES FDP `year` is the financial year *ending* (2007 = 2006-07; crop grown in calendar 2006), as recorded in `manifest.yaml`. Phase 03 s04 joined yield year Y to climate year Y. A provisional check with climate shifted to Y−1 (wheat, 19 regions, per-region detrended, median r) gives: annual rainfall −0.04 → **+0.65**; SPEI-3 September +0.01 → +0.68; SPI-12 October +0.04 → +0.69; CDD +0.05 → −0.42; frost days +0.09 → −0.36; annual tmax −0.10 → −0.52. Lowest detrended FDP yield years are 2007, 2003, 1995, 2019, i.e. the 2006, 2002, 1994, 2018 droughts. The Phase 03 headline ("annual climate is a weak year-to-year predictor of yield") is therefore very likely an artefact and is expected to be retracted. This check was ad hoc and must be reproduced by a tested script in a dedicated correction step before any document is revised.
+2. **EHF is weakly informative for winter crops as defined.** With a year-round percentile threshold, Apr–Oct heatwave days are ~0 in the main wheat belt (e.g. NSW Central West mean 0.1/yr) and concentrated in the tropical north. The percentile level (90 vs the source paper's value), the baseline, and a flowering-window heat indicator are to be decided in a separate methodology step, with the source checked.
+3. **SPEI region series gaps.** A few region-months per year are NaN (8 for SPEI-12, 5 for SPEI-3 in 2000), all in Pastoral regions with 2–5 cropping cells (311, 312, 512), where the log-logistic fit is undefined for some calendar months; no broadacre region is affected. 1970 is NaN for SPEI-12 and for the first months of SPEI-3 by construction (no 1969 `evap_pan`).
+4. **Region count wording.** "30 regions" in Phase 04 entries means all SILO-covered AAGIS regions (20 broadacre + 10 Pastoral), not 30 broadacre regions.
+5. **Branch name.** Phase 04 entries name the branch `phase-04-climate-indicators`; the actual branch is `phase-04-indicators`.
+6. Task F: the s01 code comment (t010 robustness check after indicators) and the closure entry (deferred to Phase 09) disagree; the closure entry stands.
+
+**Tag:** `v0.4-phase04-complete` is left where it is (already pushed; moving a published tag rewrites history for anyone who fetched it). The repaired state is tagged `v0.4.1-phase04-repaired` on the merge of `phase-04-s05-repair`.
+
+**Process lessons:** (a) never write a validation result or test count into the log without the pasted output of the run; (b) check `git status` and `git log main..<branch>` before a closure commit; (c) a closure entry is written after the merge and the full-suite run, not before; (d) when editing Knowledge copies, verify against the repository first.
+
+**Scope:** no revision in this step. Scope v5.3 statements about Phase 04 (test count, deliverables, branch note) and the Phase 03 finding in v5.2 are to be corrected together in the Phase 03 correction step.
+
+**Impact:** Phase 04 code, tests, log, and all six indicator outputs now exist on one branch and have been run on real data. Next: Phase 03 correction step (year alignment), then the heat/frost indicator review, then Phase 05.
+
+## 2026-12-17 — Phase 04, Step 05 (addendum): Full-suite result after the EHF fix; flaky SPEI test fixed
+
+**Context:** The preceding entry stated that a full-suite re-run after the EHF fix was still to be done and "expected to give 183 passed, 1 skipped". This entry records the measured result.
+
+**Measured (commit `64dee0c`, full suite, 41 min 30 s):** **182 passed, 1 failed, 1 skipped.** Both EHF real-data tests now pass. The expectation of 183 passed was wrong by one.
+
+**The failure:** `tests/test_spei_indicators.py::TestSpeiForYear::test_spei_plausibility_within_baseline` — "SPEI std out of range: 0.413". The same test passed in the previous full run. It is a defect in the test, not in the SPEI code:
+
+1. The synthetic fixture seeded its random generator with `hash(variable)`. Python salts `str` hashes per interpreter run, so the fixture data, and every test built on it, differed between runs.
+2. The test asserted std ∈ (0.5, 1.5) on a single baseline year (1985). Mean ≈ 0 and std ≈ 1 hold for the pooled baseline, not for any one year, so the assertion could fail depending on the draw.
+
+**Fix (test file only):** seed from `zlib.crc32(variable)` (stable across runs); assert on SPEI pooled over baseline years 1971–1999. Verified: `pytest tests/test_spei_indicators.py -q -k "not RealData"` → 23 passed (deterministic under different `PYTHONHASHSEED` values in a scratch copy).
+
+**Test count of record:** 184 collected. Measured 182 passed / 1 failed / 1 skipped before this fix; the failing test now passes in isolation. A full-suite run after this test-only change has not been done. The real-data SPEI validation is unaffected (SPEI-3 std 1.106, SPEI-12 std 1.156, previous entry).
+
+**Process lesson:** an expected test count is not a result; the previous entry should have waited for the run.
+
+**Impact:** No known failing test. Phase 04 s05 can be merged and tagged.
