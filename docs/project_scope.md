@@ -1,11 +1,11 @@
-# Project 5 — Project Scope (v5.2)
+# Project 5 — Project Scope (v5.4)
 
 **Repo / project codename:** `agriculture-risk-monitoring-system`
 **Formal title:** *Agriculture Risk Monitoring System: A Multi-Method Research Framework for Australian Broadacre Cropping*
 **Short title:** P5 — Agriculture Risk Monitoring System
 **Author:** Kota
-**Last updated:** 2026-07-19
-**Document status:** v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
+**Last updated:** 2026-12-18
+**Document status:** v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
 **GitHub:** https://github.com/kota2003/agriculture-risk-monitoring-system
 
 ---
@@ -131,7 +131,7 @@ State / territory aggregation will be reported descriptively only, not modeled a
 |---|---|---|
 | Climate climatology baseline | 1961–1990 (and 1991–2020 as alternative) | WMO standard reference periods; required for SPI/SPEI computation |
 | EVT analyses (Pillar 2) | 1961–present for tmax/tmin/rainfall; 1970–present for evapotranspiration-derived indices | Long record needed for stable extreme-tail estimation. Evappan effective start = 1970 per SILO (s04 empirical finding). |
-| Climate–yield modeling (Pillars 3–5) | **1990–present (wheat/barley); 1994–present (canola)** | ABARES Farm Data Portal historical estimates start at financial year 1990. **Crop-specific (Phase 02 s02):** wheat and barley reconstruct reliably from 1990, but canola's reliable window begins **1994** — pre-1994 canola is near-zero-acreage with survey RSE 22–88% and integer-rounded per-farm values, failing the ±5% region-total reconstruction (RSE gate, see methodology.md §7). |
+| Climate–yield modeling (Pillars 3–5) | **1990–present (wheat/barley); 1994–present (canola)** | ABARES Farm Data Portal historical estimates start at financial year 1990. **Crop-specific (Phase 02 s02):** wheat and barley reconstruct reliably from 1990, but canola's reliable window begins **1994** — pre-1994 canola is near-zero-acreage with survey RSE 22–88% and integer-rounded per-farm values, failing the ±5% region-total reconstruction (RSE gate, see methodology.md §7). **Year alignment:** FDP years are financial years labelled by their end year, so yield year *Y* is joined to the climate of growing-season year *Y − 1* (§4.3; methodology §4.2). |
 | OpenWeather cross-validation (Pillar 6 auxiliary) | **2022–2024 (3 years)** — 10 AAGIS region sample | Sample window sized for a defensible SILO–OpenWeather comparison study within cost-controlled OpenWeather One Call 3.0 usage (§4.5). |
 
 The 1961 start is a hard floor for the climatological baseline: SILO gridded data is high-quality from 1961 onward but progressively sparser before that. The 1990 start for yield modeling is a Phase 01 empirical concession (see §4.3).
@@ -231,6 +231,7 @@ This section deliberately uses the term **"observed"** to distinguish these sour
   - `fdp-national-historical.csv` (1.5 MB) — with `Industry` dimension (7 values including `'All Broadacre'`)
   - `fdp-state-historical.csv` (11.4 MB) — with `State` and `Industry` dimensions
 - **Period:** **1990 to 2024 (35 financial years)**, revising v4's stated "1980+" downward to the actual FDP start year.
+- **Year label and alignment (Phase 03 s07):** the FDP `Year` is the financial year ending (1989-90 → 1990). Broadacre crops reported in year *Y* were grown in calendar year *Y − 1*, so all climate–yield joins use `season_year = Year − 1` (`src/processing/crop_calendar.py`). The 35 financial years 1990–2024 correspond to growing seasons 1989–2023.
 - **Variables:** annual area (ha), production (t), yield (t/ha) by AAGIS region for major crops, plus 130+ additional farm-management, financial, and demographic variables.
 - **Critical empirical finding from Phase 01 s06 — per-typical-farm semantics:** ABARES FDP `Value` columns represent survey-weighted per-typical-farm averages, NOT region/national totals. Triangulation from national `'All Broadacre'` wheat = 656 t/farm (2022) × ~55,000 broadacre farms ≈ 36 Mt, matching ABS published national total (~36.6 Mt), confirms per-farm semantics.
   - **Implication for Pillars 3–5:** `yield_t_ha = production_t / area_ha` is dimensionally valid as a per-farm-representative regional yield. `production_t` and `area_ha` are per-typical-farm and require farm-count weighting for conversion to region totals. This is a Phase 02 processing task (§11.6, `src/processing/abares_aggregation.py`).
@@ -471,11 +472,14 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 - **Goal:** Establish baseline empirical understanding of climate and yield variation.
 - **Deliverables:** EDA notebook; key visualizations (regional climate climatologies, yield trends and dispersions); decision on optional crops (Sorghum / Cotton).
 - **Exit criterion:** Clear narrative of where, when, and how much climate and yield variation occurs.
+- **Outcome (as corrected 2026-12-18):** whole-belt warming and drying; rising yields with a heavy lower tail; and, once yields are aligned to the season in which the crop grew, a strong year-to-year link between annual rainfall and yield in the inland wheat–sheep belt (median detrended r +0.65 wheat, +0.56 barley, +0.55 canola). The earlier statement that annual climate was a weak predictor of yield came from a one-year join offset and is withdrawn (methodology §8.4).
 
-#### Phase 04 — Climate Indicator Engineering
+#### Phase 04 — Climate Indicator Engineering ✓ (completed 2026-12-17)
 
 - **Goal:** Implement and validate literature-grounded climate extreme indicators at SILO grid resolution.
-- **Deliverables:** `src/indicators/drought.py`, `heat.py`, `frost.py`; grid-level indicator time series in `data/processed/`; region-aggregated series with within-region distributional summaries; indicator notebook with validation against published equivalents where possible.
+- **Deliverables (actual):** `src/indicators/_base.py` (growing windows, SILO loader, cell map), `heat.py` (GDD, EHF), `drought.py` (SPI-3/12, CDD, SPEI-3/12), `frost.py`; five orchestration scripts `scripts/phase04_s01` … `s04b`; per-year indicator grids under `data/processed/indicators/` (gitignored, ~14 GB) and region series for all six indicators; `notebooks/04_climate_indicators.ipynb`. Definitions and validation are in methodology §9.
+- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries exist for GDD, CDD and SPI but not SPEI, EHF or frost; EHF as defined is near zero in the wheat belt and a flowering-window heat indicator is still to be decided; the notebook predates the final outputs and has not been re-executed against them.
+- **Record:** first closed on 2026-07-29 before the work was integrated or fully run; repaired and run end to end on 2026-12-16/17 (PROJECT_LOG, Phase 04 Step 05). Tag `v0.4.1-phase04-repaired` marks the valid state.
 - **Exit criterion:** SPI, SPEI (using evappan from 1970), EHF, GDD, consecutive dry days, frost days computed at grid resolution, validated, persisted, and aggregated to AAGIS region.
 
 #### Phase 05 — Extreme Value Analysis
@@ -537,8 +541,8 @@ Indicative only. The user has stated time horizon is open; quality-gating (per P
 | 00 (foundation) | 1–2 | ~2 days across 2026-05-11 → 2026-05-12 |
 | 01 (data acquisition) | 2–4 | ~2 calendar-months elapsed (2026-05-14 → 2026-07-09), ~10 effective working days |
 | 02 (quality) | 2–3 | |
-| 03 (EDA) | 1–2 | |
-| 04 (indicators) | 2–3 | |
+| 03 (EDA) | 1–2 | 2026-07-18 → 2026-07-19; year-alignment correction 2026-12-18 |
+| 04 (indicators) | 2–3 | 2026-07-21 → 2026-07-29 initial work; repaired and fully run 2026-12-16 → 2026-12-17 |
 | 05 (EVT) | 2–4 | |
 | 06 (Statistical) | 3–5 | |
 | 07 (ML) | 2–4 | |
@@ -556,7 +560,7 @@ Phase 01 elapsed calendar time is longer than budgeted primarily due to a 52-day
 ### 7.1 Public (committed and pushed)
 
 - `README.md` — recruiter entry point; structurally similar to Project 4 but stylistically project-specific
-- `docs/project_scope.md` — this document (v5 as of 2026-07-09)
+- `docs/project_scope.md` — this document (v5.4 as of 2026-12-18)
 - `docs/findings.md` — substantive findings narrative (created at Phase 10)
 - `docs/methodology.md` — methods and conventions reference (skeleton at Phase 01 s09, expanded through Phase 10)
 - `PROJECT_LOG.md` — append-only decision log
@@ -937,9 +941,11 @@ agriculture-risk-monitoring-system/
 │   │   ├── cropping_mask.py
 │   │   ├── aagis_centroids.py
 │   │   ├── region_aggregation.py   # Phase 02 addition
-│   │   └── abares_aggregation.py   # Phase 02 addition
+│   │   ├── abares_aggregation.py   # Phase 02 addition
+│   │   └── crop_calendar.py        # Phase 03 s07: yield year -> growing-season year
 │   ├── indicators/
 │   │   ├── __init__.py
+│   │   ├── _base.py             # Phase 04 (growing windows, SILO loader, cell map)
 │   │   ├── drought.py           # Phase 04
 │   │   ├── heat.py              # Phase 04
 │   │   └── frost.py             # Phase 04
@@ -975,7 +981,7 @@ agriculture-risk-monitoring-system/
 │       └── .gitkeep
 │
 └── docs/
-    ├── project_scope.md      # this document (v5)
+    ├── project_scope.md      # this document (v5.4)
     ├── findings.md           # Phase 10
     ├── methodology.md        # skeleton at Phase 01 s09, expanded through Phase 10
     └── phase_summaries/      # gitignored
@@ -999,6 +1005,7 @@ Per `portfolio_finalisation_playbook.md`:
 - Substantive post-closure revisions bump to next patch version.
 
 Phase 01 tag: `v0.1-phase01-complete` (annotated, on the merge commit into `main`).
+Later tags: `v0.2-phase02-complete`, `v0.3-phase03-complete`, `v0.4.1-phase04-repaired`. `v0.4-phase04-complete` was placed on a commit that predates the Phase 04 code and is retained only for history.
 
 ---
 
@@ -1013,3 +1020,5 @@ Phase 01 tag: `v0.1-phase01-complete` (annotated, on the merge commit into `main
 | **v5** | **2026-07-09** | **Post-Phase 01 empirical reconciliation.** 7 findings from Phase 01 data acquisition reflected across the document: (a) §3.1, §11.6 AAGIS 3-digit code ↔ FDP text name mismatch documented; Phase 02 mapping table task defined. (b) §4.3, §5.3, §11.6 ABARES FDP per-typical-farm semantics documented; Phase 02 farm-count-weighting task defined. (c) §3.3, §4.3 yield-modeling period 1980 → 1990 (ABARES FDP earliest year). (d) §4.3, §13 ABS Ag Census 2020-21 = final Census; post-2020-21 requires modernised pipeline (out of v1.0 scope). (e) §4.2, §12.2 ACORN-SAT 18 stations unavailable; effective count = 94. (f) §4.1, §3.3, §5.1 SILO evappan effective from 1970; SPEI restricted to 1970+. (g) §4.5, §5.6.4 OpenWeather 10-region selection concretised with lat/lon centroids; 2022–2024 sample; 100% coverage acquired; total cost £11.40. Additional structural updates: §6.2 Phase 00 and Phase 01 marked complete with actual volumes; §9.2 runtime dependency list updated with openpyxl / python-dot
 | v5.1 | 2026-07-17 | Patch at Phase 02 close: §3.3 canola reliable-yield window refined to 1994+ (RSE gate); wheat/barley remain 1990+. |
 | v5.2 | 2026-07-19 | Patch at Phase 03 close: §3.2 optional-crop decision resolved — cotton excluded (no region yield data; irrigated), sorghum deferred to future work (6 broadacre regions ≥10 yr, RSE ~45, summer-season). Phase 03 EDA finding — annual-resolution climate poorly predicts year-to-year yield — recorded as the empirical driver for the Pillar 1 growing-season / water-balance / heat indicators (methodology §8; phase03_summary). |
+| v5.3 | 2026-07-30 | Drafted at the first Phase 04 close but never committed; superseded by v5.4. |
+| **v5.4** | **2026-12-18** | **Patch.** (a) Year alignment: FDP years are financial years ending, so yield year *Y* pairs with growing-season year *Y − 1* (§3.3, §4.3); the Phase 03 statement that annual climate weakly predicts yield is withdrawn and replaced (§6.2 Phase 03; methodology §8.4). (b) Phase 04 recorded complete with actual deliverables, open gaps and the repair record (§6.2); §6.4 actual durations; Appendix A/B updated. |

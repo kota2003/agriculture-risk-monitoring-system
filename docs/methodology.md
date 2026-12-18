@@ -2,9 +2,9 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-07-19 (Phase 03 s06 closure)
-**Status:** Progressive document — Sections 1–8 (Phases 01–03) are populated; Sections 9–15 (Phases 04–10) are placeholders that will be filled as each phase executes.
-**Companion documents:** `docs/project_scope.md` (v5.2); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
+**Last updated:** 2026-12-18 (Phase 03 s07 year-alignment correction; Phase 04 populated)
+**Status:** Progressive document — Sections 1–9 (Phases 01–04) are populated; Sections 10–15 (Phases 05–10) are placeholders that will be filled as each phase executes.
+**Companion documents:** `docs/project_scope.md` (v5.4); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
 ---
 
@@ -163,6 +163,8 @@ Different phases use different temporal windows, justified per phase:
 
 SILO daily (1961–2024) vs ABARES annual (1990–2024, financial year ending) vs ABS 2020-21 cross-section vs OpenWeather daily (2022–2024). Yield modelling window bounded by ABARES (1990+); SPEI bounded by SILO evap_pan (1970+); OpenWeather comparison bounded by the 3-year sample window. Phase 02 §6.2 will implement the alignment.
 
+**Year-alignment rule (Phase 03 s07).** ABARES labels a financial year by the year in which it ends (1989-90 → 1990), so the crop reported in yield year *Y* was grown in calendar year *Y − 1*. Every join between yield and climate therefore uses the growing-season year, `season_year = year − 1`, provided by `src/processing/crop_calendar.py`; the ABARES `year` column is kept unchanged alongside it. The rule covers both growing windows used here: the winter window (April–October of *Y − 1*) and the Queensland summer window (September of *Y − 1* to February of *Y*, labelled by its start year). The first version of the Phase 03 climate–yield analysis joined on the ABARES year and so paired each crop with the following year's climate; see §8.4.
+
 ---
 
 ## 5. Reproducibility commitments
@@ -276,7 +278,15 @@ Verified the Phase 02 analysis-ready inputs — shapes, region-key alignment acr
 
 ### 8.4 Climate–yield linkage & historical-event sanity (s04)
 
-Both yield and climate are detrended per region before correlating, so the strong yield trend and the climate trend cannot manufacture a spurious linkage. **Key result:** annual, region-aggregated climate is a weak year-to-year predictor of yield — detrended corr(annual rainfall, yield) median ≈ −0.04 (negative in the WA wheat-belt / TAS, where water is not limiting and annual totals mix in non-growing-season rain); corr(tmax, yield) weakly negative, strongest for canola (−0.22, heat sensitivity). This is the phase's principal methodological driver: it **empirically motivates the Pillar 1 growing-season / water-balance (SPI, SPEI) and heat (EHF, GDD) indicators (Phase 04)**, not merely methodological completeness. Across regions, rainfall CV vs yield detrended-CV is positive but modest (+0.31 wheat to +0.44 canola) — climate variability shapes the risk map without determining it. **Event sanity (gate ③ = A+):** droughts recover cleanly as below-trend yield (Millennium Drought 2001–2009, 2018), but the 2013/2017 heat label does not, because a single-year annual-temperature label misses flowering-time heat stress. Formal cross-pillar event validation remains Phase 09.
+Both yield and climate are detrended per region before correlating, so the strong yield trend and the climate trend cannot manufacture a spurious linkage. Climate is joined on the growing-season year (§4.2).
+
+**Correction (2026-12-18, s07).** The first version of this analysis joined yield year *Y* to climate year *Y* and reported that annual climate was a weak year-to-year predictor of yield (median detrended rainfall–yield correlation ≈ −0.04) and that yields were above trend in the 2013/2017 heat years. Both statements were artefacts of the one-year offset and are withdrawn. The results below replace them.
+
+**Results (aligned).** Year to year, annual rainfall tracks yield closely in most regions: median detrended correlation +0.65 for wheat (positive in 18 of 19 regions, above +0.5 in 13), +0.56 for barley, +0.55 for canola. The relation is strongest in the inland wheat–sheep belt (NSW Central West +0.80, VIC Wimmera +0.77, VIC Mallee +0.75) and weak in the high-rainfall and coastal regions (TAS +0.20; NSW Coastal −0.52 on 17 years). Annual maximum temperature relates negatively to yield (median −0.52 wheat, −0.44 barley, −0.61 canola), but rainfall and maximum temperature are strongly collinear year to year (median detrended r = −0.70 in wheat regions), so pairwise correlations cannot separate heat from water; that is left to the Phase 06 models. Across regions, rainfall CV and yield detrended CV are moderately related (+0.58 wheat, +0.56 barley, +0.47 canola; 14–19 regions per crop).
+
+**Event sanity (gate ③ = A+).** The lowest broadacre-mean wheat seasons are 2006, 2002, 1994 and 2018, all recognised droughts. Mean detrended yield is below trend in the Millennium Drought seasons 2001–2009 (−0.16 to −0.32 t/ha across crops) and in 2018–2019 (−0.41 to −0.53). In the 2013/2017 heat years yields are near trend (−0.01 to −0.11), against +0.13 to +0.19 in non-event years; two seasons do not support a conclusion about heat. Formal cross-pillar event validation remains Phase 09.
+
+**Consequence for Pillar 1.** Annual rainfall already carries much of the year-to-year signal. The growing-season, water-balance, heat and frost indicators are therefore justified by what they add beyond it (timing within the season, separating heat and frost from water supply, the lower tail), and that added value is to be tested in Phase 06 rather than assumed.
 
 ### 8.5 Optional-crop decision (s05)
 
@@ -290,11 +300,44 @@ Climate (SILO) is high and validated — full record, zero NaN after the Phase 0
 
 ## 9. Phase 04 — Climate Indicator Engineering
 
-*Placeholder — this section will be populated at Phase 04 completion. Planned content:*
+All indicators are computed per SILO grid cell on the cropping mask (t005 threshold, 28,577 mapped cells) and only then aggregated to AAGIS regions by cos(latitude)-weighted mean (scope §3.6, §5.1). Region series cover the 30 SILO-covered regions (20 broadacre and 10 Pastoral); broadacre analyses filter to the 20. Shared definitions (growing windows, SILO loader, cell map, weights) live in `src/indicators/_base.py`.
 
-- Choice and definition of each indicator: SPI (McKee et al. 1993), SPEI (Vicente-Serrano et al. 2010), EHF (Nairn & Fawcett 2015), GDD (standard agronomy), consecutive dry days, frost days.
-- Grid-resolution computation vs region rollup: aggregation formulae and within-region distributional summaries preserved.
-- Validation against SILO / BoM published equivalents where available.
+### 9.1 Growing windows
+
+Winter crops: April–October. Queensland (region codes 3xx): September–February, labelled by the start year. Sub-windows for flowering are defined (wheat September–October, canola August–September) but not yet used by an indicator.
+
+### 9.2 Indicator definitions as implemented
+
+| Indicator | Definition | Baseline | Years |
+|---|---|---|---|
+| GDD | Sum over the growing window of max(T_mean − 0 °C, 0) | none | 1961–2024 |
+| SPI-3, SPI-12 | k-month rainfall totals from a continuous monthly series; zero-adjusted Gamma fitted per cell and calendar month (Thom's estimator); H(x) = q + (1 − q)·G(x); SPI = Φ⁻¹(H) | 1961–1990 | 1961–2024 (SPI-12 from 1962) |
+| CDD | Longest run of days with rainfall < 1 mm in the growing window | none | 1961–2024 |
+| SPEI-3, SPEI-12 | k-month totals of D = rainfall − pan evaporation; three-parameter log-logistic fitted per cell and calendar month by probability-weighted moments | 1970–1999 | 1970–2024 |
+| EHF heatwave days | T90 = 90th percentile of daily T_mean pooled over the baseline, per cell; EHI_sig = T3day − T90; EHI_accl = T3day − T30day; EHF = max(1, EHI_accl) × EHI_sig; count of days with EHF > 0 in April–October | 1961–1990 | 1961–2024 |
+| Frost days | Days with T_min < 2 °C in the growing window | none | 1961–2024 |
+
+Pan evaporation stands in for potential evapotranspiration in SPEI; this is a simplification imposed by the variables retrieved and it bounds SPEI to 1970 onward. The SPEI baseline (1970–1999) differs from the SPI baseline (1961–1990) for the same reason, so SPI and SPEI values are not on an identical reference.
+
+### 9.3 Validation performed
+
+Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell. T90 ranges 15.9–32.2 °C. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
+
+### 9.4 Known limitations
+
+- **EHF is close to zero across the wheat belt.** Because T90 is a year-round percentile, it is set by summer temperatures and is rarely exceeded in April–October (NSW Central West averages 0.1 heatwave days per season); the series is driven by the tropical Pastoral regions. The percentile level and baseline have not yet been checked against the source definition, and the indicator as it stands does not measure flowering-time heat. A flowering-window heat indicator is to be decided before Phase 05.
+- **Frost days and drought are confounded.** Dry seasons have clear, cold nights, so frost counts rise in drought years; an April–October count also includes frosts that fall outside the damaging flowering stage.
+- **Within-region distributional summaries** (p10, p25, p75, p90, std) exist for GDD, CDD and SPI; SPEI, EHF and frost carry the regional mean only.
+- **SPEI gaps.** A few region-months per year are undefined in three Pastoral regions with two to five cropping cells (311, 312, 512). No broadacre region is affected.
+- **Daily EHF grids are not stored** (about 1.5 GB per year); only seasonal heatwave-day counts are kept.
+
+### 9.5 Computation note
+
+Masked SILO files still carry the full continental grid (681 × 841 cells). Indicator code that materialises that grid for many years does not fit in memory; the EHF implementation therefore works on the finite cells only, in float32, reading time in 73-day blocks that match the files' chunking. Grid-level work in later phases should follow the same pattern.
+
+### 9.6 Deferred
+
+Mask-threshold sensitivity (t005 against t010 and t020) is deferred to the Phase 09 robustness study.
 
 ---
 
@@ -406,5 +449,6 @@ Climate (SILO) is high and validated — full record, zero NaN after the Phase 0
 | 2026-07-10 | Skeleton created at Phase 01 s09 closure. Sections 1–6 populated with Phase 01 decisions; sections 7–15 are placeholders for Phase 02–10 expansion. |
 | 2026-07-17 | Section 7 (Phase 02) populated at the Phase 02 closure ceremony (region mapping, Population weighting + RSE gate, SILO masking fix, grid-vs-region consistency, ACORN-SAT coverage, OpenWeather–SILO). |
 | 2026-07-19 | Section 8 (Phase 03) populated at the s06 closure ceremony; header status and companion scope version (v5.2) updated. |
+| 2026-12-18 | §4.2 year-alignment rule added; §8.4 rewritten after the Phase 03 s07 correction (earlier weak-linkage result withdrawn); Section 9 (Phase 04) populated from the repaired and fully run indicator set; companion scope version v5.4. |
 
 *End of methodology.md.*

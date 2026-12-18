@@ -74,3 +74,33 @@ def test_drought_years_are_below_trend():
     # both droughts should sit below the non-event mean detrended yield
     assert ev.loc["Millennium Drought (2001-2009)", "mean_resid_yield"] < non_event
     assert ev.loc["2018 drought", "mean_resid_yield"] < non_event
+
+
+# --- year alignment (Phase 03 s07) ---
+
+
+@requires_data
+def test_panel_joins_climate_on_season_year():
+    p = build_panel("wheat")
+    assert (p.year - p.season_year == 1).all()
+
+
+@requires_data
+def test_aligned_rainfall_relates_positively_to_yield():
+    """Regression guard for the s04 year-misalignment.
+
+    With climate joined one year late, the median detrended rainfall-yield
+    correlation was about -0.04. Correctly aligned it is strongly positive.
+    """
+    _, table = cross_region_cv_corr("wheat")
+    assert table.corr_detr_rain_yield.median() > 0.3
+    assert (table.corr_detr_rain_yield > 0).mean() > 0.8
+
+
+@requires_data
+def test_worst_seasons_are_known_droughts():
+    p = build_panel("wheat")
+    by_season = p.groupby("season_year").resid_yield.mean().sort_values()
+    worst = set(by_season.index[:4])
+    # 2006 and 2002 were the most severe Millennium Drought seasons.
+    assert {2006, 2002}.issubset(worst)

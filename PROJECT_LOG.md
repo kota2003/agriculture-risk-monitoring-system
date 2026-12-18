@@ -1595,3 +1595,68 @@ Sanity: driest October SPEI-3 years are 2019, 2006, 2023, 2002; wettest 2022, 19
 **Process lesson:** an expected test count is not a result; the previous entry should have waited for the run.
 
 **Impact:** No known failing test. Phase 04 s05 can be merged and tagged.
+
+## 2026-12-18 — Phase 03, Step 07: Year-alignment correction (yield year vs growing-season year)
+
+**Context:** Carried forward from the Phase 04 Step 05 entry (finding 1). Phase 03 s04 joined ABARES yield year *Y* to SILO climate year *Y*. ABARES labels a financial year by its end year (1989-90 → 1990; recorded in `src/ingestion/abares.py` and `data/raw/manifest.yaml` since Phase 01), so the crop reported in year *Y* grew in calendar year *Y − 1*. The join paired every crop with the following year's climate. Branch `phase-03-s07-year-alignment`.
+
+**What is withdrawn.** Three statements from the 2026-07-19 entries (Step 04 and Step 06) and from the documents derived from them:
+
+1. "Annual climate poorly predicts year-to-year yield" (median detrended rainfall–yield correlation ≈ −0.04, negative in the WA wheat belt and TAS).
+2. "The 2013/2017 heat label reads as above-trend yield."
+3. That the Pillar 1 indicators are "empirically required" *because* annual climate carries no signal.
+
+All three were artefacts of the offset. The earlier entries are left as written; this entry supersedes them.
+
+**Fix (s07a, commit `6255d5b`):**
+
+1. New `src/processing/crop_calendar.py`: the single definition of the mapping, `season_year = year − 1`, with its inverse and `add_season_year()`. The same offset holds for both growing windows (April–October of *Y − 1*; September *Y − 1* to February *Y*, labelled by start year).
+2. `yield_stats.load_yield()` adds a `season_year` column; the ABARES `year` column is unchanged.
+3. `climate_yield.build_panel()` joins climate on `season_year`; event years are matched on `season_year`.
+4. Tests: `tests/test_crop_calendar.py` (3) and three data-backed guards in `tests/test_climate_yield.py` (year − season_year = 1 throughout the panel; median wheat rainfall–yield correlation > 0.3 and positive in > 80% of regions; 2006 and 2002 among the four lowest seasons). The second guard fails on the old join.
+
+**Corrected results (`scripts/phase03_s04_climate_yield.py`, re-run):**
+
+| Crop | Regions | Median detrended r, annual rainfall vs yield | Median detrended r, annual tmax vs yield | Cross-region r, rainfall CV vs yield CV |
+|---|---|---|---|---|
+| Wheat | 19 | +0.65 (was −0.04) | −0.52 (was −0.10) | +0.58 (was +0.31) |
+| Barley | 19 | +0.56 | −0.44 | +0.56 (was +0.41) |
+| Canola | 14 | +0.55 | −0.61 | +0.47 (was +0.44) |
+
+Wheat rainfall–yield correlation is positive in 18 of 19 regions and above +0.5 in 13; highest in NSW Central West (+0.80), NSW North West Slopes and VIC Wimmera (+0.77), VIC Mallee (+0.75); weak in TAS (+0.20), southern/eastern VIC and QLD Southern Coastal (+0.14); negative only in NSW Coastal (−0.52, 17 years).
+
+Mean detrended yield residual (t/ha) by event, on growing-season years:
+
+| Crop | Millennium Drought 2001–2009 | 2018–2019 drought | 2013/2017 heat | Non-event |
+|---|---|---|---|---|
+| Wheat | −0.32 | −0.50 | −0.02 | +0.19 |
+| Barley | −0.21 | −0.53 | −0.01 | +0.13 |
+| Canola | −0.16 | −0.41 | −0.11 | +0.14 |
+
+The lowest broadacre-mean wheat seasons are 2006 (−1.07), 2002 (−0.84), 1994 (−0.77), 2018 (−0.70), 2007 (−0.64).
+
+**Interpretation limits recorded with the result:**
+
+- Detrended annual rainfall and maximum temperature are strongly collinear (median r = −0.70 across wheat regions). The negative temperature correlation cannot be read as a heat effect separate from water supply; that needs the Phase 06 models.
+- The heat-year comparison rests on two seasons and is not evidence for or against a heat effect.
+- These are per-region Pearson correlations on about 35 seasons; no inference is attached.
+
+**Consequence for Pillar 1 (Phase 04).** Annual rainfall already carries much of the year-to-year signal. The indicators are justified by what they add beyond it (timing within the season, separating heat and frost from water, the lower tail), and that added value is to be tested in Phase 06, not assumed. A first look with the Phase 04 series on the same aligned basis (wheat, median detrended r; exploratory, computed outside the committed scripts): SPI-12 October +0.69, SPEI-3 September +0.68, CDD −0.42, frost days −0.36, EHF heatwave days −0.18. On that evidence the drought indices are comparable to annual rainfall rather than clearly better, and the heat indicator is weak. These numbers are to be reproduced by a committed script before they are relied on.
+
+**Documents corrected (s07b):**
+
+1. `notebooks/03_exploratory_analysis.ipynb` §3: alignment note, all interpretations and the §3.5 synthesis rewritten; timeline plotted on growing-season years; re-executed end to end. Four `outputs/figures/s04_*.png` and two `outputs/tables/s04_*.csv` regenerated.
+2. `docs/methodology.md`: §4.2 year-alignment rule; §8.4 rewritten with the withdrawal stated; §9 (Phase 04) populated for the first time.
+3. `docs/project_scope.md` v5.2 → **v5.4** (patch): §3.3, §4.3, §6.2 (Phase 03 outcome; Phase 04 complete with actual deliverables and open gaps), §6.4, Appendix A/B/C. v5.3 had been drafted at the first Phase 04 close but was never committed.
+4. `README.md`: status table, findings, and an explicit correction note. Edited directly; `scripts/update_readme.py` still generates the Phase 00 layout and would discard the current content (to be brought up to date separately).
+5. `data/raw/manifest.yaml`: `scope_version` v5.4; Phase 03 note corrected; `phase04_processed_products` added.
+
+**Not affected:** Phase 03 s02 (climate climatology) and s03 (yield trends, dispersion, lower tail) do not join yield to climate. Their figures keep the ABARES year label on the axis.
+
+**Tests (measured):** full suite on this branch, 190 collected: **189 passed, 1 skipped**, 41 min 30 s.
+
+**How the error survived a phase.** The offset produced a plausible null result, and a null result was then given a physical explanation (non-growing-season rain; water not limiting in WA) instead of being checked against the one fact that would have exposed it: the worst yield years should be the drought years. Process rule added: when joining two sources on a time key, state each source's time convention in the code at the join, and test the join against a known event.
+
+**Scope:** v5.4 (patch), as above.
+
+**Impact:** The climate–yield linkage that Phases 06–09 depend on is now on the correct time basis, with one tested definition of the mapping. Next: review of the heat and frost indicators (flowering-window definitions; EHF percentile and baseline against the source), then Phase 05.
