@@ -1,6 +1,6 @@
 project:
   name: agriculture-risk-monitoring-system
-  scope_version: v5.2
+  scope_version: v5.4
   manifest_schema_version: '1.0'
   description: Data source registry for Project 5. Each entry under 'sources' records canonical
     provenance (retrieval URL, date, retriever), storage layout, semantic schema, known quirks,
@@ -753,5 +753,53 @@ phase03_processed_products:
   notes:
     - "Optional-crop decision (scope v5.2): cotton excluded (no region yield data; irrigated);
       sorghum deferred to future work. See PROJECT_LOG 2026-07-19 s05; methodology.md 8.5."
-    - "Key finding: annual region-aggregated climate weakly predicts year-to-year yield,
-      motivating the Pillar 1 growing-season / water-balance / heat indicators (Phase 04)."
+    - "Year alignment (Phase 03 s07, 2026-12-18): ABARES years are financial years ending, so
+      yield year Y is joined to climate of growing-season year Y-1 (src/processing/crop_calendar.py).
+      The s04 tables and figures were regenerated on that basis."
+    - "Key finding (corrected): aligned, detrended annual rainfall and yield correlate at a
+      median of +0.65 (wheat), +0.56 (barley), +0.55 (canola) across regions. The earlier
+      note that annual climate weakly predicts yield came from the join offset and is withdrawn."
+
+phase04_processed_products:
+  description: Derived data products created in Phase 04 (Climate Indicator Engineering).
+    All gitignored and regenerable from the committed scripts and the processed SILO archive.
+    Computed per SILO grid cell on the t005 cropping mask, then aggregated to AAGIS regions
+    by cos(lat)-weighted mean. Region series cover the 30 SILO-covered regions.
+  products:
+    - key: gdd
+      path: data/processed/indicators/gdd/gdd_growing_season_{year}.nc
+      region_series: data/processed/indicators/region_summaries/gdd_region_summary.csv
+      producer: scripts/phase04_s01_gdd_grid.py
+      description: Growing-season growing degree days (Tbase 0 degC), 1961-2024.
+    - key: spi
+      path: data/processed/indicators/drought/spi/spi{3,12}_{year}.nc
+      region_series: data/processed/indicators/region_summaries/spi{3,12}_region_summary.csv
+      producer: scripts/phase04_s02_drought_grid.py
+      description: SPI-3 and SPI-12 (zero-adjusted Gamma, baseline 1961-1990), 1961-2024.
+    - key: cdd
+      path: data/processed/indicators/drought/cdd/cdd_growing_season_{year}.nc
+      region_series: data/processed/indicators/region_summaries/cdd_region_summary.csv
+      producer: scripts/phase04_s02_drought_grid.py
+      description: Longest run of days with rainfall below 1 mm in the growing window, 1961-2024.
+    - key: spei
+      path: data/processed/indicators/spei/annual/{year}.spei{3,12}.nc
+      params: data/processed/indicators/spei/params/spei_params_k{3,12}.nc
+      region_series: data/processed/indicators/spei/spei_region_timeseries.parquet
+      producer: scripts/phase04_s03_spei_grid.py
+      description: SPEI-3 and SPEI-12 (rainfall minus pan evaporation, log-logistic,
+        baseline 1970-1999), monthly, 1970-2024.
+    - key: ehf
+      path: data/processed/indicators/ehf/annual/{year}.ehf_hwdays.nc
+      params: data/processed/indicators/ehf/t90_baseline.nc
+      region_series: data/processed/indicators/ehf/ehf_region_timeseries.parquet
+      producer: scripts/phase04_s04a_ehf_grid.py
+      description: Growing-season count of days with Excess Heat Factor above zero
+        (T90 baseline 1961-1990), 1961-2024. Daily EHF grids are not stored.
+    - key: frost
+      path: data/processed/indicators/frost/annual/{year}.frost_days.nc
+      region_series: data/processed/indicators/frost/frost_region_timeseries.parquet
+      producer: scripts/phase04_s04b_frost_grid.py
+      description: Growing-season count of days with minimum temperature below 2 degC, 1961-2024.
+  notes:
+    - "Definitions, validation performed and known limitations: docs/methodology.md section 9."
+    - "Total size on disk about 14 GB, of which the SPEI monthly grids are 5.7 GB."

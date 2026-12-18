@@ -2,7 +2,7 @@
 
 *A Multi-Method Research Framework for Australian Broadacre Cropping*
 
-_Last updated: 2026-07-19 — Phase 03 complete (`v0.3-phase03-complete`)_
+_Last updated: 2026-12-18 — Phase 04 complete (`v0.4.1-phase04-repaired`); Phase 03 climate–yield result corrected_
 
 ## Overview
 
@@ -50,19 +50,21 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 | Phase 01 | Data Acquisition | ✅ Complete |
 | Phase 02 | Data Quality & Cross-Validation | ✅ Complete |
 | Phase 03 | Exploratory Analysis | ✅ Complete |
-| Phase 04 | Climate Indicator Engineering | ⏭️ Next |
-| Phase 05 | Extreme Value Analysis | Planned |
+| Phase 04 | Climate Indicator Engineering | ✅ Complete |
+| Phase 05 | Extreme Value Analysis | ⏭️ Next |
 | Phase 06 | Climate–Yield Statistical Models | Planned |
 | Phase 07 | Machine Learning Models | Planned |
 | Phase 08 | Spatio-Temporal Modeling | Planned |
 | Phase 09 | Multi-Method Synthesis & Validation | Planned |
 | Phase 10 | Communication Layer | Planned |
 
-## Findings to date (through Phase 03, exploratory)
+## Findings to date (through Phase 04, exploratory)
 
 - **Whole-belt warming and drying.** Maximum temperature has risen in all 20 broadacre regions (~+0.2 °C/decade; +0.61 °C median between the 1961–1990 and 1991–2020 baselines) and annual rainfall has fallen in all 20 (~−7% median).
 - **Yields are rising but the downside risk is large.** Wheat/barley/canola yields trend up ~+0.2–0.26 t/ha/decade despite the climate, yet a 1-in-10 year is only ~half the regional median — and yield variability concentrates in the drier, more climate-variable regions.
-- **Annual climate is a weak year-to-year predictor of yield**, which empirically motivates growing-season / water-balance (SPI, SPEI) and heat (EHF, GDD) indicators (Phase 04). Known droughts (2001–2009, 2018) are recovered as low-yield years; single-year heat labels are not.
+- **Rainfall drives year-to-year yield in the inland wheat belt.** With yields aligned to the season in which the crop grew, detrended annual rainfall and yield correlate at a median of +0.65 for wheat (+0.56 barley, +0.55 canola) across regions, strongest in the inland wheat–sheep belt and weak in high-rainfall and coastal regions. The lowest-yield seasons are the known droughts (2006, 2002, 1994, 2018). Maximum temperature relates negatively to yield but moves with rainfall, so heat and water are not yet separated.
+- **Six climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), heatwave days (EHF) and frost days are computed per grid cell and aggregated to regions. The heatwave indicator as defined is near zero in the wheat belt during the growing season and is under review.
+- **Correction.** An earlier version of this README reported that annual climate was a weak predictor of yield. That came from joining each crop to the following year's climate (ABARES years are financial years ending) and has been withdrawn; see `docs/methodology.md` §8.4.
 - **Optional crops (sorghum, cotton) excluded** on the evidence; coverage is locked to wheat/barley/canola for v1.0.
 
 _These are descriptive EDA findings; formal modelling, extreme-value analysis, and validation follow in Phases 05–09._
@@ -111,8 +113,8 @@ agriculture-risk-monitoring-system/
 
 | Document | Description |
 |---|---|
-| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.2 |
-| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 03) |
+| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.4 |
+| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 04) |
 | [`PROJECT_LOG.md`](PROJECT_LOG.md) | Append-only decision log (audit trail) |
 
 ## Limitations and Future Work
