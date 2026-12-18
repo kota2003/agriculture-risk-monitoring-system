@@ -3,7 +3,14 @@ src/processing/climate_yield.py — climate × yield linkage EDA (Phase 03, s04)
 
 Joins the §1 full-record climate region series (annual rainfall, max temperature)
 to the §2 observed yields at region-year, and quantifies — descriptively — how
-climate relates to yield:
+climate relates to yield.
+
+Year alignment (Phase 03 s07 correction): ABARES `year` is the financial year
+ending, so yield year Y was grown in calendar year Y-1. Climate is joined on
+`season_year` (= Y-1; `src.processing.crop_calendar`). The original s04 joined
+on `year`, which put climate one year late; its results are superseded.
+
+Statistics:
 
   * within-region, year-to-year: correlation of DETRENDED yield with detrended
     rainfall and detrended max temperature (both series are detrended per region
@@ -15,10 +22,7 @@ climate relates to yield:
     in known drought / heat years vs non-event years.
 
 All statistics are descriptive. Formal, cross-pillar historical-event validation
-is Phase 09; inferential climate–yield modelling is Pillar 3 (Phase 06). A key
-EDA finding this module supports: annual, region-aggregated climate is a weak
-year-to-year predictor of yield, motivating the growing-season / water-balance /
-heat indicators of Pillar 1 (Phase 04).
+is Phase 09; inferential climate–yield modelling is Pillar 3 (Phase 06).
 """
 
 from __future__ import annotations
@@ -35,7 +39,9 @@ from src.processing.yield_stats import load_yield, region_yield_summary
 
 REGION_MAPPING_CSV = DATA_PROCESSED / "region_mapping.csv"
 
-# Known high-impact events (scope §5.6.1 / phase02 handoff Task H). Inclusive years.
+# Known high-impact events (scope §5.6.1 / phase02 handoff Task H). Inclusive
+# growing-season (calendar) years, matched against `season_year`, not the ABARES
+# financial-year label.
 EVENTS: dict[str, tuple[int, ...]] = {
     "Millennium Drought (2001-2009)": tuple(range(2001, 2010)),
     "2018 drought": (2018, 2019),
@@ -52,7 +58,10 @@ def _name_to_code() -> dict[str, str]:
 
 
 def load_climate_annual() -> pd.DataFrame:
-    """Region-year annual rainfall (mm) and max temperature (°C), wide form."""
+    """Region-year annual rainfall (mm) and max temperature (°C), wide form.
+
+    `year` here is the calendar year of the climate record.
+    """
     ann = load_annual_full_record()
     wide = (
         ann[ann.variable.isin(["daily_rain", "max_temp"])]
@@ -87,7 +96,8 @@ def build_panel(commodity: str, *, adequate_only: bool = True) -> pd.DataFrame:
     if adequate_only:
         adq = region_yield_summary(commodity).query("adequate").region
         y = y[y.region.isin(set(adq))]
-    panel = y.merge(load_climate_annual(), on=["aagis_code", "year"], how="inner")
+    climate = load_climate_annual().rename(columns={"year": "season_year"})
+    panel = y.merge(climate, on=["aagis_code", "season_year"], how="inner")
 
     parts = []
     for _, g in panel.groupby("region", sort=True):
@@ -133,7 +143,7 @@ def event_year_summary(commodity: str) -> pd.DataFrame:
     all_event = set().union(*[set(v) for v in EVENTS.values()])
     rows = []
     for name, yrs in EVENTS.items():
-        sub = panel[panel.year.isin(yrs)]
+        sub = panel[panel.season_year.isin(yrs)]
         rows.append(
             {
                 "commodity": commodity,
@@ -142,7 +152,7 @@ def event_year_summary(commodity: str) -> pd.DataFrame:
                 "mean_resid_yield": float(sub.resid_yield.mean()),
             }
         )
-    ne = panel[~panel.year.isin(all_event)]
+    ne = panel[~panel.season_year.isin(all_event)]
     rows.append(
         {
             "commodity": commodity,

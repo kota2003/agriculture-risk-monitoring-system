@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from src.paths import DATA_PROCESSED, TABLES_DIR
+from src.processing.crop_calendar import add_season_year
 
 ABARES_DIR = DATA_PROCESSED / "abares"
 REGION_MAPPING_CSV = DATA_PROCESSED / "region_mapping.csv"
@@ -58,7 +59,12 @@ def load_yield(
     reliable_only: bool = True,
     broadacre_only: bool = True,
 ) -> pd.DataFrame:
-    """Load one commodity's per-region yields, reliable-window & broadacre filtered."""
+    """Load one commodity's per-region yields, reliable-window & broadacre filtered.
+
+    `year` is the ABARES financial year ending (as in the source). A
+    `season_year` column (= year - 1, the calendar year the crop was grown) is
+    added for joining with climate data; see `src.processing.crop_calendar`.
+    """
     df = pd.read_csv(ABARES_DIR / f"{commodity}.csv")
     if reliable_only:
         df = df[df.year >= RELIABLE_YIELD_START[commodity]]
@@ -66,6 +72,7 @@ def load_yield(
     if broadacre_only:
         df = df[df.region.isin(broadacre_region_names())]
     df["commodity"] = commodity
+    df = add_season_year(df)
     return df.reset_index(drop=True)
 
 
