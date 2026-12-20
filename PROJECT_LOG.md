@@ -1660,3 +1660,75 @@ The lowest broadacre-mean wheat seasons are 2006 (−1.07), 2002 (−0.84), 1994
 **Scope:** v5.4 (patch), as above.
 
 **Impact:** The climate–yield linkage that Phases 06–09 depend on is now on the correct time basis, with one tested definition of the mapping. Next: review of the heat and frost indicators (flowering-window definitions; EHF percentile and baseline against the source), then Phase 05.
+
+## 2026-12-20 — Phase 04, Step 06: Heat and frost indicators revised (EHF to source definition; flowering-window counts; indicators vs yield)
+
+**Context:** Carried forward from Phase 04 Step 05 (finding 2: EHF near zero in the wheat belt) and Phase 03 Step 07 (indicator–yield numbers to be reproduced by a committed script). Branch `phase-04-s06-heat-frost`.
+
+**What the source says.** Nairn & Fawcett (2015, Int. J. Environ. Res. Public Health 12(1), 227–253) define the EHF threshold as the 95th percentile of daily mean temperature over 1971–2000, using all days of the year; EHF = EHI_sig × max(1, EHI_accl) on three-day periods (TDPs), with the acclimatisation term taken against the previous 30 days; a heatwave is a TDP with positive EHF, and a single hot day is not one. The paper states that, with an annual threshold, heatwaves typically do not occur in the winter half-year.
+
+**Consequences for this project:**
+
+1. The near-zero April–October EHF found in Step 05 is a property of the indicator, not a computation error. EHF cannot describe heat during the winter-crop season.
+2. The implementation differed from the source in three ways: 90th percentile, 1961–1990 baseline, and counting only the last day of each positive TDP. The code comment claiming the T90 choice was "logged in PROJECT_LOG Phase 04 Step 04a" was untrue; it was never logged.
+
+**Decisions:**
+
+1. **EHF is brought to the source definition and re-scoped** as a summer heatwave measure for the Phase 05 extreme-value work: T95 over 1971–2000; heatwave days = every day of a positive TDP; outputs are monthly heatwave-day counts and monthly maximum EHF, so the seasonal block (for example July–June summers) can be chosen in Phase 05. It is not used as a winter-crop yield predictor. Remaining simplification: SILO's same-date maximum and minimum are averaged, whereas the source pairs a maximum with the following morning's minimum.
+2. **A crop-stage heat indicator is added:** days with T_max > 30 °C in September–October, with 32 °C and 34 °C stored for sensitivity. 30 °C was fixed beforehand from the heat-stress literature on wheat reproductive development (heat of more than 30 °C during reproductive development; Emebiri et al. 2023, Crop & Pasture Science 75, CP23214, abstract). It was not selected for its correlation with yield, although it also turned out to have the largest one.
+3. **Flowering-window frost counts are added** (T_min < 2 °C and < 0 °C, August–October) alongside the existing April–October count. The 2 °C screen value as a proxy for sub-zero canopy temperature is the convention already used in `frost.py`; it was not verified against a primary source in this step.
+4. **The flowering window is fixed nationally** (no regional phenology). Recorded as a limitation, not addressed.
+
+**Deliverables:**
+
+1. `src/indicators/heat.py` — `compute_ehf_threshold()` (was `compute_t90_baseline`), `heatwave_days_from_ehf()`, `ehf_monthly_summary()`; `ehf_season_summary()` now counts heatwave days by the source rule; two-day look-ahead into the next year so that late-December heatwave days are counted.
+2. `src/indicators/flowering_stress.py` (new) — threshold-day counts and region summaries (mean, p10, p50, p90, std).
+3. `src/processing/indicator_yield.py` (new) — indicator panel on `season_year`; per-region detrended correlation with yield and partial correlation given annual rainfall and October SPI-3.
+4. Scripts: `phase04_s04a_ehf_grid.py` (rewritten for the monthly outputs; refuses a cached threshold with a different definition), `phase04_s06_flowering_stress_grid.py`, `phase04_s06b_indicator_yield.py`.
+5. Tests: 14 added (heatwave-day rule, year-end look-ahead, monthly/season consistency, threshold and window logic, partial correlation on synthetic data, data-backed reproduction of the wheat result).
+6. `outputs/tables/s06_indicator_yield_linkage.csv` (663 rows), `s06_indicator_yield_summary.csv`.
+
+**Run results (real data):**
+
+- EHF: threshold 17.5–33.1 °C over 28,718 cells; 64 monthly files; region series 23,040 monthly rows and 1,920 seasonal rows; 33 min. Broadacre-mean heatwave days by month: January 9.2, February 6.9, March 2.2, April 0.07, May–September 0, October 0.08, November 1.4, December 4.8. November–March totals: about 19 days per summer in the 1960s, 33 in the 2010s; highest summers 2018-19 (44), 2019-20 (41).
+- Flowering window: 64 annual files; 9,600 region rows; 6 min. Broadacre mean 5.5 hot days (> 30 °C) per season, 4.5 in the 1960s and 7.4 in the 2010s; highest 2015, 2019, 2023. Frost days < 2 °C: 8.9 per season, highest in the NSW Tablelands (29), Tasmania (19), Riverina (15).
+
+**Indicators against yield (median across regions; detrended; partial given annual rainfall and October SPI-3):**
+
+| Indicator | Wheat r | Wheat partial | Barley partial | Canola partial |
+|---|---|---|---|---|
+| Annual rainfall (control) | +0.66 | — | — | — |
+| SPI-12, October | +0.69 | +0.25 | +0.27 | +0.09 |
+| SPEI-3, September | +0.68 | +0.19 | +0.24 | −0.01 |
+| CDD, April–October | −0.42 | −0.09 | −0.13 | −0.11 |
+| Hot days > 30 °C, September–October | −0.52 | −0.18 | −0.17 | −0.24 |
+| Hot days > 34 °C, September–October | −0.41 | −0.13 | −0.12 | −0.11 |
+| Frost days, April–October | −0.37 | −0.18 | −0.18 | −0.19 |
+| Frost days < 2 °C, August–October | −0.30 | −0.08 | −0.01 | +0.04 |
+| EHF heatwave days, April–October | −0.12 | −0.08 | −0.02 | −0.04 |
+
+These replace the exploratory figures quoted in the Phase 03 Step 07 entry; the differences are small (wheat annual rainfall +0.66 on 18 regions here, against +0.65 on 19 there, because a region needs 20 seasons with all controls present).
+
+**Reading:**
+
+1. Rainfall dominates; the drought indices are about as informative as annual rainfall. SPI-12 at October keeps a positive partial correlation for wheat and barley, which suggests a November–October total fits the crop year better than a calendar-year total. A hint, not a test.
+2. Hot days at flowering keep a small negative partial correlation, negative in 78–86% of regions across the three crops. This is the heat indicator carried forward.
+3. Flowering-window frost shows nothing once rainfall is allowed for. The season-long frost count keeps about −0.18, but most April–July frosts precede the sensitive stage, so it more plausibly reflects cold, dry, clear-sky winters, or dryness that the two controls miss, than frost damage. No claim about frost damage is made.
+4. EHF is unrelated to winter-crop yield, as its definition implies.
+
+**Limits:** about 35 seasons per region; thirteen series examined with no adjustment for multiple comparisons; rainfall and heat are collinear and the partial correlation assumes linear effects. The results rank candidates for Phases 05 and 06 and establish no effect.
+
+**Tests (measured):** 204 collected: **203 passed, 1 skipped**, 41 min 46 s.
+
+**Documents:** `docs/methodology.md` §9.2–9.4 revised and §9.7 added; `docs/project_scope.md` v5.4 → **v5.5** (patch: §5.1 indicator table, §6.2 Phase 04 deliverables and gaps); `README.md` findings; `data/raw/manifest.yaml` (EHF product revised, `flowering_stress` and the two tables added).
+
+**Not done in this step:**
+
+- `notebooks/04_climate_indicators.ipynb` calls functions with signatures that no longer exist (and did not match the code before this step either). It needs rewriting against the current outputs.
+- Within-region distributional summaries for SPEI, EHF and season frost.
+- External validation of SPI/SPEI against a published product.
+- EHF outputs from the earlier definition were moved aside locally (`data/processed/indicators/ehf_pre_s06/`, gitignored) and can be deleted.
+
+**Scope:** v5.5 (patch).
+
+**Impact:** Pillar 1 now has a heat measure for each purpose: EHF for summer heat extremes (Pillar 2) and hot days at flowering for crop impact (Pillars 3–4), with the evidence for each choice on record. Next: Phase 05 (extreme value analysis), on the indicators shown to matter: growing-season drought (SPI/SPEI, CDD), hot days at flowering, and summer EHF.

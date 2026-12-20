@@ -1,40 +1,34 @@
-"""Phase 04 Step 04a — EHF grid computation.
+"""Phase 04 Step 04a — EHF grid computation (definition revised in Step 06).
 
-Computes growing-season heatwave-day counts (EHF > 0) for all years
-1961–2024 at SILO grid resolution, then aggregates to AAGIS regions.
+Computes the Excess Heat Factor (Nairn & Fawcett 2015) per SILO cropping cell
+for 1961–2024 and stores monthly heatwave-day counts and monthly maximum EHF,
+then aggregates them to AAGIS regions.
 
-Phase 04 s05 repair: EHF is computed on the cropping-cell subset only
-(see src/indicators/heat.py "EHF memory model").  Daily full-grid EHF is no
-longer persisted: at ~1.5 GB per year it was neither needed downstream nor
-affordable on disk; it can be recomputed cheaply from the cached T90.
+Definition (src/indicators/heat.py): threshold = 95th percentile of daily
+T_mean over 1971–2000, all days pooled; heatwave days = every day of a
+three-day period with EHF > 0. EHF is a summer heatwave measure; it is not a
+winter-crop heat-stress index (see scripts/phase04_s06_flowering_stress_grid.py).
 
-Usage (dry-run):
-    python scripts/phase04_s04a_ehf_grid.py --dry-run
+Usage:
+    python scripts/phase04_s04a_ehf_grid.py [--dry-run]
 
-Usage (full run):
-    python scripts/phase04_s04a_ehf_grid.py
+Outputs (data/processed/indicators/ehf/):
+    threshold_t95_1971_2000.nc       EHF threshold per cell (lat, lon)
+    monthly/{year}.ehf_monthly.nc    hw_days, ehf_max (month, lat, lon)
+    ehf_region_monthly.parquet       year, month, aagis_code, hw_days_mean, ehf_max_mean
+    ehf_region_timeseries.parquet    year, aagis_code, ehf_hwdays_mean (Apr–Oct total)
 
-Outputs
--------
-indicators/ehf/
-    t90_baseline.nc                  — 90th-percentile T_mean (lat, lon)
+Outputs written by the pre-Step-06 definition (t90_baseline.nc, annual/) are
+not read. If a cached threshold file exists with a different percentile or
+baseline, the script stops rather than mix definitions.
 
-indicators/ehf/annual/
-    {year}.ehf_hwdays.nc             — heatwave-day count per season (lat, lon)
+Validation (exit code 1 on failure): threshold within 15–45 °C; monthly
+heatwave days within [0, days in month]; heatwave days present in some
+December–February.
 
-indicators/ehf/
-    ehf_region_timeseries.parquet    — AAGIS region-level seasonal HW-day means
-
-Validation assertions (exit code 1 on failure):
-  - T90 in plausible range (15–45°C) for Australian grid.
-  - EHF heatwave-day count ≥ 0 for all grid cells.
-  - Mean heatwave days > 0 for at least some years (non-trivial output).
-
-References
-----------
-Nairn, J.R. & Fawcett, R.G. (2015). The excess heat factor: a metric for
-    heatwave intensity and its use in classifying heatwave severity.
-    International Journal of Environmental Research and Public Health, 12(1).
+Reference: Nairn, J.R. & Fawcett, R.G. (2015). The Excess Heat Factor: a metric
+for heatwave intensity and its use in classifying heatwave severity.
+Int. J. Environ. Res. Public Health 12(1), 227–253.
 """
 
 from __future__ import annotations
@@ -53,7 +47,6 @@ import pandas as pd  # noqa: E402
 import xarray as xr  # noqa: E402
 
 from src.indicators._base import (  # noqa: E402
-    GROWING_WINDOWS,
     INDICATORS_DIR,
     cos_lat_weights,
     get_cropping_cells,
@@ -61,8 +54,9 @@ from src.indicators._base import (  # noqa: E402
 from src.indicators.heat import (  # noqa: E402
     EHF_BASELINE_END,
     EHF_BASELINE_START,
-    compute_t90_baseline,
-    ehf_season_summary,
+    EHF_THRESHOLD_PERCENTILE,
+    compute_ehf_threshold,
+    ehf_monthly_summary,
 )
 
 logging.basicConfig(
@@ -72,162 +66,167 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------------------------
-
 EHF_YEARS: list[int] = list(range(1961, 2025))
 BASELINE_YEARS: list[int] = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
 
 EHF_DIR: Path = INDICATORS_DIR / "ehf"
-ANNUAL_DIR: Path = EHF_DIR / "annual"
-T90_PATH: Path = EHF_DIR / "t90_baseline.nc"
-REGION_TS_PATH: Path = EHF_DIR / "ehf_region_timeseries.parquet"
-
-# Use southern-winter window by default; QLD-specific handled via get_growing_window.
-DEFAULT_WINDOW = GROWING_WINDOWS["southern_winter"]
-
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+MONTHLY_DIR: Path = EHF_DIR / "monthly"
+_THRESHOLD_TAG = (
+    f"t{EHF_THRESHOLD_PERCENTILE:g}_{EHF_BASELINE_START}_{EHF_BASELINE_END}"
+)
+THRESHOLD_PATH: Path = EHF_DIR / f"threshold_{_THRESHOLD_TAG}.nc"
+REGION_MONTHLY_PATH: Path = EHF_DIR / "ehf_region_monthly.parquet"
+REGION_SEASON_PATH: Path = EHF_DIR / "ehf_region_timeseries.parquet"
+SEASON_MONTHS: tuple[int, ...] = tuple(range(4, 11))  # Apr–Oct
 
 
-def _ensure_dirs(dry_run: bool) -> None:
-    if not dry_run:
-        ANNUAL_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def _save_nc(da_or_ds, path: Path, dry_run: bool) -> None:
+def _save_nc(obj, path: Path, dry_run: bool) -> None:
     if dry_run:
-        log.info("[DRY-RUN] would write → %s", path)
+        log.info("[DRY-RUN] would write -> %s", path)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".part")
-    da_or_ds.to_netcdf(tmp)
+    obj.to_netcdf(tmp)
     tmp.replace(path)  # atomic write (PROJECT_WORKFLOW §8.4)
-    log.info("Saved → %s", path)
+    log.info("Saved -> %s", path)
 
 
-def _region_aggregate_hw(
-    hw_da: xr.DataArray,
-    cells: pd.DataFrame,
-    year: int,
-) -> pd.DataFrame:
-    """Area-weighted mean heatwave-day count per AAGIS region."""
-    lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-    lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-    sampled = hw_da.sel(lat=lat_vals, lon=lon_vals, method="nearest").values
-    lats = cells["lat"].values
-    weights = cos_lat_weights(lats)
+def _save_parquet(df: pd.DataFrame, path: Path, dry_run: bool) -> None:
+    if dry_run:
+        log.info("[DRY-RUN] would write -> %s (%d rows)", path, len(df))
+        return
+    tmp = path.with_suffix(".parquet.part")
+    df.to_parquet(tmp, index=False)
+    tmp.replace(path)
+    log.info("Saved -> %s (%d rows)", path, len(df))
 
-    records = []
-    for region_code, grp in cells.groupby("aagis_code"):
-        idx = grp.index
-        vals = sampled[idx]
-        w = weights[idx]
-        finite = np.isfinite(vals)
-        mean_hw = (
-            float(np.average(vals[finite], weights=w[finite]))
-            if finite.any()
-            else np.nan
+
+def _load_or_compute_threshold(dry_run: bool) -> xr.DataArray:
+    if THRESHOLD_PATH.exists():
+        thr = xr.open_dataarray(THRESHOLD_PATH).load()
+        same = (
+            float(thr.attrs.get("percentile", -1)) == EHF_THRESHOLD_PERCENTILE
+            and int(thr.attrs.get("baseline_start", -1)) == EHF_BASELINE_START
+            and int(thr.attrs.get("baseline_end", -1)) == EHF_BASELINE_END
         )
-        records.append(
-            {"year": year, "aagis_code": region_code, "ehf_hwdays_mean": mean_hw}
-        )
-    return pd.DataFrame(records)
+        if not same:
+            log.error(
+                "Cached threshold %s has a different definition; delete it.",
+                THRESHOLD_PATH,
+            )
+            sys.exit(1)
+        log.info("Loaded cached threshold %s", THRESHOLD_PATH)
+        return thr
+    log.info(
+        "Computing EHF threshold: %g th percentile of daily T_mean, %d–%d …",
+        EHF_THRESHOLD_PERCENTILE,
+        EHF_BASELINE_START,
+        EHF_BASELINE_END,
+    )
+    thr = compute_ehf_threshold(baseline_years=BASELINE_YEARS)
+    _save_nc(thr, THRESHOLD_PATH, dry_run)
+    return thr
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+class _RegionMapper:
+    """Maps the cropping cells onto a grid once and averages by region."""
+
+    def __init__(self, cells: pd.DataFrame, lat: np.ndarray, lon: np.ndarray):
+        self.li = np.abs(lat[:, None] - cells["lat"].to_numpy()[None, :]).argmin(0)
+        self.lo = np.abs(lon[:, None] - cells["lon"].to_numpy()[None, :]).argmin(0)
+        self.codes = cells["aagis_code"].astype(str).to_numpy()
+        self.lats = cells["lat"].to_numpy()
+        self.groups = {
+            c: np.flatnonzero(self.codes == c) for c in np.unique(self.codes)
+        }
+
+    def means(self, grid: np.ndarray) -> dict[str, float]:
+        vals = np.asarray(grid)[self.li, self.lo]
+        out = {}
+        for code, idx in self.groups.items():
+            v = vals[idx]
+            ok = np.isfinite(v)
+            if ok.any():
+                out[code] = float(np.sum(cos_lat_weights(self.lats[idx][ok]) * v[ok]))
+        return out
 
 
 def main(dry_run: bool = False) -> None:
-    log.info("Phase 04 Step 04a — EHF grid computation (dry_run=%s)", dry_run)
-    _ensure_dirs(dry_run)
-
+    log.info("Phase 04 Step 04a — EHF (Nairn & Fawcett 2015), dry_run=%s", dry_run)
     cells = get_cropping_cells()
     log.info(
-        "Cropping cells: %d cells, %d regions",
-        len(cells),
-        cells["aagis_code"].nunique(),
+        "Cropping cells: %d, regions: %d", len(cells), cells["aagis_code"].nunique()
     )
 
-    # ── Compute / load T90 baseline ────────────────────────────────────────
-    if T90_PATH.exists() and not dry_run:
-        log.info("Loading cached T90 from %s", T90_PATH)
-        t90 = xr.open_dataarray(T90_PATH)
-    else:
-        log.info(
-            "Computing T90 baseline (%d–%d)…", EHF_BASELINE_START, EHF_BASELINE_END
-        )
-        t90 = compute_t90_baseline(baseline_years=BASELINE_YEARS)
-        _save_nc(t90, T90_PATH, dry_run)
+    thr = _load_or_compute_threshold(dry_run)
+    tv = thr.values[np.isfinite(thr.values)]
+    log.info("Threshold range: %.1f – %.1f °C (cells: %d)", tv.min(), tv.max(), tv.size)
+    if not (15.0 < tv.min() and tv.max() < 45.0):
+        log.error("VALIDATION FAILED: threshold outside 15–45 °C")
+        sys.exit(1)
 
-    # ── Validate T90 ───────────────────────────────────────────────────────
-    t90_vals = t90.values[np.isfinite(t90.values)]
-    if len(t90_vals) > 0:
-        log.info("T90 range: %.1f – %.1f °C", t90_vals.min(), t90_vals.max())
-        if not (15.0 < t90_vals.min() and t90_vals.max() < 45.0):
-            log.error(
-                "VALIDATION FAILED: T90 out of plausible range (15–45°C); "
-                "min=%.1f max=%.1f",
-                t90_vals.min(),
-                t90_vals.max(),
-            )
-            sys.exit(1)
-        log.info("T90 validation PASSED ✓")
-
-    # ── Annual EHF computation ─────────────────────────────────────────────
-    region_frames: list[pd.DataFrame] = []
-    any_positive = False
+    mapper = _RegionMapper(cells, thr.lat.values, thr.lon.values)
+    monthly_rows: list[dict] = []
+    season_rows: list[dict] = []
+    summer_positive = False
+    days_in_month = np.array([31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
     for year in EHF_YEARS:
-        hwdays_path = ANNUAL_DIR / f"{year}.ehf_hwdays.nc"
-
-        if hwdays_path.exists() and not dry_run:
-            log.debug("Skipping %d (already exists)", year)
-            hw_da = xr.open_dataarray(hwdays_path)
+        path = MONTHLY_DIR / f"{year}.ehf_monthly.nc"
+        if path.exists() and not dry_run:
+            ds = xr.open_dataset(path).load()
         else:
             try:
                 log.info("EHF %d …", year)
-                hw_da = ehf_season_summary(year, t90, DEFAULT_WINDOW)
+                ds = ehf_monthly_summary(year, thr)
             except FileNotFoundError as exc:
-                log.warning("EHF %d: skipping — %s", year, exc)
+                log.warning("EHF %d: skipped — %s", year, exc)
                 continue
+            _save_nc(ds, path, dry_run)
 
-            _save_nc(hw_da, hwdays_path, dry_run)
+        hw = ds["hw_days"].values
+        finite = hw[np.isfinite(hw)]
+        if finite.size and (finite.min() < 0):
+            log.error("VALIDATION FAILED: negative heatwave days in %d", year)
+            sys.exit(1)
+        over = np.nanmax(hw, axis=(1, 2)) > days_in_month
+        if np.any(over):
+            log.error(
+                "VALIDATION FAILED: heatwave days exceed month length in %d", year
+            )
+            sys.exit(1)
+        if np.nansum(hw[[0, 1, 11]]) > 0:
+            summer_positive = True
 
-        # Validate: hw count ≥ 0.
-        hw_vals = hw_da.values[np.isfinite(hw_da.values)]
-        if len(hw_vals) > 0:
-            if hw_vals.min() < 0:
-                log.error("VALIDATION FAILED: negative heatwave day count in %d", year)
-                sys.exit(1)
-            if hw_vals.max() > 0:
-                any_positive = True
+        for m in range(12):
+            hw_mean = mapper.means(hw[m])
+            mx_mean = mapper.means(ds["ehf_max"].values[m])
+            for code, v in hw_mean.items():
+                monthly_rows.append(
+                    {
+                        "year": year,
+                        "month": m + 1,
+                        "aagis_code": code,
+                        "hw_days_mean": v,
+                        "ehf_max_mean": mx_mean.get(code, np.nan),
+                    }
+                )
+        season_total = np.nansum(hw[[m - 1 for m in SEASON_MONTHS]], axis=0)
+        season_total[np.all(np.isnan(hw[[m - 1 for m in SEASON_MONTHS]]), axis=0)] = (
+            np.nan
+        )
+        for code, v in mapper.means(season_total).items():
+            season_rows.append({"year": year, "aagis_code": code, "ehf_hwdays_mean": v})
 
-        df_r = _region_aggregate_hw(hw_da, cells, year)
-        region_frames.append(df_r)
+    if not summer_positive:
+        log.error("VALIDATION FAILED: no heatwave days in any December–February")
+        sys.exit(1)
+    log.info("Validation PASSED: heatwave days present in summer months")
 
-    # ── Validate non-trivial output ────────────────────────────────────────
-    if not any_positive:
-        log.warning("No year had EHF > 0 — check T90 threshold or temperature data.")
-
-    # ── Persist region time-series ─────────────────────────────────────────
-    if region_frames:
-        df_all = pd.concat(region_frames, ignore_index=True)
-        df_all = df_all.sort_values(["year", "aagis_code"])
-        if not dry_run:
-            REGION_TS_PATH.parent.mkdir(parents=True, exist_ok=True)
-            tmp = REGION_TS_PATH.with_suffix(".parquet.part")
-            df_all.to_parquet(tmp, index=False)
-            tmp.replace(REGION_TS_PATH)
-            log.info("Region time-series → %s  (%d rows)", REGION_TS_PATH, len(df_all))
-        else:
-            log.info("[DRY-RUN] would write region time-series → %s", REGION_TS_PATH)
-
+    monthly = pd.DataFrame(monthly_rows).sort_values(["year", "month", "aagis_code"])
+    season = pd.DataFrame(season_rows).sort_values(["year", "aagis_code"])
+    _save_parquet(monthly, REGION_MONTHLY_PATH, dry_run)
+    _save_parquet(season, REGION_SEASON_PATH, dry_run)
     log.info("Phase 04 Step 04a — EHF computation complete.")
 
 
@@ -236,5 +235,4 @@ if __name__ == "__main__":
         description="Phase 04 Step 04a: EHF grid computation"
     )
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
-    main(dry_run=args.dry_run)
+    main(dry_run=parser.parse_args().dry_run)
