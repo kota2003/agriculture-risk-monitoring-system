@@ -337,7 +337,9 @@ Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean
 
 ### 9.5 Computation note
 
-Masked SILO files still carry the full continental grid (681 × 841 cells). Indicator code that materialises that grid for many years does not fit in memory; the EHF implementation therefore works on the finite cells only, in float32, reading time in 73-day blocks that match the files' chunking. Grid-level work in later phases should follow the same pattern.
+Masked SILO files still carry the full continental grid (681 × 841 cells). Indicator code that materialises that grid for many years does not fit in memory, so indicators that need many years of daily data work on the finite cells only, in float32, reading time in 73-day blocks that match the files' chunking (`_base.read_cells`).
+
+Every region series is produced by one function, `_base.RegionAggregator`: cells are matched once to the nearest grid point; for each region the mean is cos(latitude)-weighted over cells with a finite value, and percentiles and the standard deviation are unweighted over the same cells. Persisted indicator files are read with timedelta decoding switched off (`_base.open_indicator_dataset`), because count indicators carry `units = "days"` and some xarray versions would otherwise convert them to nanosecond durations. The region × growing-season table that joins indicators to yields is built in one place, `src/processing/feature_panel.py`.
 
 ### 9.6 Deferred
 
@@ -480,5 +482,6 @@ Reading, with its limits:
 | 2026-07-19 | Section 8 (Phase 03) populated at the s06 closure ceremony; header status and companion scope version (v5.2) updated. |
 | 2026-12-18 | §4.2 year-alignment rule added; §8.4 rewritten after the Phase 03 s07 correction (earlier weak-linkage result withdrawn); Section 9 (Phase 04) populated from the repaired and fully run indicator set; companion scope version v5.4. |
 | 2026-12-20 | Section 9 revised at Phase 04 s06: EHF brought to the Nairn & Fawcett definition (T95, 1971–2000, three-day-period heatwave days, monthly outputs); flowering-window heat and frost counts added; §9.7 indicator–yield check added; companion scope version v5.5. |
+| 2026-12-20 | §9.5 updated at Phase 04 s07: shared region aggregation, cell I/O, feature table, and the day-count reading fix. |
 
 *End of methodology.md.*

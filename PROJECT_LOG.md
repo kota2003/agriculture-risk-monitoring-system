@@ -1732,3 +1732,42 @@ These replace the exploratory figures quoted in the Phase 03 Step 07 entry; the 
 **Scope:** v5.5 (patch).
 
 **Impact:** Pillar 1 now has a heat measure for each purpose: EHF for summer heat extremes (Pillar 2) and hot days at flowering for crop impact (Pillars 3–4), with the evidence for each choice on record. Next: Phase 05 (extreme value analysis), on the indicators shown to matter: growing-season drought (SPI/SPEI, CDD), hot days at flowering, and summer EHF.
+
+## 2026-12-20 — Phase 04, Step 07: Shared helpers (region aggregation, cell I/O, feature table); reproducibility fix for day-count files
+
+**Context:** Before Phase 05, the code was reviewed for duplication that could reintroduce the errors found earlier in Phase 04 (inconsistent joins, coordinate matching, memory blow-ups). Three duplicated responsibilities were found: cell-to-region aggregation written separately in five scripts and one module; nearest-cell lookup in nine files; and a yield–indicator join assembled inside `indicator_yield.py`. This step consolidates them without changing any computed result. Branch `phase-04-s07-shared-helpers`.
+
+**Changes:**
+
+1. `src/indicators/_base.py`:
+   - `RegionAggregator` — the single definition of cell → region aggregation: nearest grid point per cell, computed once; per region, cos(latitude)-weighted mean over finite cells, unweighted linear-interpolation percentiles and population std over the same cells, `n_cells`. `keep_empty=True` reproduces the NaN rows that the SPEI and season-frost series have always contained for regions without a finite cell; the other series drop such regions, as before.
+   - `finite_cell_index()`, `read_cells()`, `scatter_to_grid()` — cropping-cell I/O in 73-day chunks, moved from `heat.py` so later phases can reuse it. A `loader` argument keeps tests able to substitute synthetic data.
+   - `open_indicator_dataset()` / `open_indicator_dataarray()` — see the fix below.
+2. Scripts `phase04_s01`, `s02`, `s03`, `s04a`, `s04b`, `s06` and `flowering_stress.region_stress_summary()` now aggregate through `RegionAggregator`.
+3. `src/processing/feature_panel.py` (new) — `load_region_season_features()` (all indicators and annual rainfall by `aagis_code` × `season_year`), `load_yield_panel()`, and `join_features()` (many-to-one join on `season_year`, validated). `indicator_yield.py` uses it; `load_indicator_panel` remains as an alias. Phases 05–08 take their inputs from here.
+4. `tests/conftest.py` (new) marks tests automatically from their skip condition: `realdata` (needs processed data) and `slow` (reads the SILO daily archive). `pytest -m "not slow"` runs everything except the nine SILO tests in about 20 seconds; the full suite still takes about 45 minutes and remains the check before a merge.
+
+**Reproducibility fix found during verification.** Count indicators (frost days, CDD, heatwave days, flowering counts) are stored with `units = "days"`. xarray versions that decode timedelta by default (including 2025.6, still allowed by `xarray>=2024.1` in `requirements.txt`) turn these into nanosecond timedeltas on reading, so any script re-reading a cached file would aggregate values of order 10^15. Outputs produced so far are correct: they were computed in memory or read with xarray 2026.4, which does not decode by default. All reads of persisted indicator files now go through the helpers above (`decode_timedelta=False`), and `RegionAggregator` raises on non-numeric input so the failure cannot pass silently.
+
+**Equivalence check (recomputed from the persisted grids with the new code, compared with the committed or on-disk region series):**
+
+| Series | Rows compared | Max absolute difference |
+|---|---|---|
+| GDD (all stats) | 120 | 2.7e-12 |
+| SPI-3, SPI-12 (all stats) | 120 each | 8.9e-16 |
+| CDD (all stats) | 120 | 5.7e-14 |
+| Frost, season | 120 | 1.4e-14 |
+| SPEI-3, SPEI-12 (monthly) | 720 each | 1.3e-15 |
+| Flowering counts (mean, p10, p50, p90, std, n_cells) | 600 | 1.5e-6 (float32 storage) |
+| EHF monthly heatwave days | 360 | 7.1e-15 |
+| `s06_indicator_yield_summary.csv` | 39 | 7.6e-16 |
+
+NaN positions were identical in every case. Years checked: 1962, 1994, 2006, 2024 (SPEI 1994, 2006; EHF 2006).
+
+**Tests (measured):** 211 collected. `pytest -m "not slow"`: 202 passed (18 s). `pytest -m slow`: 8 passed, 1 skipped (43 min). Seven tests added (`tests/test_base_shared.py`: aggregation weights and statistics, empty regions, timedelta rejection, day-count file reading, cell reader round trip; one feature-join test).
+
+**Not changed:** no indicator definition, no output file format, no persisted data. Remaining nearest-cell code outside the indicator scripts (Phase 02 OpenWeather comparison, SILO ingestion) is left as is.
+
+**Scope:** no revision.
+
+**Impact:** One definition each for region aggregation, cell I/O and the yield–climate join, which Phases 05–08 build on. Next: Phase 05 (extreme value analysis).

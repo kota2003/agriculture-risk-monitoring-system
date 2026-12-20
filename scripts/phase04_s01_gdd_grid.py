@@ -54,8 +54,10 @@ import xarray as xr  # noqa: E402
 
 from src.indicators._base import (  # noqa: E402
     INDICATORS_DIR,
+    RegionAggregator,
     get_cropping_cells,
     get_growing_window,
+    open_indicator_dataset,
 )
 from src.indicators.heat import (  # noqa: E402
     TBASE_DEFAULT,
@@ -112,47 +114,34 @@ def _already_done(year: int) -> bool:
 def _region_summary(cells: pd.DataFrame, years: list[int]) -> pd.DataFrame:
     """Aggregate persisted grid NetCDFs to AAGIS region distributional summary.
 
-    For each region ÁEyear: cos(lat)-weighted mean, plus p10/p25/p75/p90/std
-    of cell GDD values within the region (scope §3.6.3).
+    For each region x year: cos(lat)-weighted mean, plus p10/p25/p75/p90/std
+    of cell GDD values within the region (scope §3.6.3), using the shared
+    definition in `_base.RegionAggregator`.
     """
     records = []
+    agg = None
     for year in years:
         nc = _nc_path(year)
         if not nc.exists():
             warn(f"  grid file missing for {year}, skipping in region summary")
             continue
-        da = xr.open_dataset(nc)["gdd_season"]
-
-        # Sample at cell coordinates.
-        lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-        lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-        sampled = da.sel(lat=lat_vals, lon=lon_vals, method="nearest").values
-        cells_w = cells.copy()
-        cells_w["gdd"] = sampled
-        cells_w["cos_lat"] = np.cos(np.deg2rad(cells_w["lat"]))
-
-        for region_code, grp in cells_w.groupby("aagis_code"):
-            g = grp.dropna(subset=["gdd"])
-            if g.empty:
-                continue
-            gdd_vals = g["gdd"].values
-            w = g["cos_lat"].values
-            w_norm = w / w.sum()
-            weighted_mean = float(np.dot(w_norm, gdd_vals))
-            records.append(
-                {
-                    "year": year,
-                    "aagis_code": str(region_code),
-                    "n_cells": len(g),
-                    "gdd_mean": weighted_mean,
-                    "gdd_p10": float(np.percentile(gdd_vals, 10)),
-                    "gdd_p25": float(np.percentile(gdd_vals, 25)),
-                    "gdd_p75": float(np.percentile(gdd_vals, 75)),
-                    "gdd_p90": float(np.percentile(gdd_vals, 90)),
-                    "gdd_std": float(gdd_vals.std()),
-                }
-            )
-        da.close()
+        with open_indicator_dataset(nc) as ds:
+            da = ds["gdd_season"]
+            agg = agg or RegionAggregator.for_grid(cells, da)
+            for r in agg.summarise(
+                da.values, stats=("mean", "p10", "p25", "p75", "p90", "std")
+            ):
+                records.append(
+                    {
+                        "year": year,
+                        "aagis_code": r["aagis_code"],
+                        "n_cells": r["n_cells"],
+                        **{
+                            f"gdd_{s}": r[s]
+                            for s in ("mean", "p10", "p25", "p75", "p90", "std")
+                        },
+                    }
+                )
 
     if not records:
         return pd.DataFrame()

@@ -48,8 +48,10 @@ import xarray as xr  # noqa: E402
 
 from src.indicators._base import (
     INDICATORS_DIR,
-    cos_lat_weights,
+    RegionAggregator,
     get_cropping_cells,
+    open_indicator_dataarray,
+    open_indicator_dataset,
 )  # noqa: E402
 from src.indicators.drought import (  # noqa: E402
     EVAP_BASELINE_END,
@@ -106,33 +108,22 @@ def _region_aggregate(
     year: int,
     k: int,
 ) -> pd.DataFrame:
-    """Area-weighted mean SPEI per AAGIS region per month."""
-    lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-    lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-    sampled = spei_da.sel(lat=lat_vals, lon=lon_vals, method="nearest")
-    # sampled dims: (month, cell)
-    spei_np = sampled.values  # (12, n_cells)
+    """Area-weighted mean SPEI per AAGIS region per month.
 
-    lats = cells["lat"].values
-    weights = cos_lat_weights(lats)
-
+    Shared definition (`_base.RegionAggregator`); regions without a finite
+    cell are kept as NaN rows, as in the original output.
+    """
+    agg = RegionAggregator.for_grid(cells, spei_da)
+    values = spei_da.values  # (month, lat, lon)
     records = []
-    for m in range(12):
-        for region_code, grp in cells.groupby("aagis_code"):
-            idx = grp.index
-            vals = spei_np[m, idx]
-            w = weights[idx]
-            finite = np.isfinite(vals)
-            if not finite.any():
-                mean_spei = np.nan
-            else:
-                mean_spei = np.average(vals[finite], weights=w[finite])
+    for m in range(values.shape[0]):
+        for r in agg.summarise(values[m], keep_empty=True):
             records.append(
                 {
                     "year": year,
                     "month": m + 1,
-                    "aagis_code": region_code,
-                    f"spei{k}_mean": mean_spei,
+                    "aagis_code": r["aagis_code"],
+                    f"spei{k}_mean": r["mean"],
                 }
             )
     return pd.DataFrame(records)
@@ -163,7 +154,7 @@ def main(dry_run: bool = False) -> None:
         params_path = PARAMS_DIR / f"spei_params_k{k}.nc"
         if params_path.exists() and not dry_run:
             log.info("Loading cached params from %s", params_path)
-            params = xr.open_dataset(params_path)
+            params = open_indicator_dataset(params_path)
         else:
             log.info(
                 "Fitting log-logistic params on baseline %d–%d (k=%d)...",
@@ -199,7 +190,7 @@ def main(dry_run: bool = False) -> None:
             out_path = ANNUAL_DIR / f"{year}.spei{k}.nc"
             if out_path.exists() and not dry_run:
                 log.debug("Skipping %d (already exists)", year)
-                spei_da = xr.open_dataarray(out_path)
+                spei_da = open_indicator_dataarray(out_path)
             else:
                 try:
                     spei_da = spei_for_year(year, params)

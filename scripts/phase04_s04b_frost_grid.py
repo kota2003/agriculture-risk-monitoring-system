@@ -47,8 +47,9 @@ import xarray as xr  # noqa: E402
 from src.indicators._base import (  # noqa: E402
     GROWING_WINDOWS,
     INDICATORS_DIR,
-    cos_lat_weights,
+    RegionAggregator,
     get_cropping_cells,
+    open_indicator_dataarray,
 )
 from src.indicators.frost import (  # noqa: E402
     FROST_THRESHOLD_C,
@@ -100,31 +101,16 @@ def _region_aggregate_frost(
     cells: pd.DataFrame,
     year: int,
 ) -> pd.DataFrame:
-    """Area-weighted mean frost-day count per AAGIS region."""
-    lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-    lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-    sampled = frost_da.sel(lat=lat_vals, lon=lon_vals, method="nearest").values
-    lats = cells["lat"].values
-    weights = cos_lat_weights(lats)
+    """Area-weighted mean frost-day count per AAGIS region.
 
-    records = []
-    for region_code, grp in cells.groupby("aagis_code"):
-        idx = grp.index
-        vals = sampled[idx]
-        w = weights[idx]
-        finite = np.isfinite(vals)
-        mean_fd = (
-            float(np.average(vals[finite], weights=w[finite]))
-            if finite.any()
-            else np.nan
-        )
-        records.append(
-            {
-                "year": year,
-                "aagis_code": region_code,
-                "frost_days_mean": mean_fd,
-            }
-        )
+    Shared definition (`_base.RegionAggregator`); regions without a finite
+    cell are kept as NaN rows, as in the original output.
+    """
+    agg = RegionAggregator.for_grid(cells, frost_da)
+    records = [
+        {"year": year, "aagis_code": r["aagis_code"], "frost_days_mean": r["mean"]}
+        for r in agg.summarise(frost_da.values, keep_empty=True)
+    ]
     return pd.DataFrame(records)
 
 
@@ -153,7 +139,7 @@ def main(dry_run: bool = False) -> None:
 
         if frost_path.exists() and not dry_run:
             log.debug("Skipping %d (already exists)", year)
-            frost_da = xr.open_dataarray(frost_path)
+            frost_da = open_indicator_dataarray(frost_path)
         else:
             try:
                 log.info("Frost %d …", year)

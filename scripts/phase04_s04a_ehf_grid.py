@@ -48,8 +48,10 @@ import xarray as xr  # noqa: E402
 
 from src.indicators._base import (  # noqa: E402
     INDICATORS_DIR,
-    cos_lat_weights,
+    RegionAggregator,
     get_cropping_cells,
+    open_indicator_dataarray,
+    open_indicator_dataset,
 )
 from src.indicators.heat import (  # noqa: E402
     EHF_BASELINE_END,
@@ -103,7 +105,7 @@ def _save_parquet(df: pd.DataFrame, path: Path, dry_run: bool) -> None:
 
 def _load_or_compute_threshold(dry_run: bool) -> xr.DataArray:
     if THRESHOLD_PATH.exists():
-        thr = xr.open_dataarray(THRESHOLD_PATH).load()
+        thr = open_indicator_dataarray(THRESHOLD_PATH).load()
         same = (
             float(thr.attrs.get("percentile", -1)) == EHF_THRESHOLD_PERCENTILE
             and int(thr.attrs.get("baseline_start", -1)) == EHF_BASELINE_START
@@ -128,29 +130,6 @@ def _load_or_compute_threshold(dry_run: bool) -> xr.DataArray:
     return thr
 
 
-class _RegionMapper:
-    """Maps the cropping cells onto a grid once and averages by region."""
-
-    def __init__(self, cells: pd.DataFrame, lat: np.ndarray, lon: np.ndarray):
-        self.li = np.abs(lat[:, None] - cells["lat"].to_numpy()[None, :]).argmin(0)
-        self.lo = np.abs(lon[:, None] - cells["lon"].to_numpy()[None, :]).argmin(0)
-        self.codes = cells["aagis_code"].astype(str).to_numpy()
-        self.lats = cells["lat"].to_numpy()
-        self.groups = {
-            c: np.flatnonzero(self.codes == c) for c in np.unique(self.codes)
-        }
-
-    def means(self, grid: np.ndarray) -> dict[str, float]:
-        vals = np.asarray(grid)[self.li, self.lo]
-        out = {}
-        for code, idx in self.groups.items():
-            v = vals[idx]
-            ok = np.isfinite(v)
-            if ok.any():
-                out[code] = float(np.sum(cos_lat_weights(self.lats[idx][ok]) * v[ok]))
-        return out
-
-
 def main(dry_run: bool = False) -> None:
     log.info("Phase 04 Step 04a — EHF (Nairn & Fawcett 2015), dry_run=%s", dry_run)
     cells = get_cropping_cells()
@@ -165,7 +144,7 @@ def main(dry_run: bool = False) -> None:
         log.error("VALIDATION FAILED: threshold outside 15–45 °C")
         sys.exit(1)
 
-    mapper = _RegionMapper(cells, thr.lat.values, thr.lon.values)
+    agg = RegionAggregator(cells, thr.lat.values, thr.lon.values)
     monthly_rows: list[dict] = []
     season_rows: list[dict] = []
     summer_positive = False
@@ -174,7 +153,7 @@ def main(dry_run: bool = False) -> None:
     for year in EHF_YEARS:
         path = MONTHLY_DIR / f"{year}.ehf_monthly.nc"
         if path.exists() and not dry_run:
-            ds = xr.open_dataset(path).load()
+            ds = open_indicator_dataset(path).load()
         else:
             try:
                 log.info("EHF %d …", year)
@@ -199,8 +178,11 @@ def main(dry_run: bool = False) -> None:
             summer_positive = True
 
         for m in range(12):
-            hw_mean = mapper.means(hw[m])
-            mx_mean = mapper.means(ds["ehf_max"].values[m])
+            hw_mean = {r["aagis_code"]: r["mean"] for r in agg.summarise(hw[m])}
+            mx_mean = {
+                r["aagis_code"]: r["mean"]
+                for r in agg.summarise(ds["ehf_max"].values[m])
+            }
             for code, v in hw_mean.items():
                 monthly_rows.append(
                     {
@@ -215,8 +197,14 @@ def main(dry_run: bool = False) -> None:
         season_total[np.all(np.isnan(hw[[m - 1 for m in SEASON_MONTHS]]), axis=0)] = (
             np.nan
         )
-        for code, v in mapper.means(season_total).items():
-            season_rows.append({"year": year, "aagis_code": code, "ehf_hwdays_mean": v})
+        for r in agg.summarise(season_total):
+            season_rows.append(
+                {
+                    "year": year,
+                    "aagis_code": r["aagis_code"],
+                    "ehf_hwdays_mean": r["mean"],
+                }
+            )
 
     if not summer_positive:
         log.error("VALIDATION FAILED: no heatwave days in any December–February")

@@ -44,7 +44,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from src.indicators._base import TMAX, TMIN, cos_lat_weights, load_silo_year
+from src.indicators._base import TMAX, TMIN, RegionAggregator, load_silo_year
 
 
 class StressSpec(NamedTuple):
@@ -152,44 +152,37 @@ def flowering_stress_counts(
 
 
 def region_stress_summary(
-    ds: xr.Dataset, cells: pd.DataFrame, year: int
+    ds: xr.Dataset,
+    cells: pd.DataFrame,
+    year: int,
+    aggregator: RegionAggregator | None = None,
 ) -> pd.DataFrame:
     """Region summaries of a flowering_stress_counts() dataset.
 
-    `cells` is the cell-region map (`_base.get_cropping_cells()`: lat, lon,
-    aagis_code). Returns long-form rows: year, aagis_code, indicator, n_cells,
-    mean (cos-latitude weighted), p10, p50, p90, std (unweighted, over cells).
+    `cells` is the cell-region map (`_base.get_cropping_cells()`). Returns
+    long-form rows: year, aagis_code, indicator, n_cells, mean, p10, p50, p90,
+    std, following the shared definition in `_base.RegionAggregator`. Pass a
+    prebuilt `aggregator` to avoid recomputing the cell-to-grid match each year.
     """
-    lat = ds.lat.values
-    lon = ds.lon.values
-    li = np.abs(lat[:, None] - cells["lat"].to_numpy()[None, :]).argmin(axis=0)
-    lo = np.abs(lon[:, None] - cells["lon"].to_numpy()[None, :]).argmin(axis=0)
-    codes = cells["aagis_code"].astype(str).to_numpy()
-    lats = cells["lat"].to_numpy()
+    agg = aggregator or RegionAggregator(cells, ds.lat.values, ds.lon.values)
     rows = []
     for name in ds.data_vars:
-        vals = np.asarray(ds[name].values)[li, lo]
-        for code in np.unique(codes):
-            m = codes == code
-            v = vals[m]
-            ok = np.isfinite(v)
-            if not ok.any():
-                continue
-            w = cos_lat_weights(lats[m][ok])
-            rows.append(
-                {
-                    "year": int(year),
-                    "aagis_code": code,
-                    "indicator": name,
-                    "n_cells": int(ok.sum()),
-                    "mean": float(np.sum(w * v[ok])),
-                    "p10": float(np.percentile(v[ok], 10)),
-                    "p50": float(np.percentile(v[ok], 50)),
-                    "p90": float(np.percentile(v[ok], 90)),
-                    "std": float(np.std(v[ok])),
-                }
-            )
-    return pd.DataFrame(rows)
+        for r in agg.summarise(
+            ds[name].values, stats=("mean", "p10", "p50", "p90", "std")
+        ):
+            rows.append({"year": int(year), "indicator": name} | r)
+    cols = [
+        "year",
+        "aagis_code",
+        "indicator",
+        "n_cells",
+        "mean",
+        "p10",
+        "p50",
+        "p90",
+        "std",
+    ]
+    return pd.DataFrame(rows, columns=cols)
 
 
 __all__ = [

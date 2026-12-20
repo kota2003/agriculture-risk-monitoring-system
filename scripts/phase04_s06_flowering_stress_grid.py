@@ -32,9 +32,13 @@ if str(_REPO_ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import xarray as xr  # noqa: E402
 
-from src.indicators._base import INDICATORS_DIR, get_cropping_cells  # noqa: E402
+from src.indicators._base import (  # noqa: E402
+    INDICATORS_DIR,
+    RegionAggregator,
+    get_cropping_cells,
+    open_indicator_dataset,
+)
 from src.indicators.flowering_stress import (  # noqa: E402
     FLOWERING_STRESS_SPECS,
     flowering_stress_counts,
@@ -59,6 +63,7 @@ def main(dry_run: bool = False) -> None:
     log.info("Phase 04 Step 06 — flowering-window heat and frost, dry_run=%s", dry_run)
     cells = get_cropping_cells()
     frames: list[pd.DataFrame] = []
+    agg: RegionAggregator | None = None
     ever_positive = {s.name: False for s in FLOWERING_STRESS_SPECS}
     max_days = {
         s.name: sum(WINDOW_DAYS[m] for m in s.months) for s in FLOWERING_STRESS_SPECS
@@ -67,7 +72,7 @@ def main(dry_run: bool = False) -> None:
     for year in YEARS:
         path = ANNUAL_DIR / f"{year}.flowering_stress.nc"
         if path.exists() and not dry_run:
-            ds = xr.open_dataset(path).load()
+            ds = open_indicator_dataset(path).load()
         else:
             try:
                 ds = flowering_stress_counts(year)
@@ -86,7 +91,9 @@ def main(dry_run: bool = False) -> None:
                 sys.exit(1)
             if v.size and v.max() > 0:
                 ever_positive[name] = True
-        frames.append(region_stress_summary(ds, cells, year))
+        if agg is None:
+            agg = RegionAggregator(cells, ds.lat.values, ds.lon.values)
+        frames.append(region_stress_summary(ds, cells, year, aggregator=agg))
         log.info("%d done", year)
 
     missing = [k for k, v in ever_positive.items() if not v]
