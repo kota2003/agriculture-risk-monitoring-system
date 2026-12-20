@@ -1,6 +1,6 @@
 project:
   name: agriculture-risk-monitoring-system
-  scope_version: v5.4
+  scope_version: v5.5
   manifest_schema_version: '1.0'
   description: Data source registry for Project 5. Each entry under 'sources' records canonical
     provenance (retrieval URL, date, retriever), storage layout, semantic schema, known quirks,
@@ -789,17 +789,31 @@ phase04_processed_products:
       description: SPEI-3 and SPEI-12 (rainfall minus pan evaporation, log-logistic,
         baseline 1970-1999), monthly, 1970-2024.
     - key: ehf
-      path: data/processed/indicators/ehf/annual/{year}.ehf_hwdays.nc
-      params: data/processed/indicators/ehf/t90_baseline.nc
-      region_series: data/processed/indicators/ehf/ehf_region_timeseries.parquet
+      path: data/processed/indicators/ehf/monthly/{year}.ehf_monthly.nc
+      params: data/processed/indicators/ehf/threshold_t95_1971_2000.nc
+      region_series: data/processed/indicators/ehf/ehf_region_monthly.parquet
+      region_series_season: data/processed/indicators/ehf/ehf_region_timeseries.parquet
       producer: scripts/phase04_s04a_ehf_grid.py
-      description: Growing-season count of days with Excess Heat Factor above zero
-        (T90 baseline 1961-1990), 1961-2024. Daily EHF grids are not stored.
+      description: Excess Heat Factor after Nairn and Fawcett (2015). Threshold is the 95th
+        percentile of daily mean temperature over 1971-2000. Monthly heatwave-day counts and
+        monthly maximum EHF, 1961-2024. A summer heatwave measure. Daily grids are not stored.
     - key: frost
       path: data/processed/indicators/frost/annual/{year}.frost_days.nc
       region_series: data/processed/indicators/frost/frost_region_timeseries.parquet
       producer: scripts/phase04_s04b_frost_grid.py
       description: Growing-season count of days with minimum temperature below 2 degC, 1961-2024.
+    - key: flowering_stress
+      path: data/processed/indicators/flowering_stress/annual/{year}.flowering_stress.nc
+      region_series: data/processed/indicators/flowering_stress/flowering_stress_region_timeseries.parquet
+      producer: scripts/phase04_s06_flowering_stress_grid.py
+      description: Days with maximum temperature above 30, 32 and 34 degC in September-October
+        and minimum temperature below 2 and 0 degC in August-October, 1961-2024. Region series
+        carry mean, p10, p50, p90 and std across cells.
+  committed_output_tables:
+    - outputs/tables/s06_indicator_yield_linkage.csv
+    - outputs/tables/s06_indicator_yield_summary.csv
   notes:
+    - "Indicator series are labelled by calendar (growing-season) year. Join to ABARES yields
+      on season_year = yield year - 1 (src/processing/crop_calendar.py)."
     - "Definitions, validation performed and known limitations: docs/methodology.md section 9."
     - "Total size on disk about 14 GB, of which the SPEI monthly grids are 5.7 GB."

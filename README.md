@@ -2,7 +2,7 @@
 
 *A Multi-Method Research Framework for Australian Broadacre Cropping*
 
-_Last updated: 2026-12-18 — Phase 04 complete (`v0.4.1-phase04-repaired`); Phase 03 climate–yield result corrected_
+_Last updated: 2026-12-20 — Phase 04 complete (indicator set revised); Phase 03 climate–yield result corrected_
 
 ## Overview
 
@@ -63,7 +63,8 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 - **Whole-belt warming and drying.** Maximum temperature has risen in all 20 broadacre regions (~+0.2 °C/decade; +0.61 °C median between the 1961–1990 and 1991–2020 baselines) and annual rainfall has fallen in all 20 (~−7% median).
 - **Yields are rising but the downside risk is large.** Wheat/barley/canola yields trend up ~+0.2–0.26 t/ha/decade despite the climate, yet a 1-in-10 year is only ~half the regional median — and yield variability concentrates in the drier, more climate-variable regions.
 - **Rainfall drives year-to-year yield in the inland wheat belt.** With yields aligned to the season in which the crop grew, detrended annual rainfall and yield correlate at a median of +0.65 for wheat (+0.56 barley, +0.55 canola) across regions, strongest in the inland wheat–sheep belt and weak in high-rainfall and coastal regions. The lowest-yield seasons are the known droughts (2006, 2002, 1994, 2018). Maximum temperature relates negatively to yield but moves with rainfall, so heat and water are not yet separated.
-- **Six climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), heatwave days (EHF) and frost days are computed per grid cell and aggregated to regions. The heatwave indicator as defined is near zero in the wheat belt during the growing season and is under review.
+- **Climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), summer heatwaves (Excess Heat Factor), frost days, and hot and frost days in the flowering window are computed per grid cell and aggregated to regions.
+- **Heat at flowering adds a little beyond rainfall; frost does not.** After allowing for rainfall, days above 30 °C in September–October relate negatively to yield in about four regions out of five for all three crops (median partial correlation −0.17 to −0.24). Frost counts show no separable association at regional scale. Descriptive only; effects are tested in Phase 06.
 - **Correction.** An earlier version of this README reported that annual climate was a weak predictor of yield. That came from joining each crop to the following year's climate (ABARES years are financial years ending) and has been withdrawn; see `docs/methodology.md` §8.4.
 - **Optional crops (sorghum, cotton) excluded** on the evidence; coverage is locked to wheat/barley/canola for v1.0.
 
@@ -113,7 +114,7 @@ agriculture-risk-monitoring-system/
 
 | Document | Description |
 |---|---|
-| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.4 |
+| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.5 |
 | [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 04) |
 | [`PROJECT_LOG.md`](PROJECT_LOG.md) | Append-only decision log (audit trail) |
 

@@ -2,8 +2,8 @@
 
 Coverage:
   - EHF_BASELINE_START/END constants.
-  - compute_t90_baseline(): shape, value, units (monkeypatched SILO).
-  - compute_t90_baseline(): 90th percentile is above the 50th percentile.
+  - compute_ehf_threshold(): shape, value, units (monkeypatched SILO).
+  - compute_ehf_threshold(): 90th percentile is above the 50th percentile.
   - ehf_for_year(): output dims (time, lat, lon).
   - ehf_for_year(): warm-up days 1-32 are NaN.
   - ehf_for_year(): days exceeding T90 threshold produce EHF > 0.
@@ -33,10 +33,12 @@ from src.indicators._base import GROWING_WINDOWS  # noqa: E402
 from src.indicators.heat import (  # noqa: E402
     EHF_BASELINE_END,
     EHF_BASELINE_START,
-    EHF_T90_PERCENTILE,
-    compute_t90_baseline,
+    EHF_THRESHOLD_PERCENTILE,
+    compute_ehf_threshold,
     ehf_for_year,
+    ehf_monthly_summary,
     ehf_season_summary,
+    heatwave_days_from_ehf,
 )
 from src.paths import DATA_PROCESSED  # noqa: E402
 
@@ -108,16 +110,18 @@ def _patch_heat(monkeypatch, year_map: dict[tuple[str, int], xr.DataArray]):
 
 class TestEhfConstants:
     def test_baseline_range(self):
-        assert EHF_BASELINE_START == 1961
-        assert EHF_BASELINE_END == 1990
+        # Nairn & Fawcett (2015): reference period 1971-2000.
+        assert EHF_BASELINE_START == 1971
+        assert EHF_BASELINE_END == 2000
         assert EHF_BASELINE_END - EHF_BASELINE_START + 1 == 30
 
     def test_percentile(self):
-        assert EHF_T90_PERCENTILE == 90.0
+        # Nairn & Fawcett (2015): 95th percentile of daily mean temperature.
+        assert EHF_THRESHOLD_PERCENTILE == 95.0
 
 
 # ---------------------------------------------------------------------------
-# compute_t90_baseline
+# compute_ehf_threshold
 # ---------------------------------------------------------------------------
 
 
@@ -130,10 +134,10 @@ class TestComputeT90Baseline:
         return ymap
 
     def test_output_shape(self, monkeypatch):
-        """compute_t90_baseline() must return (nlat, nlon) array."""
+        """compute_ehf_threshold() must return (nlat, nlon) array."""
         years = list(range(1961, 1966))
         _patch_heat(monkeypatch, self._build_year_map(years))
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         assert t90.dims == ("lat", "lon"), f"unexpected dims: {t90.dims}"
         assert t90.sizes["lat"] == _NLAT
         assert t90.sizes["lon"] == _NLON
@@ -142,7 +146,7 @@ class TestComputeT90Baseline:
         """T90 must be above the mean temperature for the same data."""
         years = list(range(1961, 1966))
         _patch_heat(monkeypatch, self._build_year_map(years))
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         # For random data with base 20°C (tmean), T90 > mean(20) = 20.
         assert np.all(t90.values > 18.0), "T90 should exceed 18°C for base~20°C data"
 
@@ -154,7 +158,7 @@ class TestComputeT90Baseline:
             ymap[("max_temp", yr)] = _make_temp_da(yr, "max_temp", 30.0)
             ymap[("min_temp", yr)] = _make_temp_da(yr, "min_temp", 20.0)
         _patch_heat(monkeypatch, ymap)
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         # tmean = (30 + 20) / 2 = 25; T90 of constant = 25.
         assert np.allclose(t90.values, 25.0), f"Expected 25.0, got {t90.values[0,0]}"
 
@@ -162,7 +166,7 @@ class TestComputeT90Baseline:
         """baseline_start and baseline_end must be in attrs."""
         years = list(range(1961, 1964))
         _patch_heat(monkeypatch, self._build_year_map(years))
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         assert t90.attrs["baseline_start"] == 1961
         assert t90.attrs["baseline_end"] == 1963
         assert t90.attrs["units"] == "°C"
@@ -345,7 +349,7 @@ class TestEhfMemorySafeRepair:
             ymap[("min_temp", yr)] = _make_varying_temp_da(yr, "min_temp", seed=2)
         _patch_heat(monkeypatch, ymap)
         monkeypatch.setattr(heat_mod, "_PCTL_CELL_CHUNK", 5)  # exercise chunking
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         stack = np.concatenate(
             [
                 (ymap[("max_temp", y)].values + ymap[("min_temp", y)].values) / 2.0
@@ -353,7 +357,7 @@ class TestEhfMemorySafeRepair:
             ],
             axis=0,
         ).astype(np.float32)
-        expected = np.percentile(stack, EHF_T90_PERCENTILE, axis=0)
+        expected = np.percentile(stack, EHF_THRESHOLD_PERCENTILE, axis=0)
         np.testing.assert_allclose(t90.values, expected, rtol=1e-5, atol=1e-4)
 
     def test_cells_without_data_stay_nan(self, monkeypatch):
@@ -367,7 +371,7 @@ class TestEhfMemorySafeRepair:
             ymap[("max_temp", yr)] = hi
             ymap[("min_temp", yr)] = lo
         _patch_heat(monkeypatch, ymap)
-        t90 = compute_t90_baseline(baseline_years=years)
+        t90 = compute_ehf_threshold(baseline_years=years)
         assert np.isnan(t90.values[0, 0])
         assert np.all(np.isfinite(t90.values.ravel()[1:]))
         ehf = ehf_for_year(2000, t90)
@@ -475,6 +479,95 @@ class TestEhfSeasonSummary:
         assert hw.attrs["units"] == "days"
 
 
+class TestHeatwaveDayDefinition:
+    """Phase 04 s06: heatwave days follow Nairn & Fawcett (2015) — every day of
+    a three-day period (TDP) with EHF > 0 is a heatwave day."""
+
+    def test_one_positive_tdp_marks_three_days(self):
+        # EHF is indexed by the last day of its TDP; a positive TDP ending on
+        # day 5 covers days 3, 4 and 5.
+        ehf = np.zeros((10, 1), dtype=np.float32)
+        ehf[5, 0] = 4.0
+        hw = heatwave_days_from_ehf(ehf)[:, 0]
+        assert list(np.flatnonzero(hw == 1)) == [3, 4, 5]
+        assert np.nansum(hw) == 3
+
+    def test_overlapping_tdps_do_not_double_count(self):
+        ehf = np.zeros((10, 1), dtype=np.float32)
+        ehf[5:7, 0] = 2.0  # TDPs ending day 5 and 6 -> days 3..6
+        hw = heatwave_days_from_ehf(ehf)[:, 0]
+        assert list(np.flatnonzero(hw == 1)) == [3, 4, 5, 6]
+
+    def test_nan_without_cover_stays_nan(self):
+        ehf = np.array([[np.nan], [0.0], [0.0], [np.nan]], dtype=np.float32)
+        hw = heatwave_days_from_ehf(ehf)[:, 0]
+        assert np.isnan(hw[0]) and np.isnan(hw[3])
+        assert hw[1] == 0 and hw[2] == 0
+
+    def test_monthly_summary_consistent_with_season(self, monkeypatch):
+        years = [1999, 2000]
+        ymap = {}
+        for yr in years:
+            ymap[("max_temp", yr)] = _make_varying_temp_da(yr, "max_temp", seed=3)
+            ymap[("min_temp", yr)] = _make_varying_temp_da(yr, "min_temp", seed=13)
+        _patch_heat(monkeypatch, ymap)
+        thr = compute_ehf_threshold(baseline_years=years)
+        ds = ehf_monthly_summary(2000, thr)
+        assert ds.hw_days.dims == ("month", "lat", "lon")
+        assert ds.sizes["month"] == 12
+        season = ehf_season_summary(2000, thr, GROWING_WINDOWS["southern_winter"])
+        apr_oct = ds.hw_days.sel(month=list(range(4, 11))).sum("month")
+        np.testing.assert_allclose(apr_oct.values, season.values)
+        days_in_month = np.array([31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+        assert np.all(ds.hw_days.values <= days_in_month[:, None, None])
+        assert np.all(ds.hw_days.values >= 0)
+
+    def test_year_end_heatwave_uses_next_january(self, monkeypatch):
+        """A positive TDP ending on 1 January marks 30-31 December as heatwave
+        days (needs the two-day look-ahead into the next year)."""
+        ymap = {}
+        for yr in (1999, 2000, 2001):
+            ymap[("max_temp", yr)] = _make_temp_da(yr, "max_temp", 20.0)
+            ymap[("min_temp", yr)] = _make_temp_da(yr, "min_temp", 10.0)
+        for v, hot in (("max_temp", 50.0), ("min_temp", 40.0)):
+            ymap[(v, 2001)].values[0, :, :] = hot  # only 1 January 2001 is hot
+        _patch_heat(monkeypatch, ymap)
+        lats = ymap[("max_temp", 2000)].lat.values
+        lons = ymap[("max_temp", 2000)].lon.values
+        thr = xr.DataArray(
+            np.full((_NLAT, _NLON), 20.0, dtype=np.float32),
+            dims=["lat", "lon"],
+            coords={"lat": lats, "lon": lons},
+        )
+        # 3-day mean ending 1 Jan 2001 = (15 + 15 + 45) / 3 = 25 > 20.
+        dec = ehf_monthly_summary(2000, thr).sel(month=12).hw_days.values
+        assert np.all(dec == 2)  # 30 and 31 December
+
+    def test_monthly_max_is_positive_when_heatwave(self, monkeypatch):
+        ymap = {}
+        for yr in (1999, 2000):
+            ymap[("max_temp", yr)] = _make_temp_da(yr, "max_temp", 20.0)
+            ymap[("min_temp", yr)] = _make_temp_da(yr, "min_temp", 10.0)
+        # A five-day hot spell in mid-January 2000.
+        for v, hot in (("max_temp", 42.0), ("min_temp", 28.0)):
+            ymap[(v, 2000)].values[14:19, :, :] = hot
+        _patch_heat(monkeypatch, ymap)
+        lats = ymap[("max_temp", 2000)].lat.values
+        lons = ymap[("max_temp", 2000)].lon.values
+        thr = xr.DataArray(
+            np.full((_NLAT, _NLON), 25.0, dtype=np.float32),
+            dims=["lat", "lon"],
+            coords={"lat": lats, "lon": lons},
+            attrs={"percentile": 95.0, "baseline_start": 1971, "baseline_end": 2000},
+        )
+        ds = ehf_monthly_summary(2000, thr)
+        jan = ds.sel(month=1)
+        assert np.all(jan.ehf_max.values > 0)
+        # 5 hot days: TDPs with a positive 3-day mean span the spell plus edges.
+        assert np.all(jan.hw_days.values >= 5)
+        assert np.all(ds.sel(month=7).hw_days.values == 0)
+
+
 # ---------------------------------------------------------------------------
 # Data-backed integration tests
 # ---------------------------------------------------------------------------
@@ -485,7 +578,7 @@ class TestEhfWithRealData:
     def test_t90_plausible_australia(self):
         """T90 over Australia should be in plausible range (15–45°C)."""
         baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
-        t90 = compute_t90_baseline(baseline_years=baseline)
+        t90 = compute_ehf_threshold(baseline_years=baseline)
         vals = t90.values[np.isfinite(t90.values)]
         assert vals.min() > 15.0, f"T90 unexpectedly low: {vals.min():.1f}°C"
         assert vals.max() < 45.0, f"T90 unexpectedly high: {vals.max():.1f}°C"
@@ -493,7 +586,7 @@ class TestEhfWithRealData:
     def test_ehf_for_year_real(self):
         """ehf_for_year on real data: EHF values should be finite and ≥ 0."""
         baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
-        t90 = compute_t90_baseline(baseline_years=baseline)
+        t90 = compute_ehf_threshold(baseline_years=baseline)
         ehf = ehf_for_year(1990, t90)
         post = ehf.values[33:, :, :]
         finite = post[np.isfinite(post)]

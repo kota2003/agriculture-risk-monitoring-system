@@ -1,11 +1,11 @@
-# Project 5 — Project Scope (v5.4)
+# Project 5 — Project Scope (v5.5)
 
 **Repo / project codename:** `agriculture-risk-monitoring-system`
 **Formal title:** *Agriculture Risk Monitoring System: A Multi-Method Research Framework for Australian Broadacre Cropping*
 **Short title:** P5 — Agriculture Risk Monitoring System
 **Author:** Kota
-**Last updated:** 2026-12-18
-**Document status:** v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
+**Last updated:** 2026-12-20
+**Document status:** v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
 **GitHub:** https://github.com/kota2003/agriculture-risk-monitoring-system
 
 ---
@@ -336,10 +336,12 @@ Implement literature-grounded climate-extreme indicators rather than bespoke ad-
 |---|---|---|
 | **SPI** (Standardised Precipitation Index) | McKee et al. (1993); WMO | Precipitation-only drought |
 | **SPEI** (Standardised Precipitation–Evapotranspiration Index) | Vicente-Serrano et al. (2010) | Drought accounting for evaporative demand (uses SILO evappan from 1970) |
-| **EHF** (Excess Heat Factor) | Nairn & Fawcett (2015); BoM operational definition | Heatwave intensity |
+| **EHF** (Excess Heat Factor) | Nairn & Fawcett (2015) | Summer heatwave occurrence and intensity (threshold is a year-round percentile, so it does not describe heat during the winter-crop season) |
+| **Hot days at flowering** | Threshold-day count (T_max > 30 °C, September–October); heat-stress literature for wheat reproductive development | Heat exposure at the sensitive crop stage |
 | **GDD** (Growing Degree Days) | Standard agronomy | Heat accumulation for crop development |
 | **Consecutive dry days** | Standard climate-extreme literature | Drought event duration |
 | **Frost days** | Standard | Cold-side risk |
+| **Frost days at flowering** | Threshold-day count (T_min < 2 °C, August–October) | Cold-side exposure at the sensitive crop stage |
 
 Outputs: grid-level indicator time series; region-level aggregated series persisted alongside (with within-region distributional summaries, not only means), validated against SILO/BoM published equivalents where available.
 
@@ -477,8 +479,8 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 #### Phase 04 — Climate Indicator Engineering ✓ (completed 2026-12-17)
 
 - **Goal:** Implement and validate literature-grounded climate extreme indicators at SILO grid resolution.
-- **Deliverables (actual):** `src/indicators/_base.py` (growing windows, SILO loader, cell map), `heat.py` (GDD, EHF), `drought.py` (SPI-3/12, CDD, SPEI-3/12), `frost.py`; five orchestration scripts `scripts/phase04_s01` … `s04b`; per-year indicator grids under `data/processed/indicators/` (gitignored, ~14 GB) and region series for all six indicators; `notebooks/04_climate_indicators.ipynb`. Definitions and validation are in methodology §9.
-- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries exist for GDD, CDD and SPI but not SPEI, EHF or frost; EHF as defined is near zero in the wheat belt and a flowering-window heat indicator is still to be decided; the notebook predates the final outputs and has not been re-executed against them.
+- **Deliverables (actual):** `src/indicators/_base.py` (growing windows, SILO loader, cell map), `heat.py` (GDD, EHF), `drought.py` (SPI-3/12, CDD, SPEI-3/12), `frost.py`, `flowering_stress.py` (hot and frost days around flowering); orchestration scripts `scripts/phase04_s01` … `s06b`; per-year indicator grids under `data/processed/indicators/` (gitignored, ~14 GB) and region series for every indicator; `src/processing/indicator_yield.py` and `outputs/tables/s06_indicator_yield_*.csv` (indicators against yield, with and without rainfall controls); `notebooks/04_climate_indicators.ipynb`. Definitions and validation are in methodology §9.
+- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries are missing for SPEI, EHF and season frost; the flowering window is fixed nationally (no regional phenology); `notebooks/04_climate_indicators.ipynb` predates the final code and does not run against it.
 - **Record:** first closed on 2026-07-29 before the work was integrated or fully run; repaired and run end to end on 2026-12-16/17 (PROJECT_LOG, Phase 04 Step 05). Tag `v0.4.1-phase04-repaired` marks the valid state.
 - **Exit criterion:** SPI, SPEI (using evappan from 1970), EHF, GDD, consecutive dry days, frost days computed at grid resolution, validated, persisted, and aggregated to AAGIS region.
 
@@ -560,7 +562,7 @@ Phase 01 elapsed calendar time is longer than budgeted primarily due to a 52-day
 ### 7.1 Public (committed and pushed)
 
 - `README.md` — recruiter entry point; structurally similar to Project 4 but stylistically project-specific
-- `docs/project_scope.md` — this document (v5.4 as of 2026-12-18)
+- `docs/project_scope.md` — this document (v5.5 as of 2026-12-20)
 - `docs/findings.md` — substantive findings narrative (created at Phase 10)
 - `docs/methodology.md` — methods and conventions reference (skeleton at Phase 01 s09, expanded through Phase 10)
 - `PROJECT_LOG.md` — append-only decision log
@@ -948,7 +950,8 @@ agriculture-risk-monitoring-system/
 │   │   ├── _base.py             # Phase 04 (growing windows, SILO loader, cell map)
 │   │   ├── drought.py           # Phase 04
 │   │   ├── heat.py              # Phase 04
-│   │   └── frost.py             # Phase 04
+│   │   ├── frost.py             # Phase 04
+│   │   └── flowering_stress.py  # Phase 04 s06 (hot / frost days around flowering)
 │   ├── models/
 │   │   ├── __init__.py
 │   │   ├── evt.py               # Phase 05
@@ -981,7 +984,7 @@ agriculture-risk-monitoring-system/
 │       └── .gitkeep
 │
 └── docs/
-    ├── project_scope.md      # this document (v5.4)
+    ├── project_scope.md      # this document (v5.5)
     ├── findings.md           # Phase 10
     ├── methodology.md        # skeleton at Phase 01 s09, expanded through Phase 10
     └── phase_summaries/      # gitignored
@@ -1022,3 +1025,4 @@ Later tags: `v0.2-phase02-complete`, `v0.3-phase03-complete`, `v0.4.1-phase04-re
 | v5.2 | 2026-07-19 | Patch at Phase 03 close: §3.2 optional-crop decision resolved — cotton excluded (no region yield data; irrigated), sorghum deferred to future work (6 broadacre regions ≥10 yr, RSE ~45, summer-season). Phase 03 EDA finding — annual-resolution climate poorly predicts year-to-year yield — recorded as the empirical driver for the Pillar 1 growing-season / water-balance / heat indicators (methodology §8; phase03_summary). |
 | v5.3 | 2026-07-30 | Drafted at the first Phase 04 close but never committed; superseded by v5.4. |
 | **v5.4** | **2026-12-18** | **Patch.** (a) Year alignment: FDP years are financial years ending, so yield year *Y* pairs with growing-season year *Y − 1* (§3.3, §4.3); the Phase 03 statement that annual climate weakly predicts yield is withdrawn and replaced (§6.2 Phase 03; methodology §8.4). (b) Phase 04 recorded complete with actual deliverables, open gaps and the repair record (§6.2); §6.4 actual durations; Appendix A/B updated. |
+| **v5.5** | **2026-12-20** | **Patch.** Pillar 1 indicator set revised after checking EHF against its source and the indicators against yield (PROJECT_LOG, Phase 04 Step 06): EHF follows Nairn & Fawcett (T95 over 1971–2000; heatwave days by three-day period) and is re-scoped as a summer heatwave measure; hot days and frost days in the flowering window added (§5.1); §6.2 Phase 04 deliverables and open gaps updated. |

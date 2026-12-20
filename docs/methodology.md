@@ -2,9 +2,9 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-18 (Phase 03 s07 year-alignment correction; Phase 04 populated)
+**Last updated:** 2026-12-20 (Phase 04 s06: EHF aligned to source definition; flowering-window heat and frost indicators; indicator–yield check)
 **Status:** Progressive document — Sections 1–9 (Phases 01–04) are populated; Sections 10–15 (Phases 05–10) are placeholders that will be filled as each phase executes.
-**Companion documents:** `docs/project_scope.md` (v5.4); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
+**Companion documents:** `docs/project_scope.md` (v5.5); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
 ---
 
@@ -314,22 +314,26 @@ Winter crops: April–October. Queensland (region codes 3xx): September–Februa
 | SPI-3, SPI-12 | k-month rainfall totals from a continuous monthly series; zero-adjusted Gamma fitted per cell and calendar month (Thom's estimator); H(x) = q + (1 − q)·G(x); SPI = Φ⁻¹(H) | 1961–1990 | 1961–2024 (SPI-12 from 1962) |
 | CDD | Longest run of days with rainfall < 1 mm in the growing window | none | 1961–2024 |
 | SPEI-3, SPEI-12 | k-month totals of D = rainfall − pan evaporation; three-parameter log-logistic fitted per cell and calendar month by probability-weighted moments | 1970–1999 | 1970–2024 |
-| EHF heatwave days | T90 = 90th percentile of daily T_mean pooled over the baseline, per cell; EHI_sig = T3day − T90; EHI_accl = T3day − T30day; EHF = max(1, EHI_accl) × EHI_sig; count of days with EHF > 0 in April–October | 1961–1990 | 1961–2024 |
-| Frost days | Days with T_min < 2 °C in the growing window | none | 1961–2024 |
+| EHF heatwave days | Nairn & Fawcett (2015): T95 = 95th percentile of daily T_mean, all days pooled, per cell; for each three-day period (TDP), EHI_sig = T3day − T95, EHI_accl = T3day − mean of the 30 days before the TDP, EHF = EHI_sig × max(1, EHI_accl); every day of a TDP with EHF > 0 is a heatwave day. Stored as monthly heatwave-day counts and monthly maximum EHF | 1971–2000 | 1961–2024 |
+| Hot days at flowering | Days with T_max > 30 °C in September–October (32 °C and 34 °C kept for sensitivity) | none | 1961–2024 |
+| Frost days at flowering | Days with T_min < 2 °C (and < 0 °C) in August–October | none | 1961–2024 |
+| Frost days (season) | Days with T_min < 2 °C in the growing window | none | 1961–2024 |
 
 Pan evaporation stands in for potential evapotranspiration in SPEI; this is a simplification imposed by the variables retrieved and it bounds SPEI to 1970 onward. The SPEI baseline (1970–1999) differs from the SPI baseline (1961–1990) for the same reason, so SPI and SPEI values are not on an identical reference.
 
 ### 9.3 Validation performed
 
-Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell. T90 ranges 15.9–32.2 °C. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
+Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell. The EHF threshold (T95) ranges 17.5–33.1 °C; broadacre-mean heatwave days fall almost entirely in November–March (January 9.2, February 6.9, December 4.8 days; zero from May to September), as the source definition implies, and summer totals rise from about 19 days per summer in the 1960s to 33 in the 2010s. Hot days at flowering average 5.5 per season across broadacre regions (4.5 in the 1960s, 7.4 in the 2010s), from none in Tasmania to 20 in the Queensland Western Downs. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
 
 ### 9.4 Known limitations
 
-- **EHF is close to zero across the wheat belt.** Because T90 is a year-round percentile, it is set by summer temperatures and is rarely exceeded in April–October (NSW Central West averages 0.1 heatwave days per season); the series is driven by the tropical Pastoral regions. The percentile level and baseline have not yet been checked against the source definition, and the indicator as it stands does not measure flowering-time heat. A flowering-window heat indicator is to be decided before Phase 05.
-- **Frost days and drought are confounded.** Dry seasons have clear, cold nights, so frost counts rise in drought years; an April–October count also includes frosts that fall outside the damaging flowering stage.
-- **Within-region distributional summaries** (p10, p25, p75, p90, std) exist for GDD, CDD and SPI; SPEI, EHF and frost carry the regional mean only.
+- **EHF is a summer heatwave measure, not a crop-stage heat index.** Its threshold is a year-round percentile, so heatwaves are confined to the summer half-year (the source paper states this). Until Step 06 the implementation used the 90th percentile over 1961–1990, counted only the last day of each positive three-day period, and was summed over April–October, where it is essentially zero in the wheat belt. It now follows the source definition and is kept for the extreme-value work on summer heat (Phase 05). One simplification remains: SILO's daily maximum and minimum for the same date are averaged, whereas the source pairs a day's maximum with the following morning's minimum.
+- **Flowering window is fixed.** September–October (heat) and August–October (frost) are applied everywhere. Flowering is earlier in the north and later in the south and in high-rainfall zones; no regional or sowing-date phenology is modelled. Screen temperature stands in for canopy temperature.
+- **The 30 °C heat threshold was fixed in advance** from the heat-stress literature on wheat reproductive development, with 32 °C and 34 °C stored for sensitivity; it was not selected by its correlation with yield (§9.7).
+- **Frost is not separable from drought at this scale.** Dry seasons have clear, cold nights. Flowering-window frost counts show no association with regional yield once rainfall is allowed for (§9.7). Frost damage is also local (topography, canopy conditions), which a regional mean of screen temperature cannot resolve. No claim about frost damage is made from these series.
+- **Within-region distributional summaries** exist for GDD, CDD and SPI (p10, p25, p75, p90, std) and for the flowering-window counts (p10, p50, p90, std); SPEI, EHF and season frost carry the regional mean only.
 - **SPEI gaps.** A few region-months per year are undefined in three Pastoral regions with two to five cropping cells (311, 312, 512). No broadacre region is affected.
-- **Daily EHF grids are not stored** (about 1.5 GB per year); only seasonal heatwave-day counts are kept.
+- **Daily EHF grids are not stored** (about 1.5 GB per year); monthly heatwave-day counts and monthly maximum EHF are kept, so any seasonal or annual block can be formed later.
 
 ### 9.5 Computation note
 
@@ -338,6 +342,31 @@ Masked SILO files still carry the full continental grid (681 × 841 cells). Indi
 ### 9.6 Deferred
 
 Mask-threshold sensitivity (t005 against t010 and t020) is deferred to the Phase 09 robustness study.
+
+### 9.7 Do the indicators add information beyond rainfall? (descriptive)
+
+Each indicator's region series is joined to ABARES yield on the growing-season year (§4.2). Per region, yield and indicator are linearly detrended and correlated (r); the partial correlation removes the linear effect of annual rainfall and October SPI-3 from both first. Medians across regions (wheat 18, barley 19, canola 14 regions with at least 20 seasons; `scripts/phase04_s06b_indicator_yield.py`, `outputs/tables/s06_indicator_yield_summary.csv`):
+
+| Indicator | Wheat r | Wheat partial | Barley partial | Canola partial | Regions with negative partial (wheat) |
+|---|---|---|---|---|---|
+| Annual rainfall (control) | +0.66 | — | — | — | — |
+| SPI-12, October | +0.69 | +0.25 | +0.27 | +0.09 | 22% |
+| SPEI-3, September | +0.68 | +0.19 | +0.24 | −0.01 | 33% |
+| CDD, April–October | −0.42 | −0.09 | −0.13 | −0.11 | 89% |
+| Hot days > 30 °C, September–October | −0.52 | −0.18 | −0.17 | −0.24 | 78% |
+| Hot days > 34 °C, September–October | −0.41 | −0.13 | −0.12 | −0.11 | 76% |
+| Frost days, April–October | −0.37 | −0.18 | −0.18 | −0.19 | 83% |
+| Frost days < 2 °C, August–October | −0.30 | −0.08 | −0.01 | +0.04 | 67% |
+| EHF heatwave days, April–October | −0.12 | −0.08 | −0.02 | −0.04 | 67% |
+| GDD, April–October | −0.21 | −0.06 | −0.08 | −0.07 | 72% |
+
+Reading, with its limits:
+
+- **Rainfall dominates.** The drought indices correlate with yield about as strongly as annual rainfall does. SPI-12 at October keeps a positive partial correlation for wheat and barley, which suggests the November–October accumulation fits the crop year better than the calendar-year total; this is a hint about timing, not a tested result.
+- **Heat at flowering carries a small, consistent signal beyond rainfall**: the partial correlation is negative in about four regions out of five for all three crops (−0.17 to −0.24). It is the heat indicator taken forward.
+- **Frost gives no usable signal.** Flowering-window frost vanishes once rainfall is allowed for. The season-long frost count keeps a partial correlation near −0.18, but most April–July frosts fall before the sensitive stage, so this more plausibly reflects cold, dry, clear-sky winters, or dryness the two rainfall controls miss, than frost damage.
+- **EHF is unrelated to winter-crop yield**, as its definition implies.
+- These are pairwise statistics on about 35 seasons per region, with thirteen series examined and no adjustment for multiple comparisons; rainfall and heat are strongly collinear and the partial correlation assumes linear effects. They rank candidates for Phases 05 and 06. They do not establish effects.
 
 ---
 
@@ -450,5 +479,6 @@ Mask-threshold sensitivity (t005 against t010 and t020) is deferred to the Phase
 | 2026-07-17 | Section 7 (Phase 02) populated at the Phase 02 closure ceremony (region mapping, Population weighting + RSE gate, SILO masking fix, grid-vs-region consistency, ACORN-SAT coverage, OpenWeather–SILO). |
 | 2026-07-19 | Section 8 (Phase 03) populated at the s06 closure ceremony; header status and companion scope version (v5.2) updated. |
 | 2026-12-18 | §4.2 year-alignment rule added; §8.4 rewritten after the Phase 03 s07 correction (earlier weak-linkage result withdrawn); Section 9 (Phase 04) populated from the repaired and fully run indicator set; companion scope version v5.4. |
+| 2026-12-20 | Section 9 revised at Phase 04 s06: EHF brought to the Nairn & Fawcett definition (T95, 1971–2000, three-day-period heatwave days, monthly outputs); flowering-window heat and frost counts added; §9.7 indicator–yield check added; companion scope version v5.5. |
 
 *End of methodology.md.*
