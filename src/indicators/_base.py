@@ -219,6 +219,170 @@ def load_silo_year(variable: str, year: int) -> xr.DataArray:
 
 
 # ---------------------------------------------------------------------------
+# Reading persisted indicator files
+# ---------------------------------------------------------------------------
+#
+# Count indicators (frost days, CDD, heatwave days, ...) carry the attribute
+# units = "days". Depending on the xarray version, open_dataset() decodes such
+# variables into timedelta64 (nanoseconds), which silently corrupts every
+# statistic computed from them. Always open persisted indicator files through
+# these helpers.
+
+
+def open_indicator_dataset(path: Path) -> xr.Dataset:
+    """Open a persisted indicator NetCDF without timedelta decoding."""
+    return xr.open_dataset(path, decode_timedelta=False)
+
+
+def open_indicator_dataarray(path: Path) -> xr.DataArray:
+    """Open a single-variable indicator NetCDF without timedelta decoding."""
+    return xr.open_dataarray(path, decode_timedelta=False)
+
+
+# ---------------------------------------------------------------------------
+# Cell subset I/O (shared by indicators that must not load the full grid)
+# ---------------------------------------------------------------------------
+#
+# The masked SILO files carry the full continental grid (681 x 841), of which
+# only the cropping cells are finite. Indicators that need many years of daily
+# data work on a (n_days, n_cells) matrix of those cells, read in time chunks.
+
+READ_CHUNK_DAYS: int = 73  # the SILO NetCDF time-chunk size
+
+
+def finite_cell_index(variable: str, year: int, loader=None) -> np.ndarray:
+    """Flat (lat*lon) indices of cells with any finite value in one SILO year.
+
+    `loader` defaults to `load_silo_year`; callers pass their own module's
+    reference so tests can substitute synthetic data.
+    """
+    loader = load_silo_year if loader is None else loader
+    da = loader(variable, year)
+    nlat, nlon = da.sizes["lat"], da.sizes["lon"]
+    finite = np.zeros(nlat * nlon, dtype=bool)
+    for start in range(0, da.sizes["time"], READ_CHUNK_DAYS):
+        block = np.asarray(da.isel(time=slice(start, start + READ_CHUNK_DAYS)).values)
+        finite |= np.isfinite(block.reshape(block.shape[0], -1)).any(axis=0)
+    return np.flatnonzero(finite)
+
+
+def read_cells(
+    variable: str,
+    year: int,
+    flat_idx: np.ndarray,
+    n_days: int | None = None,
+    loader=None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Daily values of one SILO variable at the given flat cell indices.
+
+    Returns (values, times): values is (n_days, n_cells) float32. `n_days`
+    limits the read to the first days of the year. Time is read in chunks so
+    a full-year float64 grid is never held in memory.
+    """
+    loader = load_silo_year if loader is None else loader
+    da = loader(variable, year)
+    total = da.sizes["time"]
+    n_days = total if n_days is None else min(n_days, total)
+    out = np.empty((n_days, flat_idx.size), dtype=np.float32)
+    for start in range(0, n_days, READ_CHUNK_DAYS):
+        stop = min(start + READ_CHUNK_DAYS, n_days)
+        block = np.asarray(da.isel(time=slice(start, stop)).values)
+        out[start:stop] = block.reshape(stop - start, -1)[:, flat_idx]
+    return out, da.time.values[:n_days]
+
+
+def scatter_to_grid(
+    values: np.ndarray, flat_idx: np.ndarray, nlat: int, nlon: int
+) -> np.ndarray:
+    """Place (..., n_cells) values onto a (..., nlat, nlon) float32 grid."""
+    lead = values.shape[:-1]
+    grid = np.full(lead + (nlat * nlon,), np.nan, dtype=np.float32)
+    grid[..., flat_idx] = values
+    return grid.reshape(lead + (nlat, nlon))
+
+
+# ---------------------------------------------------------------------------
+# Cell -> region aggregation (shared by every indicator script)
+# ---------------------------------------------------------------------------
+
+REGION_STATS: tuple[str, ...] = ("mean", "p10", "p25", "p50", "p75", "p90", "std")
+
+
+def _nearest_index(grid_coord: np.ndarray, values: np.ndarray) -> np.ndarray:
+    grid_coord = np.asarray(grid_coord, dtype=float)
+    return np.abs(grid_coord[:, None] - np.asarray(values, float)[None, :]).argmin(0)
+
+
+class RegionAggregator:
+    """Aggregate gridded indicator values over the cropping cells of each region.
+
+    Definition used by every Phase 04 indicator: cells are matched to the
+    nearest grid point once; for each AAGIS region, `mean` is the
+    cos(latitude)-weighted mean over cells with a finite value, and the
+    percentiles (linear interpolation) and `std` (population, ddof = 0) are
+    unweighted over the same cells. `n_cells` counts those cells.
+    """
+
+    def __init__(self, cells: pd.DataFrame, lat: np.ndarray, lon: np.ndarray):
+        self.li = _nearest_index(lat, cells["lat"].to_numpy())
+        self.lo = _nearest_index(lon, cells["lon"].to_numpy())
+        self.codes = cells["aagis_code"].astype(str).to_numpy()
+        self.lats = cells["lat"].to_numpy(dtype=float)
+        self.regions = sorted(set(self.codes))
+        self.members = {c: np.flatnonzero(self.codes == c) for c in self.regions}
+
+    @classmethod
+    def for_grid(cls, cells: pd.DataFrame, da: xr.DataArray) -> "RegionAggregator":
+        return cls(cells, da["lat"].values, da["lon"].values)
+
+    def sample(self, grid) -> np.ndarray:
+        """Cell values from a (..., lat, lon) array: shape (..., n_cells)."""
+        return np.asarray(grid)[..., self.li, self.lo]
+
+    def summarise(
+        self, grid, stats: tuple[str, ...] = ("mean",), keep_empty: bool = False
+    ) -> list[dict]:
+        """One dict per region: aagis_code, n_cells and the requested stats.
+
+        Regions with no finite cell are dropped, or returned with NaN stats
+        and n_cells = 0 when `keep_empty` is True.
+        """
+        unknown = set(stats) - set(REGION_STATS)
+        if unknown:
+            raise ValueError(f"unknown region stats: {sorted(unknown)}")
+        vals = self.sample(grid)
+        if not np.issubdtype(vals.dtype, np.number) or np.issubdtype(
+            vals.dtype, np.timedelta64
+        ):
+            raise TypeError(
+                f"region aggregation needs numeric values, got {vals.dtype}; "
+                "open indicator files with open_indicator_dataset()"
+            )
+        rows = []
+        for code in self.regions:
+            idx = self.members[code]
+            v = vals[idx]
+            ok = np.isfinite(v)
+            if not ok.any():
+                if keep_empty:
+                    rows.append(
+                        {"aagis_code": code, "n_cells": 0} | {s: np.nan for s in stats}
+                    )
+                continue
+            v = v[ok].astype(float)
+            row = {"aagis_code": code, "n_cells": int(ok.sum())}
+            for s in stats:
+                if s == "mean":
+                    row[s] = float(np.sum(cos_lat_weights(self.lats[idx][ok]) * v))
+                elif s == "std":
+                    row[s] = float(np.std(v))
+                else:
+                    row[s] = float(np.percentile(v, float(s[1:])))
+            rows.append(row)
+        return rows
+
+
+# ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 
@@ -245,4 +409,14 @@ __all__ = [
     "get_cropping_cells",
     "cos_lat_weights",
     "load_silo_year",
+    "open_indicator_dataset",
+    "open_indicator_dataarray",
+    # Cell subset I/O
+    "READ_CHUNK_DAYS",
+    "finite_cell_index",
+    "read_cells",
+    "scatter_to_grid",
+    # Region aggregation
+    "REGION_STATS",
+    "RegionAggregator",
 ]

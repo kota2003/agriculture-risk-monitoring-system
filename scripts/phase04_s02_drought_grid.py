@@ -53,14 +53,15 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import xarray as xr  # noqa: E402
 
 from src.indicators._base import (  # noqa: E402
     INDICATORS_DIR,
+    RegionAggregator,
     get_cropping_cells,
     get_growing_window,
+    open_indicator_dataset,
 )
 from src.indicators.drought import (  # noqa: E402
     RAIN_DRY_THRESHOLD,
@@ -133,6 +134,8 @@ def _region_summary(
 ) -> pd.DataFrame:
     """Aggregate persisted grid NetCDFs to AAGIS region distributional summary.
 
+    Uses the shared definition in `_base.RegionAggregator`.
+
     Parameters
     ----------
     cells: DataFrame from get_cropping_cells().
@@ -141,44 +144,30 @@ def _region_summary(
     value_col: column name for the value in the output DataFrame.
     """
     records = []
+    agg = None
     for year, nc in nc_paths.items():
         if not nc.exists():
             continue
-        ds = xr.open_dataset(nc)
-        var = var_name_fn(year)
-        if var not in ds:
-            ds.close()
-            continue
-        da = ds[var]
-
-        lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-        lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-        sampled = da.sel(lat=lat_vals, lon=lon_vals, method="nearest").values
-        cells_w = cells.copy()
-        cells_w["value"] = sampled
-        cells_w["cos_lat"] = np.cos(np.deg2rad(cells_w["lat"]))
-
-        for region_code, grp in cells_w.groupby("aagis_code"):
-            g = grp.dropna(subset=["value"])
-            if g.empty:
+        with open_indicator_dataset(nc) as ds:
+            var = var_name_fn(year)
+            if var not in ds:
                 continue
-            v = g["value"].values
-            w = g["cos_lat"].values
-            w_norm = w / w.sum()
-            records.append(
-                {
-                    "year": year,
-                    "aagis_code": str(region_code),
-                    "n_cells": len(g),
-                    f"{value_col}_mean": float(np.dot(w_norm, v)),
-                    f"{value_col}_p10": float(np.percentile(v, 10)),
-                    f"{value_col}_p25": float(np.percentile(v, 25)),
-                    f"{value_col}_p75": float(np.percentile(v, 75)),
-                    f"{value_col}_p90": float(np.percentile(v, 90)),
-                    f"{value_col}_std": float(v.std()),
-                }
-            )
-        ds.close()
+            da = ds[var]
+            agg = agg or RegionAggregator.for_grid(cells, da)
+            for r in agg.summarise(
+                da.values, stats=("mean", "p10", "p25", "p75", "p90", "std")
+            ):
+                records.append(
+                    {
+                        "year": year,
+                        "aagis_code": r["aagis_code"],
+                        "n_cells": r["n_cells"],
+                        **{
+                            f"{value_col}_{s}": r[s]
+                            for s in ("mean", "p10", "p25", "p75", "p90", "std")
+                        },
+                    }
+                )
 
     if not records:
         return pd.DataFrame()
@@ -201,52 +190,37 @@ def _spi_region_summary_for_scale(
     the growing season close.
 
     This gives one SPI value per region per year, suitable for
-    climate-yield linkage analysis (Pillar 3/4).
+    climate-yield linkage analysis (Pillar 3/4). Uses the shared definition
+    in `_base.RegionAggregator`.
     """
-    nc_paths = {yr: _spi_path(k, yr) for yr in years}
-    stem_fn = lambda yr: f"spi{k}_{yr}"  # noqa: E731
-
+    col = f"spi{k}"
     records = []
-    for year, nc in nc_paths.items():
+    agg = None
+    for year in years:
+        nc = _spi_path(k, year)
         if not nc.exists():
             continue
-        ds = xr.open_dataset(nc)
-        var = stem_fn(year)
-        if var not in ds:
-            ds.close()
-            continue
-        da = ds[var].sel(month=target_month)
-
-        lat_vals = xr.DataArray(cells["lat"].values, dims="cell")
-        lon_vals = xr.DataArray(cells["lon"].values, dims="cell")
-        sampled = da.sel(lat=lat_vals, lon=lon_vals, method="nearest").values
-        cells_w = cells.copy()
-        cells_w["value"] = sampled
-        cells_w["cos_lat"] = np.cos(np.deg2rad(cells_w["lat"]))
-
-        for region_code, grp in cells_w.groupby("aagis_code"):
-            g = grp.dropna(subset=["value"])
-            if g.empty:
+        with open_indicator_dataset(nc) as ds:
+            var = f"spi{k}_{year}"
+            if var not in ds:
                 continue
-            v = g["value"].values
-            w = g["cos_lat"].values
-            w_norm = w / w.sum()
-            col = f"spi{k}"
-            records.append(
-                {
-                    "year": year,
-                    "aagis_code": str(region_code),
-                    "month": target_month,
-                    "n_cells": len(g),
-                    f"{col}_mean": float(np.dot(w_norm, v)),
-                    f"{col}_p10": float(np.percentile(v, 10)),
-                    f"{col}_p25": float(np.percentile(v, 25)),
-                    f"{col}_p75": float(np.percentile(v, 75)),
-                    f"{col}_p90": float(np.percentile(v, 90)),
-                    f"{col}_std": float(v.std()),
-                }
-            )
-        ds.close()
+            da = ds[var].sel(month=target_month)
+            agg = agg or RegionAggregator.for_grid(cells, da)
+            for r in agg.summarise(
+                da.values, stats=("mean", "p10", "p25", "p75", "p90", "std")
+            ):
+                records.append(
+                    {
+                        "year": year,
+                        "aagis_code": r["aagis_code"],
+                        "month": target_month,
+                        "n_cells": r["n_cells"],
+                        **{
+                            f"{col}_{s}": r[s]
+                            for s in ("mean", "p10", "p25", "p75", "p90", "std")
+                        },
+                    }
+                )
 
     if not records:
         return pd.DataFrame()

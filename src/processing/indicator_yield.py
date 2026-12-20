@@ -26,66 +26,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.paths import DATA_PROCESSED, TABLES_DIR
-from src.processing.yield_stats import load_yield, region_yield_summary
+from src.paths import TABLES_DIR
+from src.processing.feature_panel import (
+    load_region_season_features,
+    load_yield_panel,
+)
 
-IND_DIR = DATA_PROCESSED / "indicators"
-REGION_MAPPING_CSV = DATA_PROCESSED / "region_mapping.csv"
-ANNUAL_CLIMATE_CSV = DATA_PROCESSED / "silo_region_means" / "annual_1961_2024.csv"
+# Kept for existing callers; the table is built in feature_panel.
+load_indicator_panel = load_region_season_features
 
 CONTROLS: tuple[str, ...] = ("ann_rain", "spi3_oct")
 MIN_SEASONS: int = 20
 
 LINKAGE_TABLE = "s06_indicator_yield_linkage.csv"
 SUMMARY_TABLE = "s06_indicator_yield_summary.csv"
-
-
-def _region_year(
-    df: pd.DataFrame, value: str, name: str, year_col: str = "year"
-) -> pd.Series:
-    out = df[["aagis_code", year_col, value]].copy()
-    out["aagis_code"] = out["aagis_code"].astype(str)
-    return (
-        out.rename(columns={year_col: "season_year"})
-        .set_index(["aagis_code", "season_year"])[value]
-        .rename(name)
-    )
-
-
-def load_indicator_panel() -> pd.DataFrame:
-    """Region × season_year table of rainfall and Phase 04 indicators."""
-    cols: list[pd.Series] = []
-    ann = pd.read_csv(ANNUAL_CLIMATE_CSV, dtype={"aagis_code": str})
-    cols.append(_region_year(ann[ann.variable == "daily_rain"], "value", "ann_rain"))
-
-    rs = IND_DIR / "region_summaries"
-    for key, col, name in (
-        ("spi3", "spi3_mean", "spi3_oct"),
-        ("spi12", "spi12_mean", "spi12_oct"),
-        ("cdd", "cdd_mean", "cdd_apr_oct"),
-        ("gdd", "gdd_mean", "gdd_apr_oct"),
-    ):
-        d = pd.read_csv(rs / f"{key}_region_summary.csv", dtype={"aagis_code": str})
-        if "month" in d.columns:
-            d = d[d.month == 10]
-        cols.append(_region_year(d, col, name))
-
-    spei = pd.read_parquet(IND_DIR / "spei" / "spei_region_timeseries.parquet")
-    cols.append(_region_year(spei[spei.month == 9], "spei3_mean", "spei3_sep"))
-
-    frost = pd.read_parquet(IND_DIR / "frost" / "frost_region_timeseries.parquet")
-    cols.append(_region_year(frost, "frost_days_mean", "frost_apr_oct"))
-
-    ehf = pd.read_parquet(IND_DIR / "ehf" / "ehf_region_timeseries.parquet")
-    cols.append(_region_year(ehf, "ehf_hwdays_mean", "ehf_hwdays_apr_oct"))
-
-    fs = pd.read_parquet(
-        IND_DIR / "flowering_stress" / "flowering_stress_region_timeseries.parquet"
-    )
-    for ind, g in fs.groupby("indicator"):
-        cols.append(_region_year(g, "mean", str(ind)))
-
-    return pd.concat(cols, axis=1).sort_index()
 
 
 def _detrend(t: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -107,14 +61,8 @@ def indicator_yield_linkage(
     commodity: str, panel: pd.DataFrame | None = None
 ) -> pd.DataFrame:
     """Per-region r and partial r for every indicator column of the panel."""
-    panel = load_indicator_panel() if panel is None else panel
-    rm = pd.read_csv(REGION_MAPPING_CSV, dtype={"aagis_code": str})
-    name_to_code = dict(zip(rm.region_name, rm.aagis_code))
-    adequate = set(region_yield_summary(commodity).query("adequate").region)
-    y = load_yield(commodity)
-    y = y[y.region.isin(adequate)].assign(
-        aagis_code=lambda d: d.region.map(name_to_code)
-    )
+    panel = load_region_season_features() if panel is None else panel
+    y = load_yield_panel(commodity)
 
     rows = []
     for (region, code), g in y.groupby(["region", "aagis_code"], sort=True):

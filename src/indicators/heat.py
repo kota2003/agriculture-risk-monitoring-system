@@ -46,7 +46,10 @@ from src.indicators._base import (
     TMAX,
     TMIN,
     GrowingWindow,
+    finite_cell_index,
     load_silo_year,
+    read_cells,
+    scatter_to_grid,
 )
 
 # ---------------------------------------------------------------------------
@@ -317,53 +320,20 @@ def gdd_timeseries_cells(
 # whose T_mean is NaN yields NaN EHF instead of 0.0 (the old grid-wide loop
 # wrote 0.0 into masked cells).
 
-_READ_CHUNK_DAYS: int = 73  # matches the SILO NetCDF time-chunk size
 _PCTL_CELL_CHUNK: int = 2000
-
-
-def _finite_cell_index(variable: str, year: int) -> np.ndarray:
-    """Flat (lat*lon) indices of cells with any finite value in one SILO year."""
-    da = load_silo_year(variable, year)
-    nlat, nlon = da.sizes["lat"], da.sizes["lon"]
-    finite = np.zeros(nlat * nlon, dtype=bool)
-    for start in range(0, da.sizes["time"], _READ_CHUNK_DAYS):
-        block = np.asarray(da.isel(time=slice(start, start + _READ_CHUNK_DAYS)).values)
-        finite |= np.isfinite(block.reshape(block.shape[0], -1)).any(axis=0)
-    return np.flatnonzero(finite)
 
 
 def _tmean_cells(
     year: int, flat_idx: np.ndarray, n_days: int | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Daily T_mean (°C) at the given flat cell indices.
+    """Daily T_mean (°C) at the given flat cell indices, (n_days, n_cells) float32.
 
-    Returns (values, times): values has shape (n_days, n_cells), float32.
-    Time is read in chunks so a full-year float64 grid is never held.
-    `n_days` limits the read to the first days of the year.
+    Reads through `_base.read_cells`; this module's `load_silo_year` is passed
+    explicitly so tests can substitute synthetic data.
     """
-    tmax = load_silo_year(TMAX, year)
-    tmin = load_silo_year(TMIN, year)
-    n_days = tmax.sizes["time"] if n_days is None else min(n_days, tmax.sizes["time"])
-    out = np.empty((n_days, flat_idx.size), dtype=np.float32)
-    for start in range(0, n_days, _READ_CHUNK_DAYS):
-        sl = slice(start, min(start + _READ_CHUNK_DAYS, n_days))
-        hi = np.asarray(tmax.isel(time=sl).values)
-        lo = np.asarray(tmin.isel(time=sl).values)
-        n = hi.shape[0]
-        out[start : start + n] = (
-            hi.reshape(n, -1)[:, flat_idx] + lo.reshape(n, -1)[:, flat_idx]
-        ) / 2.0
-    return out, tmax.time.values[:n_days]
-
-
-def _scatter_to_grid(
-    values: np.ndarray, flat_idx: np.ndarray, nlat: int, nlon: int
-) -> np.ndarray:
-    """Place (..., n_cells) values onto a (..., nlat, nlon) grid, NaN elsewhere."""
-    lead = values.shape[:-1]
-    grid = np.full(lead + (nlat * nlon,), np.nan, dtype=np.float32)
-    grid[..., flat_idx] = values
-    return grid.reshape(lead + (nlat, nlon))
+    hi, times = read_cells(TMAX, year, flat_idx, n_days, loader=load_silo_year)
+    lo, _ = read_cells(TMIN, year, flat_idx, n_days, loader=load_silo_year)
+    return (hi.astype(np.float64) + lo) / 2.0, times
 
 
 def _window_mean(
@@ -491,7 +461,7 @@ def compute_ehf_threshold(
     first = load_silo_year(TMAX, baseline_years[0])
     lat = first.lat.values
     lon = first.lon.values
-    flat_idx = _finite_cell_index(TMAX, baseline_years[0])
+    flat_idx = finite_cell_index(TMAX, baseline_years[0], loader=load_silo_year)
 
     n_total = sum(load_silo_year(TMAX, yr).sizes["time"] for yr in baseline_years)
     pooled = np.empty((n_total, flat_idx.size), dtype=np.float32)
@@ -511,7 +481,7 @@ def compute_ehf_threshold(
     del pooled
 
     thr_da = xr.DataArray(
-        _scatter_to_grid(thr_vals, flat_idx, lat.size, lon.size),
+        scatter_to_grid(thr_vals, flat_idx, lat.size, lon.size),
         dims=["lat", "lon"],
         coords={"lat": lat, "lon": lon},
     )
@@ -555,7 +525,7 @@ def ehf_for_year(
     thr_vals, flat_idx, nlat, nlon = _threshold_cells(threshold)
     ehf_c, times = _ehf_cells_for_year(year, thr_vals, flat_idx)
     ehf_da = xr.DataArray(
-        _scatter_to_grid(ehf_c, flat_idx, nlat, nlon),
+        scatter_to_grid(ehf_c, flat_idx, nlat, nlon),
         dims=["time", "lat", "lon"],
         coords={
             "time": times,
@@ -616,7 +586,7 @@ def ehf_season_summary(
     count[np.all(np.isnan(season), axis=0)] = np.nan
 
     hw_days = xr.DataArray(
-        _scatter_to_grid(count, flat_idx, nlat, nlon),
+        scatter_to_grid(count, flat_idx, nlat, nlon),
         dims=["lat", "lon"],
         coords={"lat": threshold.lat.values, "lon": threshold.lon.values},
     )
@@ -668,11 +638,11 @@ def ehf_monthly_summary(year: int, threshold: xr.DataArray) -> xr.Dataset:
         {
             "hw_days": (
                 ("month", "lat", "lon"),
-                _scatter_to_grid(hw_m, flat_idx, nlat, nlon),
+                scatter_to_grid(hw_m, flat_idx, nlat, nlon),
             ),
             "ehf_max": (
                 ("month", "lat", "lon"),
-                _scatter_to_grid(mx_m, flat_idx, nlat, nlon),
+                scatter_to_grid(mx_m, flat_idx, nlat, nlon),
             ),
         },
         coords=coords,

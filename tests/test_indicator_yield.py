@@ -65,3 +65,15 @@ def test_wheat_results_reproduce_step06_record():
     hot = s.loc["hot_days_gt30_sep_oct"]
     assert hot.median_r < -0.4
     assert hot.median_partial_r < 0 and hot.share_partial_negative > 0.6
+
+
+@requires_data
+def test_feature_join_uses_season_year():
+    from src.processing.feature_panel import join_features, load_yield_panel
+
+    y = load_yield_panel("wheat")
+    j = join_features(y)
+    assert len(j) == len(y)  # many-to-one, no duplication
+    assert (j.year - j.season_year == 1).all()
+    # The aligned join reproduces the Phase 03 s07 rainfall result.
+    assert j["ann_rain"].notna().mean() > 0.95
