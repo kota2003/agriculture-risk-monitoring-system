@@ -1771,3 +1771,58 @@ NaN positions were identical in every case. Years checked: 1962, 1994, 2006, 202
 **Scope:** no revision.
 
 **Impact:** One definition each for region aggregation, cell I/O and the yield–climate join, which Phases 05–08 build on. Next: Phase 05 (extreme value analysis).
+
+## 2026-12-20 — Phase 05, Step 01: Extreme value analysis design (variables, fitting unit, uncertainty, screening rule)
+
+**Context:** Phase 05 (scope §5.2, §6.2) starts from `main` = `ed6cc42`, tag `v0.4.4-shared-helpers`, scope v5.5. This step fixes the design before any code is written. No code was run in this step and no result is recorded here; every number that will support a statement below is to be produced by a committed script in Step 02 or later. Branch `phase-05-s01-evt-design`.
+
+**Decisions:**
+
+1. **Variables fitted with the GEV (block maxima or minima), one block per season:**
+
+   | Hazard | Variable | Block | Source |
+   |---|---|---|---|
+   | Drought duration | Longest dry spell (CDD) | growing window (April–October; September–February for Queensland 3xx) | existing grids, 1961–2024 |
+   | Heat at flowering | Maximum daily T_max (TXx) | September–October | new grid, from SILO daily `max_temp` |
+   | Summer heatwave intensity | Maximum EHF | July–June, from monthly `ehf_max`; complete summers only (1961-62 to 2023-24) | existing monthly grids |
+   | Cold at flowering | Minimum daily T_min (TNn), fitted as the maximum of −T_min | August–October | new grid, from SILO daily `min_temp` |
+
+   TXx and TNn are linked back to the Phase 04 indicators through the fitted probability of exceeding 30/32/34 °C and of falling below 2/0 °C in a season.
+
+2. **Variables not fitted with the GEV, and why (theory; the empirical screen in point 8 is in addition to it):**
+   - *SPI and SPEI.* At a fixed calendar month an SPI value is by construction a standard-normal transform of the fitted accumulation distribution, so its T-year level over the baseline is Φ⁻¹(1/T) by definition; a return level fitted to it restates the index. Its lower tail is also the extrapolated tail of a distribution fitted to 30 baseline values. Drought intensity is therefore reported as the change over time in how often a season falls below the baseline 1-in-20 level (SPI ≤ −1.645), with interval estimates, not as a GEV return level.
+   - *Threshold-day counts* (hot days at flowering, frost days). A count of days beyond a threshold is not the maximum of a block of observations, so the GEV has no asymptotic justification for it. Counts are described by their trend; the tail behaviour of the underlying temperature is carried by TXx and TNn.
+   - Frost was first proposed for exclusion because it shows no yield association at region scale (methodology §9.7). That is a criterion for the yield models, not for the description of climate extremes, and summer EHF is included without a winter-crop yield link. Frost is therefore included, as TNn.
+
+3. **Fitting unit.** Each cropping cell (`silo_cell_region_map`, 28,577 cells) gets its own location and scale; the shape parameter is estimated once per AAGIS region by pooling the cells' L-moment ratios. Estimation is by L-moments (closed form, vectorised over cells). In addition the same model is fitted to each region's own series (the region mean of the block values), because that series is the one that can be set beside regional yield. The two products answer different questions and are reported separately: the return level at a typical cell of a region (cos(latitude)-weighted mean and percentiles of cell return levels, via `RegionAggregator`), and the return level of a region-wide season. Neither is described as the other.
+
+4. **Stationary first, then non-stationary.** Non-stationary model: location linear in calendar year, then location and log-scale linear in year; shape constant. It is estimated per region by maximising the independence likelihood over the region's cells (cells standardised by their stationary location and scale; the number of cells per region is capped, the cap fixed in Step 04 before fitting). Reported as effect sizes with intervals: the change in the 20-year level between the fitted 1961 and 2024 climates, and the return period in the 2024 climate of the 1961 20-year level. No result is reported as a p-value alone.
+
+5. **Uncertainty.** Percentile intervals (95%) from a bootstrap that resamples years with replacement and keeps all cells of a year together, B = 1,000 for the stationary fits, `SEED = 42`. Neighbouring cells are strongly dependent, so pooling cells stabilises the point estimate but does not multiply the effective sample size by the number of cells; the year bootstrap carries that dependence into the intervals. It treats years as exchangeable and so does not represent multi-year persistence; this is a stated limitation.
+
+6. **Reported quantities.** Return levels for 10, 20 and 50 years (the 50-year level is flagged as close to the record length of 55–64 blocks; nothing beyond 50 years is reported), and the return period of named seasons (2002, 2006, 2018, 2019 droughts; 2018-19 and 2019-20 summers) for use in Phase 09.
+
+7. **Peaks over threshold.** The GPD is fitted on a stratified sample of cells (about ten per broadacre region), with mean-residual-life and parameter-stability plots, and compared with the GEV return levels at the same cells. It is not fitted at every cell: a threshold chosen without inspection at 28,577 cells cannot be diagnosed.
+
+8. **Screening rule, fixed now.** Every candidate is put through the same screen in Step 02, including those in point 2 (growing-season minimum of SPI-3, hot-day and frost-day counts), and the outcome is written to a committed table (`outputs/tables/`), one row per candidate, with the reason for its status.
+   - A cell is eligible for a variable if it has at least 50 complete blocks and fewer than 10% of its blocks sit on a hard bound (zero; the window length for CDD).
+   - A cell's fit is adequate if its probability-plot correlation coefficient is not below the 5th percentile of the coefficient's distribution simulated from the fitted GEV at the same sample size.
+   - A variable is kept as fitted if at least 90% of broadacre cells are eligible and no more than 15% of eligible broadacre cells are inadequate. Otherwise it is reported as screened out, with the table.
+   - The rule uses fit diagnostics only. Trend, yield association and the size of the return levels play no part in it. A candidate excluded on the grounds in point 2 stays excluded even if it passes the screen; the screen is recorded so that the exclusion can be checked.
+   - Pooling the shape within a region is checked by comparing the within-region spread of cell L-skewness with the spread expected under a common shape; a region that fails is split or falls back to cell-wise shape. The statistic is fixed in Step 02 before any fit is examined.
+
+9. **Diagnostics.** Maps of the probability-plot correlation coefficient and of the fitted shape; quantile–quantile and return-level plots per broadacre region on the pooled standardised data and at representative cells; the pooling check in point 8; interval widths.
+
+10. **Dependencies.** `scipy` and `numpy` only, in a new module `src/models/evt.py` (L-moment estimators, GEV likelihood with covariates), tested against `scipy.stats.genextreme` (whose shape parameter has the opposite sign to ξ). `pyextremes`, listed for this phase in scope §9.2 and in the `requirements.txt` roadmap comment, is not added: the design needs fits vectorised over cells and a likelihood pooled over cells, which a single-series interface does not provide.
+
+**Departures from scope v5.5 §5.2, to be written into a scope patch at phase closure:** SPI/SPEI and day counts are not fitted with the GEV (point 2); TXx and TNn are added (point 1); the GPD is fitted on a sample of cells, not at every cell (point 7); the shape parameter is pooled by region (point 3); the statement that grid-level fitting multiplies the sample for tail estimation is qualified (point 5); `pyextremes` is not used (point 10).
+
+**Accepted costs:** the extreme-value fits say nothing about drought intensity, the hazard most strongly tied to yield (methodology §8.4, §9.7); drought enters through dry-spell length and through the frequency analysis in point 2. The yield evidence for heat was obtained for the count of days above 30 °C, not for TXx; the Phase 06 heat predictor remains that count, fixed in advance. SILO minima are interpolated screen temperatures and smooth local cold pooling; no statement about frost damage is made. A drought lasting several years is not represented by a seasonal block.
+
+**To be established in Step 02 before fitting:** how often a July–June block has maximum EHF of zero (months without a heatwave are stored as zero); how often CDD reaches the window length in dry cells; ties in the integer-valued CDD; block counts per cell and variable. Regions with fewer than 50 cells are flagged in every table (of the broadacre regions this concerns Tasmania, 631).
+
+**Step plan:** s02 — `src/models/evt.py` with tests, block series per cell and year for the four variables and the screened candidates, TXx and TNn grids, screening table. s03 — stationary fits, region products, bootstrap intervals, diagnostics. s04 — non-stationary models, GPD sample, drought-frequency analysis. s05 — notebook, methodology §10, scope patch, closure.
+
+**Scope:** no revision in this step; the patch listed above is made at closure.
+
+**Impact:** The variables, estimator, uncertainty method and screening rule for Pillar 2 are fixed before any fit is seen. Next: Step 02 (implementation).
