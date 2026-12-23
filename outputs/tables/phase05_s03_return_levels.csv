@@ -1,0 +1,1771 @@
+variable,aagis_code,region_name,broadacre,product,statistic,period,estimate,low,high,small_region,weak_fit
+cdd_apr_oct,111,NSW Far West,False,typical cell,mean,10,56.5374,51.6070,60.6672,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,10,58.3972,53.2694,63.0678,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,mean,10,44.6541,40.8748,47.9275,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,mean,10,39.0052,35.7278,42.1134,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,10,36.7753,34.2491,38.9971,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,mean,10,43.1319,39.4539,47.3032,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,mean,10,41.7449,38.3279,44.3886,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,mean,10,32.8071,30.0541,35.1516,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,mean,10,34.3997,31.7818,36.7903,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,10,24.0039,22.1390,25.7051,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,10,157.7040,138.1752,173.8510,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,mean,10,94.9121,83.4602,105.0087,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,mean,10,165.2559,155.0287,171.9887,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,mean,10,90.3867,78.5778,101.6561,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,10,55.3994,51.0032,59.4926,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,10,74.0409,68.1707,79.3413,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,10,73.0293,66.2209,79.2904,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,10,46.7171,42.5756,49.7415,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,mean,10,46.2749,42.3065,49.8065,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,mean,10,40.5188,36.5100,44.7098,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,10,38.1576,35.0690,40.9576,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,mean,10,28.2370,25.6861,30.5827,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,10,52.3942,47.3928,56.8553,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,10,33.7273,31.0929,36.2581,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,10,42.7857,39.0428,46.1793,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,mean,10,23.4557,21.7375,25.0333,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,mean,10,24.8067,23.2209,26.3330,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,10,197.0130,191.5712,200.8567,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,mean,10,178.3932,171.8958,182.7082,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,mean,20,65.6877,58.9849,71.1661,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,20,67.5981,60.6506,73.3407,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,mean,20,51.2269,46.3710,55.1619,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,mean,20,44.7654,40.5455,48.2887,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,20,42.3604,39.0829,44.8615,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,mean,20,50.1863,44.8516,55.6215,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,mean,20,47.0739,43.0835,50.1816,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,mean,20,37.3950,34.0147,40.0068,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,mean,20,38.5951,35.2810,41.4693,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,20,27.4889,24.9867,29.6941,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,20,185.4358,166.5170,187.3859,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,mean,20,111.6044,96.9473,123.2984,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,mean,20,180.4161,171.4714,185.8688,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,mean,20,107.3198,90.6317,122.8216,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,20,63.5597,58.1510,68.0464,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,20,86.2210,78.1487,92.3391,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,20,85.6518,76.7355,92.5455,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,20,53.8337,48.8551,57.5352,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,mean,20,53.1004,47.8613,57.5159,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,mean,20,46.9146,41.2313,52.5900,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,20,43.5288,39.5123,46.9219,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,mean,20,32.7697,29.5190,35.4113,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,20,59.2305,53.0906,64.5602,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,20,38.7650,35.2107,41.6879,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,20,49.5495,44.8728,53.2845,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,mean,20,26.9065,24.5918,28.7026,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,mean,20,28.1798,25.9789,29.9953,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,20,203.1714,197.8533,206.3920,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,mean,20,186.2213,179.3310,191.0588,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,mean,50,78.3827,68.4303,85.9271,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,50,80.1060,69.8672,88.1273,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,mean,50,60.0116,53.1601,65.2317,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,mean,50,52.4825,46.6983,56.9556,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,50,50.0126,45.4725,52.9027,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,mean,50,59.8612,51.7224,67.5709,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,mean,50,53.8655,48.7539,57.7499,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,mean,50,43.5885,38.9977,46.8879,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,mean,50,43.8175,39.3144,47.6984,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,50,32.2391,28.5121,35.1526,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,50,188.1602,184.8096,191.5253,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,mean,50,134.9803,114.6526,151.0867,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,mean,50,192.9747,183.5565,199.8206,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,mean,50,131.5403,105.0742,156.5151,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,50,74.6387,66.8223,80.1432,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,50,102.9829,91.5768,110.2333,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,50,103.2367,90.9163,111.1217,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,50,63.4034,56.4807,68.2866,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,mean,50,62.2047,54.6869,68.2922,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,mean,50,55.6255,47.1801,63.9787,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,50,50.5834,45.2052,55.1645,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,mean,50,39.1113,34.3227,42.2628,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,50,67.7902,58.8241,76.1741,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,50,45.5843,40.4077,49.3926,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,50,58.8602,52.4065,62.9365,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,mean,50,31.5751,28.2541,34.0349,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,mean,50,32.6953,29.3588,35.2820,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,50,206.3905,201.6939,209.7076,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,mean,50,192.9148,184.1878,200.1822,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p10,10,45.1089,40.6133,48.7829,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,10,48.5281,44.3705,51.5437,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p10,10,37.8346,33.9201,41.2906,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p10,10,32.7882,29.4149,35.6279,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,10,30.4730,27.4068,32.8814,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p10,10,36.2231,33.4163,38.3216,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p10,10,38.2897,34.8745,40.5312,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p10,10,27.2244,24.0678,29.7028,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p10,10,31.1902,28.3148,33.4873,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,10,21.0836,19.0514,22.3764,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,10,108.3816,94.8775,118.4278,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p10,10,83.6652,73.9519,92.0540,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p10,10,127.3329,114.2000,136.7569,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p10,10,87.3575,75.4409,95.6969,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,10,49.3925,44.9222,52.6605,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,10,58.3905,52.7196,61.6169,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,10,51.9040,46.1266,55.3543,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,10,38.8411,34.4842,41.3517,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p10,10,41.7918,37.5389,44.6665,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p10,10,33.3726,30.2243,35.5867,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,10,32.2497,29.2535,34.2977,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p10,10,22.7986,20.3584,24.5855,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,10,52.2762,46.7358,56.7097,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,10,25.7475,23.9957,27.2142,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,10,36.9411,32.8243,40.2474,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p10,10,15.2230,14.0430,16.2311,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p10,10,20.9411,18.9532,22.2808,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,10,184.9474,177.1358,189.3298,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p10,10,169.8760,161.5027,175.5153,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p10,20,51.9942,45.7324,56.4331,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,20,55.8542,50.3186,59.0920,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p10,20,43.3836,38.4414,47.1586,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p10,20,37.6261,33.3042,40.6499,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,20,35.1655,31.1078,37.8896,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p10,20,41.9510,38.1371,44.4720,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p10,20,43.0558,38.9635,45.3268,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p10,20,31.9608,27.6523,34.6067,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p10,20,34.9104,31.3056,37.6223,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,20,24.0409,21.4328,25.5609,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,20,128.6267,112.7641,134.7292,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p10,20,97.7318,85.0965,106.9268,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p10,20,142.5447,128.0730,153.5963,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p10,20,102.9559,86.6804,114.1036,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,20,56.2841,50.8102,59.4855,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,20,66.9858,60.0060,70.4828,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,20,59.8003,52.4991,63.5424,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,20,44.2319,38.7738,46.4770,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p10,20,47.1015,42.1771,50.8945,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p10,20,38.3394,33.9590,41.3160,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,20,36.7177,32.7508,38.9979,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p10,20,26.3564,23.2090,28.2153,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,20,59.0776,52.3919,64.2463,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,20,29.4089,27.1714,31.1565,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,20,42.5257,37.2952,46.4222,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p10,20,17.1887,15.6459,18.2688,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p10,20,23.7497,21.2270,25.2843,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,20,191.0211,182.9057,195.8108,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p10,20,177.4756,168.6806,183.3443,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p10,50,61.5862,52.5211,67.3648,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,50,65.8624,57.5431,69.7114,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p10,50,50.8106,43.6917,55.3642,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p10,50,44.0580,38.1336,47.3560,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,50,41.6156,35.6736,44.6111,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p10,50,49.7537,43.9635,53.4804,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p10,50,49.1416,44.0672,51.8974,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p10,50,38.4895,32.5076,41.7701,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p10,50,39.6405,34.6301,43.2011,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,50,28.1323,24.3413,30.0069,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,50,136.5979,126.6465,146.6778,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p10,50,117.4307,100.7113,128.8519,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p10,50,160.6528,142.9430,179.3851,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p10,50,125.2672,100.5882,141.9295,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,50,65.9944,58.6411,68.9282,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,50,78.8333,69.4999,82.8571,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,50,70.5656,61.3572,74.8011,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,50,50.5148,43.8188,53.1524,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p10,50,54.6571,47.3666,58.7809,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p10,50,45.1721,38.6851,49.5664,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,50,42.5984,37.2215,45.3446,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p10,50,31.2775,26.9242,33.3238,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,50,67.5937,58.1695,75.6156,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,50,34.3798,31.1324,36.5859,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,50,50.1391,42.9302,54.7267,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p10,50,19.7941,17.6266,21.2281,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p10,50,27.5103,24.0485,29.5857,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,50,195.7810,187.2688,201.8466,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p10,50,183.9737,174.2105,191.3336,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p50,10,53.1949,48.2397,58.5513,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,10,58.7791,53.1695,63.5796,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p50,10,44.2307,40.4606,47.3647,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p50,10,37.9785,34.7478,41.2489,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,10,35.7552,33.1430,38.4034,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p50,10,43.7407,39.3323,48.3006,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p50,10,41.0813,37.6128,43.9444,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p50,10,33.4379,30.2937,36.0376,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p50,10,34.0358,31.4047,36.5439,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,10,23.5846,21.5065,25.4035,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,10,180.8474,154.9231,201.3269,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p50,10,99.5151,86.5316,110.8454,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p50,10,164.9481,153.3465,174.0253,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p50,10,92.2381,77.9138,104.5432,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,10,55.3450,50.8758,59.4065,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,10,67.5438,61.5402,72.8278,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,10,59.1457,54.2672,65.0960,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,10,45.7855,41.5456,49.1204,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p50,10,45.8424,41.1579,49.6203,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p50,10,41.2914,36.8948,45.6229,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,10,37.0216,33.9576,39.8130,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p50,10,29.1414,26.0867,31.5669,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,10,52.3943,47.3932,56.8555,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,10,34.0897,31.1331,36.9161,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,10,43.0370,38.9279,46.7139,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p50,10,24.0363,22.0817,25.9902,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p50,10,24.3350,22.5372,25.8734,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,10,197.6492,190.6390,204.1127,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p50,10,179.6697,172.6961,184.4852,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p50,20,61.7321,55.3421,68.4531,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,20,68.1608,60.5557,73.9037,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p50,20,50.6439,45.5425,54.4737,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p50,20,43.5507,39.2766,47.4825,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,20,41.2377,37.9578,44.4150,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p50,20,51.0745,44.8235,56.8526,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p50,20,46.3383,42.3082,49.6560,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p50,20,37.9948,34.0773,41.0836,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p50,20,38.1862,34.9533,41.0996,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,20,27.0135,24.2560,29.3592,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,20,214.0000,188.9775,214.0000,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p50,20,117.4138,100.1735,131.4139,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p50,20,182.4324,169.4973,192.2525,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p50,20,109.6248,89.8854,127.1671,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,20,63.4213,57.8103,68.0714,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,20,78.3879,70.4761,84.5686,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,20,68.8863,62.4960,76.0889,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,20,52.7468,46.9633,56.6179,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p50,20,52.8361,46.7219,57.2921,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p50,20,47.8446,41.4542,54.0093,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,20,42.1795,38.2267,45.7182,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p50,20,33.8972,29.8449,36.6765,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,20,59.2306,53.0916,64.5602,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,20,39.1660,35.2590,42.5140,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,20,49.8430,44.5847,53.8473,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p50,20,27.5383,25.0596,29.8311,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p50,20,27.5994,25.1274,29.4662,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,20,203.5916,196.7061,210.5484,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p50,20,187.3944,179.6834,193.3873,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p50,50,73.7549,63.8805,82.7342,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,50,80.8557,69.8139,88.4790,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p50,50,59.2086,52.0862,64.2986,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p50,50,51.0379,45.0693,55.9307,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,50,48.6616,44.1053,52.4000,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p50,50,61.1702,51.4328,69.4037,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p50,50,53.0655,47.8234,57.1360,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p50,50,43.8949,39.2652,47.5304,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p50,50,43.3561,38.9226,47.2781,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,50,31.6709,27.6123,34.9188,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,50,214.0000,214.0000,214.0000,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p50,50,142.4792,118.6561,159.9402,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p50,50,200.7754,185.9173,209.8119,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p50,50,134.4940,104.4013,163.0967,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,50,74.3811,66.3999,80.0637,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,50,93.2100,81.6982,100.9757,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,50,82.4562,73.6098,90.9421,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,50,62.0112,53.6900,67.0102,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p50,50,61.9833,53.4072,68.0421,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p50,50,56.8579,47.5746,65.7961,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,50,49.0811,43.8156,53.8828,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p50,50,40.3876,34.7038,43.6725,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,50,67.7904,58.8227,76.1747,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,50,46.1028,40.4629,50.3584,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,50,59.1897,51.9912,63.5899,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p50,50,32.4311,28.7673,35.2069,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p50,50,31.9695,28.4159,34.6144,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,50,208.2486,201.3141,214.0000,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p50,50,194.1333,184.4858,202.6089,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p90,10,71.3773,64.2093,79.0165,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,10,67.0646,60.7978,74.4067,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p90,10,51.5907,47.4589,56.5137,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p90,10,47.0305,42.6319,51.6212,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,10,44.5813,41.4354,47.3187,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p90,10,48.6153,44.2902,55.5351,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p90,10,46.0321,42.6073,49.9559,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p90,10,37.1381,34.6633,39.4441,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p90,10,37.8643,35.2697,40.7967,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,10,27.9221,26.0692,30.2137,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,10,184.3906,162.7497,203.5576,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p90,10,102.4646,89.2955,114.9393,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p90,10,202.7255,192.8114,212.0860,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p90,10,93.4297,80.7417,107.5487,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,10,61.0508,56.6652,67.1296,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,10,105.3518,92.4030,115.6967,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,10,106.8693,94.5666,120.1997,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,10,56.8127,51.5449,63.5865,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p90,10,50.4603,46.8163,55.1323,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p90,10,46.2716,41.8399,52.1826,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,10,45.8997,41.9685,49.5681,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p90,10,32.6652,30.0466,35.9100,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,10,52.5124,47.6936,57.3163,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,10,40.1557,36.9144,44.0115,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,10,48.0593,43.9841,52.3792,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p90,10,30.4432,27.5833,33.9321,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p90,10,30.1602,27.0055,32.0190,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,10,208.1057,203.3821,213.5139,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p90,10,184.6132,177.9176,190.8397,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p90,20,83.0776,73.7762,92.6176,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,20,78.1658,69.7496,87.8600,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p90,20,59.2137,53.6801,65.6479,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p90,20,54.0215,48.4506,59.5770,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,20,51.1816,47.6312,54.2094,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p90,20,56.9619,50.4618,66.2299,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p90,20,51.7805,47.7225,56.6873,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p90,20,41.4793,38.4012,44.1748,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p90,20,42.5179,39.1828,46.0503,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,20,32.1355,29.4297,34.9134,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,20,214.0000,196.2878,214.0000,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p90,20,120.8148,103.6002,135.5279,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p90,20,214.0000,208.8911,214.0000,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p90,20,111.3204,93.0446,130.6562,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,20,70.4934,64.5873,77.9174,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,20,124.3288,108.1913,136.1139,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,20,126.7491,110.9324,142.3878,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,20,67.4900,58.9977,76.7345,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p90,20,57.6347,53.1399,63.8369,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p90,20,53.6916,47.4244,61.3957,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,20,52.3269,47.3016,56.9531,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p90,20,38.1232,34.5883,42.0317,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,20,59.3836,53.5439,64.8612,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,20,46.2757,41.8983,50.9795,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,20,55.7945,50.9929,60.3546,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p90,20,35.3769,31.4818,39.5550,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p90,20,34.3484,30.3502,36.8890,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,20,214.0000,209.3430,214.0000,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p90,20,193.1618,185.1224,199.8274,True,True
+cdd_apr_oct,111,NSW Far West,False,typical cell,p90,50,98.8772,86.4600,112.4344,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,50,93.0122,80.9245,106.3884,False,False
+cdd_apr_oct,122,NSW Central West,True,typical cell,p90,50,69.5593,61.9309,78.4911,False,False
+cdd_apr_oct,123,NSW Riverina,True,typical cell,p90,50,63.4782,55.7848,70.1730,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,50,60.3065,55.7974,63.8854,False,False
+cdd_apr_oct,132,NSW Coastal,True,typical cell,p90,50,68.2877,58.2133,81.8847,False,False
+cdd_apr_oct,221,VIC Mallee,True,typical cell,p90,50,59.1605,53.8500,65.9907,False,False
+cdd_apr_oct,222,VIC Wimmera,True,typical cell,p90,50,47.5000,43.5418,53.7076,False,False
+cdd_apr_oct,223,VIC Central North,True,typical cell,p90,50,48.3467,43.8025,53.4592,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,50,37.6751,33.6525,41.5550,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,50,214.0000,214.0000,214.0000,True,True
+cdd_apr_oct,312,QLD West and South West,False,typical cell,p90,50,146.5126,122.9797,166.4797,True,False
+cdd_apr_oct,313,QLD Central North,False,typical cell,p90,50,214.0000,214.0000,214.0000,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,typical cell,p90,50,136.9106,108.0998,167.7324,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,50,83.1736,74.4726,92.5816,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,50,150.5425,128.0621,164.8621,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,50,154.5943,132.7811,174.3742,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,50,84.5728,68.7148,96.8144,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,typical cell,p90,50,67.9446,60.6822,78.3972,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,typical cell,p90,50,63.8887,53.9684,75.5791,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,50,60.7858,53.9571,67.1599,False,False
+cdd_apr_oct,431,SA South East,True,typical cell,p90,50,45.6287,40.6165,50.7882,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,50,67.9871,59.6871,76.6124,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,50,54.5442,48.3965,60.6375,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,50,66.6005,60.3183,72.0559,False,False
+cdd_apr_oct,531,WA South West Coastal,True,typical cell,p90,50,41.8795,36.4007,47.2971,False,False
+cdd_apr_oct,631,TAS Tasmania,True,typical cell,p90,50,39.9552,34.6827,43.7819,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,50,214.0000,213.5744,214.0000,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,typical cell,p90,50,200.4713,189.7900,209.7329,True,True
+cdd_apr_oct,111,NSW Far West,False,region season,level,10,51.0854,46.3578,55.3900,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,region season,level,10,54.5700,49.5990,59.0006,False,False
+cdd_apr_oct,122,NSW Central West,True,region season,level,10,41.4302,37.6197,44.7064,False,False
+cdd_apr_oct,123,NSW Riverina,True,region season,level,10,36.5657,33.1814,39.6990,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,10,33.0612,30.6865,35.2588,False,False
+cdd_apr_oct,132,NSW Coastal,True,region season,level,10,38.9404,35.1888,42.9824,False,False
+cdd_apr_oct,221,VIC Mallee,True,region season,level,10,39.5270,36.1267,42.2248,False,False
+cdd_apr_oct,222,VIC Wimmera,True,region season,level,10,31.2797,28.5769,33.5898,False,False
+cdd_apr_oct,223,VIC Central North,True,region season,level,10,32.4759,29.9502,35.0973,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,region season,level,10,22.2805,20.4143,23.9552,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,region season,level,10,152.1814,133.3068,167.6418,True,True
+cdd_apr_oct,312,QLD West and South West,False,region season,level,10,92.2510,80.9332,102.3026,True,False
+cdd_apr_oct,313,QLD Central North,False,region season,level,10,152.2691,140.8590,160.4489,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,region season,level,10,87.7745,75.9416,99.0767,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,region season,level,10,51.7336,47.2102,55.6413,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,region season,level,10,66.3712,60.3424,71.6903,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,10,66.5583,59.6486,73.0578,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,10,43.3012,39.6502,46.1444,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,region season,level,10,43.2283,38.9625,47.2146,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,region season,level,10,37.9930,33.9297,42.3066,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,10,35.3231,32.2475,38.2587,False,False
+cdd_apr_oct,431,SA South East,True,region season,level,10,26.6024,23.9123,29.0099,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,region season,level,10,51.9499,46.9278,56.5451,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,region season,level,10,30.9133,28.2435,33.4991,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,10,39.9689,36.1761,43.4574,False,False
+cdd_apr_oct,531,WA South West Coastal,True,region season,level,10,21.4591,19.6863,22.9633,False,False
+cdd_apr_oct,631,TAS Tasmania,True,region season,level,10,22.1252,20.4943,23.7257,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,region season,level,10,186.6439,180.5503,191.9751,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,region season,level,10,171.0203,164.4308,175.8756,True,True
+cdd_apr_oct,111,NSW Far West,False,region season,level,20,57.0099,50.6962,62.5785,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,region season,level,20,60.7259,54.1834,66.4702,False,False
+cdd_apr_oct,122,NSW Central West,True,region season,level,20,45.7847,40.6591,49.9032,False,False
+cdd_apr_oct,123,NSW Riverina,True,region season,level,20,40.9317,36.8401,44.6148,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,20,35.9491,32.7018,38.6389,False,False
+cdd_apr_oct,132,NSW Coastal,True,region season,level,20,43.1827,37.7473,49.0690,False,False
+cdd_apr_oct,221,VIC Mallee,True,region season,level,20,43.6656,39.5820,46.9505,False,False
+cdd_apr_oct,222,VIC Wimmera,True,region season,level,20,34.9027,31.5167,37.6058,False,False
+cdd_apr_oct,223,VIC Central North,True,region season,level,20,35.4251,32.0040,38.9621,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,region season,level,20,24.6355,22.0738,27.0146,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,region season,level,20,177.8082,158.2853,190.5051,True,True
+cdd_apr_oct,312,QLD West and South West,False,region season,level,20,107.5228,92.5005,119.4830,True,False
+cdd_apr_oct,313,QLD Central North,False,region season,level,20,164.0900,151.3342,173.2559,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,region season,level,20,103.2050,86.7512,118.7946,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,region season,level,20,57.8925,52.3070,62.0802,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,region season,level,20,74.5843,67.0125,80.5401,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,20,76.4973,67.3879,83.9848,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,20,47.4361,43.0246,51.4426,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,region season,level,20,47.9747,41.9830,53.2554,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,region season,level,20,43.1328,37.0449,49.4832,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,20,38.9030,34.7851,42.8541,False,False
+cdd_apr_oct,431,SA South East,True,region season,level,20,30.3774,27.0674,33.0472,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,region season,level,20,58.5185,52.0152,63.9286,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,region season,level,20,34.2917,30.6624,37.6975,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,20,45.1733,40.5102,48.9845,False,False
+cdd_apr_oct,531,WA South West Coastal,True,region season,level,20,23.5064,21.3154,25.5474,False,False
+cdd_apr_oct,631,TAS Tasmania,True,region season,level,20,24.1090,21.6799,26.4086,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,region season,level,20,190.2342,183.5293,196.5434,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,region season,level,20,176.6054,169.4487,182.3115,True,True
+cdd_apr_oct,111,NSW Far West,False,region season,level,50,64.8912,54.9329,73.2535,False,False
+cdd_apr_oct,121,NSW North West Slopes and Plains,True,region season,level,50,68.3823,58.9499,77.7530,False,False
+cdd_apr_oct,122,NSW Central West,True,region season,level,50,51.1765,43.8292,57.1842,False,False
+cdd_apr_oct,123,NSW Riverina,True,region season,level,50,46.6120,40.7436,51.6638,False,False
+cdd_apr_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,50,39.4140,34.7885,43.3452,False,False
+cdd_apr_oct,132,NSW Coastal,True,region season,level,50,48.5362,40.1418,58.1190,False,False
+cdd_apr_oct,221,VIC Mallee,True,region season,level,50,48.7830,43.1084,53.2011,False,False
+cdd_apr_oct,222,VIC Wimmera,True,region season,level,50,39.5540,34.8500,43.2010,False,False
+cdd_apr_oct,223,VIC Central North,True,region season,level,50,38.8396,33.8983,44.0196,False,False
+cdd_apr_oct,231,VIC Southern and Eastern Victoria,True,region season,level,50,27.6583,23.9082,31.2176,False,False
+cdd_apr_oct,311,QLD Cape York and the Gulf,False,region season,level,50,211.0512,186.7697,214.0000,True,True
+cdd_apr_oct,312,QLD West and South West,False,region season,level,50,128.8558,108.1649,144.8636,True,False
+cdd_apr_oct,313,QLD Central North,False,region season,level,50,177.1096,160.8746,189.6139,True,False
+cdd_apr_oct,314,QLD Charleville - Longreach,False,region season,level,50,125.1861,99.7507,151.4872,True,False
+cdd_apr_oct,321,QLD Eastern Darling Downs,True,region season,level,50,66.0831,58.1507,71.9779,False,False
+cdd_apr_oct,322,QLD Western Downs and Central Highlands,True,region season,level,50,85.7455,74.9354,94.4158,False,False
+cdd_apr_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,50,90.7400,77.5432,99.9282,False,False
+cdd_apr_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,50,52.2073,46.3034,58.3228,False,False
+cdd_apr_oct,411,SA Northern Pastoral,False,region season,level,50,53.8366,45.1645,61.8972,False,False
+cdd_apr_oct,421,SA Eyre Peninsula,True,region season,level,50,50.0990,40.5991,60.5858,False,False
+cdd_apr_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,50,43.2967,37.4445,49.5088,False,False
+cdd_apr_oct,431,SA South East,True,region season,level,50,35.7050,30.8221,39.2193,False,False
+cdd_apr_oct,512,WA Pilbara and Central Pastoral,False,region season,level,50,66.6897,57.1977,75.4134,True,False
+cdd_apr_oct,521,WA Central and Southern Wheat Belt,True,region season,level,50,38.6582,33.2650,43.6385,False,False
+cdd_apr_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,50,52.2141,45.6152,57.6360,False,False
+cdd_apr_oct,531,WA South West Coastal,True,region season,level,50,26.0135,22.8657,29.2446,False,False
+cdd_apr_oct,631,TAS Tasmania,True,region season,level,50,26.6691,23.0697,30.2914,True,False
+cdd_apr_oct,713,NT Victoria River District - Katherine,False,region season,level,50,192.7404,185.4879,200.6697,False,False
+cdd_apr_oct,714,NT Top End Darwin,False,region season,level,50,181.0774,172.8228,189.1439,True,True
+txx_sep_oct,111,NSW Far West,False,typical cell,mean,10,38.5006,37.8699,38.9812,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,10,37.9472,37.1053,38.6931,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,mean,10,36.0692,35.3143,36.6735,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,mean,10,35.4550,34.7375,35.9576,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,10,30.9162,30.1760,31.4832,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,mean,10,35.4475,34.6921,36.0215,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,mean,10,37.7686,36.9267,38.3491,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,mean,10,35.4888,34.4659,36.2628,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,mean,10,35.0634,34.0759,35.7848,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,10,32.0753,31.0783,32.9281,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,10,35.9798,35.3817,36.5633,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,mean,10,40.3639,39.7235,40.9140,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,mean,10,38.1398,37.7327,38.5234,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,mean,10,39.0618,38.4069,39.5928,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,10,36.7844,35.9001,37.5030,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,10,39.2131,38.4676,39.7808,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,10,36.6698,36.0191,37.2119,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,10,34.0847,33.5709,34.5662,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,mean,10,38.6792,37.9669,39.1842,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,mean,10,38.5310,37.7346,39.1564,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,10,36.9442,36.0804,37.5769,False,False
+txx_sep_oct,431,SA South East,True,typical cell,mean,10,34.5845,33.6380,35.3205,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,10,39.2585,38.6963,39.7747,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,10,36.3478,35.7444,36.7851,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,10,37.6173,37.0330,38.0427,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,mean,10,33.4276,32.7495,33.9775,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,mean,10,26.6010,25.6985,27.4450,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,mean,10,42.3749,41.8885,42.7398,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,10,41.1511,40.7466,41.5197,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,mean,10,40.2615,39.7200,40.7584,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,mean,20,39.1630,38.4879,39.6928,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,20,38.8214,37.7866,39.7128,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,mean,20,36.9407,36.1330,37.6557,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,mean,20,36.3315,35.6609,36.7849,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,20,31.8239,31.0451,32.4135,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,mean,20,36.3993,35.5444,37.0387,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,mean,20,38.6341,37.7811,39.2200,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,mean,20,36.6152,35.5392,37.4317,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,mean,20,36.2697,35.2992,36.9486,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,20,33.2908,32.0889,34.2819,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,20,36.6441,35.8376,37.3541,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,mean,20,40.9760,40.2424,41.6556,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,mean,20,38.5702,38.0590,39.0179,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,mean,20,39.7146,39.0002,40.3264,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,20,37.7040,36.6000,38.5362,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,20,40.0702,39.2629,40.6800,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,20,37.4573,36.6227,38.1094,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,20,34.7760,34.0884,35.3372,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,mean,20,39.4734,38.6929,40.0423,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,mean,20,39.4894,38.5875,40.2065,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,20,37.9127,36.9680,38.5435,False,False
+txx_sep_oct,431,SA South East,True,typical cell,mean,20,35.6493,34.5393,36.4385,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,20,39.6619,38.9988,40.3441,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,20,37.0788,36.4172,37.5654,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,20,38.3291,37.6789,38.7623,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,mean,20,34.2366,33.4851,34.8845,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,mean,20,27.7808,26.6045,28.7395,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,mean,20,42.8486,42.2636,43.2575,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,20,41.5479,41.0256,42.0452,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,mean,20,40.8798,40.1627,41.5273,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,mean,50,39.7592,38.9883,40.4937,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,50,39.7137,38.4214,41.0006,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,mean,50,37.8026,36.8218,38.8045,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,mean,50,37.1884,36.4237,37.8139,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,50,32.7732,31.8812,33.5934,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,mean,50,37.4121,36.3936,38.2542,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,mean,50,39.4493,38.5412,40.2559,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,mean,50,37.7865,36.4169,38.8154,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,mean,50,37.5487,36.4164,38.4909,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,50,34.6321,33.0832,35.9290,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,50,37.4000,36.3251,38.3537,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,mean,50,41.5602,40.6313,42.5269,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,mean,50,39.0168,38.3643,39.5872,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,mean,50,40.3607,39.4702,41.2054,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,50,38.6591,37.2822,39.7460,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,50,40.9726,39.9881,41.7643,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,50,38.2960,37.2099,39.1214,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,50,35.6339,34.6754,36.3634,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,mean,50,40.2433,39.3194,41.0141,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,mean,50,40.4845,39.3668,41.3890,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,50,38.8982,37.7794,39.7493,False,False
+txx_sep_oct,431,SA South East,True,typical cell,mean,50,36.7906,35.4008,37.7789,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,50,39.9885,39.1727,40.9041,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,50,37.7712,37.0195,38.4032,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,50,39.0194,38.3098,39.5606,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,mean,50,35.0157,34.1482,35.8831,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,mean,50,29.1986,27.5991,30.4569,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,mean,50,43.3536,42.6407,43.9379,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,50,41.9639,41.2855,42.6413,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,mean,50,41.5936,40.5603,42.5535,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p10,10,37.6543,36.8833,38.1183,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,10,35.6143,34.6467,36.3904,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p10,10,34.1051,33.2646,34.7785,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p10,10,32.9207,32.0935,33.5186,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,10,28.1539,27.4251,28.6664,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p10,10,31.1903,30.4379,31.7897,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p10,10,37.0115,36.1030,37.6375,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p10,10,33.6843,32.6062,34.5126,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p10,10,33.9263,32.8237,34.6990,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,10,31.0928,30.0794,31.9299,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,10,35.6371,34.9877,36.2182,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p10,10,40.3046,39.6313,40.8574,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p10,10,35.8577,35.3272,36.3452,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p10,10,39.1625,38.5044,39.6988,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,10,35.2607,34.3662,36.0476,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,10,38.4333,37.6059,39.0292,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,10,35.6074,34.8375,36.0428,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,10,33.0707,32.5388,33.5670,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p10,10,36.2160,35.3944,36.7898,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p10,10,36.7352,35.8777,37.5098,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,10,34.9614,34.0550,35.6039,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p10,10,31.2971,30.4194,32.0093,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,10,39.2423,38.6840,39.7642,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,10,34.1593,33.4140,34.7402,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,10,36.3126,35.5693,36.8342,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p10,10,31.7422,30.9009,32.2949,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p10,10,24.3179,23.4927,25.0398,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p10,10,42.3321,41.8441,42.6979,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,10,40.2502,39.9300,40.6162,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p10,10,39.4928,38.9735,39.9770,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p10,20,38.2869,37.4447,38.8285,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,20,36.5273,35.4001,37.4668,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p10,20,34.9560,34.0573,35.7320,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p10,20,34.0126,33.2147,34.5688,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,20,29.0136,28.2710,29.5761,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p10,20,32.1623,31.3241,32.8847,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p10,20,37.9360,37.0166,38.5456,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p10,20,34.7531,33.5812,35.6517,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p10,20,35.2825,34.1499,35.9987,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,20,32.2601,31.0542,33.2394,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,20,36.3679,35.5186,37.0879,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p10,20,40.9124,40.1650,41.6067,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p10,20,36.3587,35.7133,36.9532,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p10,20,39.8320,39.1178,40.4641,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,20,36.1772,35.0580,37.0747,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,20,39.3243,38.4112,39.9074,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,20,36.3148,35.5000,36.8282,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,20,33.7356,33.0102,34.3054,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p10,20,37.0698,36.2088,37.6923,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p10,20,37.6789,36.7312,38.5421,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,20,35.9575,34.9964,36.5660,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p10,20,32.2471,31.2453,33.0381,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,20,39.6472,38.9770,40.3274,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,20,34.9025,34.0924,35.5804,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,20,37.0656,36.2751,37.6212,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p10,20,32.5591,31.6689,33.2177,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p10,20,25.2432,24.2269,26.1013,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p10,20,42.8049,42.2123,43.2180,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,20,40.6248,40.1798,41.1337,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p10,20,40.0953,39.4356,40.7478,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p10,50,38.8704,37.9024,39.6305,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,50,37.4784,36.0920,38.8208,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p10,50,35.7741,34.7015,36.8531,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p10,50,35.1675,34.1570,35.9305,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,50,29.9057,29.0176,30.6740,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p10,50,33.1966,32.1664,34.1548,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p10,50,38.8107,37.7687,39.5950,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p10,50,35.8817,34.4508,36.9581,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p10,50,36.7742,35.3281,37.7850,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,50,33.5534,31.9768,34.8395,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,50,37.1929,36.0499,38.1041,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p10,50,41.4924,40.5226,42.4462,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p10,50,36.8785,36.0655,37.5971,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p10,50,40.4946,39.5815,41.3575,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,50,37.1209,35.6547,38.2751,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,50,40.2498,39.1555,40.9854,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,50,37.0557,36.0384,37.7326,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,50,34.5653,33.5427,35.2773,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p10,50,37.8976,36.8624,38.6962,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p10,50,38.6646,37.4547,39.7430,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,50,36.9626,35.8131,37.7623,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p10,50,33.3449,32.0373,34.2829,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,50,39.9751,39.1510,40.8936,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,50,35.6162,34.6658,36.4601,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,50,37.8016,36.9321,38.5293,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p10,50,33.3167,32.3063,34.1646,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p10,50,26.3552,24.9836,27.5399,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p10,50,43.3090,42.5999,43.8918,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,50,41.0248,40.4220,41.7160,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p10,50,40.7908,39.8295,41.7144,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p50,10,38.4463,37.7707,38.9249,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,10,38.3366,37.5067,39.0904,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p50,10,36.3934,35.6643,36.9629,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p50,10,35.6567,34.9217,36.1538,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,10,30.4824,29.7568,30.9929,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p50,10,36.4107,35.4513,37.1012,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p50,10,37.8488,36.9929,38.4565,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p50,10,35.7668,34.7175,36.5557,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p50,10,35.0824,34.0814,35.8224,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,10,31.7889,30.7330,32.6838,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,10,35.9189,35.3078,36.5018,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p50,10,40.3643,39.7348,40.9194,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p50,10,37.1923,36.7357,37.6349,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p50,10,39.2776,38.6064,39.8101,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,10,37.0690,36.1787,37.7873,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,10,39.2333,38.4650,39.8112,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,10,36.5959,35.9527,37.1758,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,10,33.9342,33.3902,34.4950,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p50,10,39.6193,38.7509,40.1913,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p50,10,38.5289,37.7099,39.1573,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,10,37.3116,36.3716,37.9906,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p50,10,35.2946,34.2901,36.0921,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,10,39.2585,38.6963,39.7747,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,10,36.8179,36.1522,37.1987,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,10,37.6856,37.0797,38.1394,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p50,10,32.9393,32.2831,33.5922,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p50,10,26.7670,25.7515,27.7300,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p50,10,42.3747,41.8880,42.7385,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,10,41.2565,40.8550,41.6478,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p50,10,40.4257,39.8482,40.9628,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p50,20,39.1644,38.4271,39.6536,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,20,39.2157,38.2140,40.1424,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p50,20,37.2808,36.5061,37.9457,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p50,20,36.5388,35.8646,37.0130,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,20,31.3641,30.6148,31.9067,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p50,20,37.3804,36.2986,38.1864,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p50,20,38.7027,37.8116,39.3186,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p50,20,36.9000,35.7341,37.7329,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p50,20,36.2929,35.3138,36.9719,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,20,33.0040,31.7357,34.0727,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,20,36.5635,35.7606,37.2977,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p50,20,40.9781,40.2580,41.6648,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p50,20,37.6692,37.0820,38.1886,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p50,20,39.9314,39.2139,40.5385,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,20,37.9993,36.9002,38.8051,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,20,40.0832,39.2598,40.7040,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,20,37.3551,36.5241,38.1073,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,20,34.6120,33.8651,35.2703,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p50,20,40.4273,39.4136,41.0041,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p50,20,39.4944,38.6081,40.1876,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,20,38.2951,37.2461,38.9661,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p50,20,36.3625,35.1737,37.2071,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,20,39.6619,38.9988,40.3441,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,20,37.5470,36.8398,37.9859,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,20,38.3791,37.7246,38.8428,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p50,20,33.7231,32.9971,34.5345,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p50,20,27.9945,26.6941,29.1213,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p50,20,42.8495,42.2587,43.2632,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,20,41.6303,41.1258,42.1727,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p50,20,41.0586,40.3133,41.7431,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p50,50,39.7974,38.9495,40.5309,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,50,40.1102,38.8367,41.3414,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p50,50,38.1614,37.1939,39.1159,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p50,50,37.3676,36.5445,38.1017,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,50,32.2933,31.4245,33.0611,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p50,50,38.4118,37.1455,39.3891,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p50,50,39.5089,38.5581,40.3049,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p50,50,38.0933,36.6490,39.1439,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p50,50,37.5583,36.4632,38.5436,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,50,34.3752,32.7509,35.7185,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,50,37.2971,36.2530,38.3225,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p50,50,41.5638,40.6393,42.5370,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p50,50,38.1640,37.4326,38.8092,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p50,50,40.5785,39.6812,41.4366,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,50,38.9537,37.5587,40.0332,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,50,40.9791,39.9841,41.7966,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,50,38.2257,37.0858,39.2135,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,50,35.4228,34.4149,36.2352,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p50,50,41.1490,39.9739,41.9577,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p50,50,40.4957,39.4217,41.4211,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,50,39.2864,38.0420,40.1571,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p50,50,37.4983,36.0427,38.5670,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,50,39.9885,39.1727,40.9041,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,50,38.2422,37.4142,38.7768,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,50,39.0627,38.3017,39.6266,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p50,50,34.4779,33.6086,35.5096,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p50,50,29.5104,27.7482,30.9141,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p50,50,43.3557,42.6391,43.9356,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,50,42.0400,41.3589,42.7874,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p50,50,41.7821,40.7136,42.7592,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p90,10,39.8044,39.0708,40.4709,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,10,39.6613,38.8431,40.3698,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p90,10,37.6242,36.8458,38.2575,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p90,10,37.5867,36.9117,38.1448,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,10,35.0615,34.1632,35.8698,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p90,10,38.2821,37.2844,39.0721,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p90,10,38.3665,37.6263,39.0010,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p90,10,36.9651,35.9902,37.7105,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p90,10,36.2508,35.2835,36.9422,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,10,33.5542,32.5257,34.4072,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,10,36.3644,35.7828,36.9245,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p90,10,40.4226,39.8036,40.9756,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p90,10,41.0670,40.7478,41.3501,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p90,10,39.4032,38.7288,39.9267,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,10,37.9753,37.0938,38.6752,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,10,39.9902,39.3629,40.6491,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,10,37.8958,37.2171,38.4935,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,10,35.3739,34.7875,35.9203,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p90,10,40.5517,39.6974,41.2564,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p90,10,40.2557,39.3163,40.9595,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,10,38.3874,37.5322,39.0279,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p90,10,36.6450,35.6416,37.4456,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,10,39.2747,38.7044,39.8027,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,10,37.9456,37.4111,38.4886,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,10,38.8915,38.3035,39.3736,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p90,10,36.2246,35.4142,36.8109,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p90,10,28.5807,27.5501,29.5859,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p90,10,42.4185,41.9283,42.7828,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,10,41.8539,41.3985,42.2166,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p90,10,40.8217,40.2552,41.3782,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p90,20,40.3393,39.5735,41.0949,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,20,40.4876,39.4997,41.3339,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p90,20,38.5017,37.7022,39.2132,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p90,20,38.1929,37.4596,38.9101,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,20,36.0279,35.0453,36.9664,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p90,20,39.2911,38.1890,40.1574,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p90,20,39.2002,38.4641,39.8948,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p90,20,38.1029,37.0127,38.9012,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p90,20,37.3016,36.3237,37.9696,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,20,34.8282,33.6400,35.7750,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,20,36.9823,36.2199,37.6616,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p90,20,41.0379,40.3125,41.7060,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p90,20,41.4119,41.0169,41.7379,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p90,20,40.0567,39.3509,40.6524,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,20,38.8925,37.8548,39.6909,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,20,40.8685,40.1375,41.6230,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,20,38.7858,37.8662,39.3997,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,20,36.1383,35.3855,36.8056,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p90,20,41.3093,40.3668,42.1066,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p90,20,41.2500,40.1892,42.0553,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,20,39.3289,38.4123,40.0245,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p90,20,37.7414,36.5689,38.6184,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,20,39.6765,39.0157,40.3498,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,20,38.6441,38.0818,39.2638,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,20,39.5834,38.9346,40.1226,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p90,20,37.0545,36.1179,37.7790,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p90,20,29.8664,28.5723,31.0795,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p90,20,42.8925,42.3051,43.3049,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,20,42.2728,41.7042,42.7304,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p90,20,41.4597,40.6868,42.1927,True,False
+txx_sep_oct,111,NSW Far West,False,typical cell,p90,50,40.8200,39.9976,41.7142,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,50,41.3272,40.0526,42.5211,False,False
+txx_sep_oct,122,NSW Central West,True,typical cell,p90,50,39.3842,38.4077,40.3707,False,False
+txx_sep_oct,123,NSW Riverina,True,typical cell,p90,50,38.7414,37.9412,39.7634,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,50,37.0385,35.8331,38.2506,False,False
+txx_sep_oct,132,NSW Coastal,True,typical cell,p90,50,40.3992,39.0941,41.4599,False,False
+txx_sep_oct,221,VIC Mallee,True,typical cell,p90,50,39.9874,39.1753,40.9210,False,False
+txx_sep_oct,222,VIC Wimmera,True,typical cell,p90,50,39.2960,37.9837,40.3541,False,False
+txx_sep_oct,223,VIC Central North,True,typical cell,p90,50,38.3263,37.3021,39.2659,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,50,36.2655,34.7221,37.5539,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,50,37.6854,36.6488,38.6106,True,False
+txx_sep_oct,312,QLD West and South West,False,typical cell,p90,50,41.6251,40.7009,42.5934,True,False
+txx_sep_oct,313,QLD Central North,False,typical cell,p90,50,41.7698,41.2698,42.1783,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,typical cell,p90,50,40.7036,39.8065,41.5529,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,50,39.8403,38.5087,40.9103,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,50,41.8189,40.8387,42.7856,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,50,39.6181,38.5088,40.5619,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,50,37.1165,36.0755,37.9726,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,typical cell,p90,50,42.0500,40.9865,43.0449,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,typical cell,p90,50,42.2675,40.9908,43.2842,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,50,40.2845,39.2487,41.1675,False,False
+txx_sep_oct,431,SA South East,True,typical cell,p90,50,38.9443,37.4050,40.0169,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,50,40.0019,39.1891,40.9301,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,50,39.3041,38.6474,40.0777,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,50,40.2493,39.5134,40.9671,False,False
+txx_sep_oct,531,WA South West Coastal,True,typical cell,p90,50,37.8485,36.7594,38.8491,False,False
+txx_sep_oct,631,TAS Tasmania,True,typical cell,p90,50,31.4115,29.6393,32.8705,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,typical cell,p90,50,43.3980,42.6824,43.9740,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,50,42.7015,41.9851,43.3875,False,True
+txx_sep_oct,714,NT Top End Darwin,False,typical cell,p90,50,42.1961,41.0942,43.2379,True,False
+txx_sep_oct,111,NSW Far West,False,region season,level,10,38.2041,37.4970,38.7126,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,region season,level,10,37.7562,36.8836,38.5338,False,False
+txx_sep_oct,122,NSW Central West,True,region season,level,10,35.8975,35.1213,36.5186,False,False
+txx_sep_oct,123,NSW Riverina,True,region season,level,10,35.2138,34.4956,35.7274,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,10,30.6384,29.8624,31.2236,False,False
+txx_sep_oct,132,NSW Coastal,True,region season,level,10,34.9594,34.2104,35.5751,False,False
+txx_sep_oct,221,VIC Mallee,True,region season,level,10,37.6482,36.8051,38.2436,False,False
+txx_sep_oct,222,VIC Wimmera,True,region season,level,10,35.3696,34.3188,36.1713,False,False
+txx_sep_oct,223,VIC Central North,True,region season,level,10,34.9737,33.9624,35.7088,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,region season,level,10,31.9116,30.8784,32.7826,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,region season,level,10,35.9018,35.2907,36.4681,True,False
+txx_sep_oct,312,QLD West and South West,False,region season,level,10,40.3543,39.7137,40.9072,True,False
+txx_sep_oct,313,QLD Central North,False,region season,level,10,38.0479,37.6189,38.4517,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,region season,level,10,39.0405,38.3721,39.5779,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,region season,level,10,36.7246,35.8235,37.4601,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,region season,level,10,38.9130,38.1459,39.5194,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,10,36.3778,35.6962,36.9294,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,10,33.8976,33.3637,34.3953,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,region season,level,10,38.3518,37.6355,38.9009,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,region season,level,10,38.2363,37.4702,38.8819,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,10,36.7788,35.9162,37.4198,False,False
+txx_sep_oct,431,SA South East,True,region season,level,10,34.3878,33.4068,35.1516,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,region season,level,10,39.2507,38.6895,39.7703,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,region season,level,10,35.8873,35.2885,36.3198,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,10,37.2876,36.6857,37.7041,False,False
+txx_sep_oct,531,WA South West Coastal,True,region season,level,10,32.9369,32.2480,33.5742,False,False
+txx_sep_oct,631,TAS Tasmania,True,region season,level,10,26.3330,25.4225,27.2105,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,region season,level,10,42.3746,41.8883,42.7397,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,region season,level,10,41.0524,40.6296,41.4289,False,True
+txx_sep_oct,714,NT Top End Darwin,False,region season,level,10,40.2228,39.6874,40.7187,True,False
+txx_sep_oct,111,NSW Far West,False,region season,level,20,38.7935,38.0270,39.4106,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,region season,level,20,38.5654,37.4832,39.5528,False,False
+txx_sep_oct,122,NSW Central West,True,region season,level,20,36.7219,35.9092,37.4712,False,False
+txx_sep_oct,123,NSW Riverina,True,region season,level,20,35.9779,35.2582,36.4886,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,20,31.4529,30.6385,32.1165,False,False
+txx_sep_oct,132,NSW Coastal,True,region season,level,20,35.7089,34.8398,36.4173,False,False
+txx_sep_oct,221,VIC Mallee,True,region season,level,20,38.4775,37.5887,39.0926,False,False
+txx_sep_oct,222,VIC Wimmera,True,region season,level,20,36.4607,35.2969,37.3113,False,False
+txx_sep_oct,223,VIC Central North,True,region season,level,20,36.1745,35.1462,36.8963,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,region season,level,20,33.0830,31.8112,34.1121,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,region season,level,20,36.5391,35.7224,37.2631,True,False
+txx_sep_oct,312,QLD West and South West,False,region season,level,20,40.9635,40.2303,41.6528,True,False
+txx_sep_oct,313,QLD Central North,False,region season,level,20,38.4913,37.9324,38.9796,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,region season,level,20,39.6936,38.9735,40.3052,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,region season,level,20,37.6309,36.4897,38.4907,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,region season,level,20,39.6459,38.7634,40.3469,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,20,37.0355,36.1924,37.6930,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,20,34.5522,33.8414,35.1232,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,region season,level,20,39.0400,38.2316,39.7226,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,region season,level,20,39.0185,38.1892,39.7666,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,20,37.6959,36.7080,38.3607,False,False
+txx_sep_oct,431,SA South East,True,region season,level,20,35.3910,34.2369,36.2302,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,region season,level,20,39.6509,38.9749,40.3353,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,region season,level,20,36.4596,35.7973,36.9777,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,20,37.8641,37.2332,38.3301,False,False
+txx_sep_oct,531,WA South West Coastal,True,region season,level,20,33.5299,32.7312,34.3292,False,False
+txx_sep_oct,631,TAS Tasmania,True,region season,level,20,27.4721,26.2598,28.4209,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,region season,level,20,42.8485,42.2635,43.2572,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,region season,level,20,41.4412,40.8912,41.9555,False,True
+txx_sep_oct,714,NT Top End Darwin,False,region season,level,20,40.8251,40.0964,41.4843,True,False
+txx_sep_oct,111,NSW Far West,False,region season,level,50,39.3183,38.3740,40.2440,False,False
+txx_sep_oct,121,NSW North West Slopes and Plains,True,region season,level,50,39.3844,38.0117,40.8144,False,False
+txx_sep_oct,122,NSW Central West,True,region season,level,50,37.5348,36.4815,38.5964,False,False
+txx_sep_oct,123,NSW Riverina,True,region season,level,50,36.6928,35.8486,37.4511,False,False
+txx_sep_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,50,32.2966,31.3201,33.3028,False,False
+txx_sep_oct,132,NSW Coastal,True,region season,level,50,36.4775,35.4577,37.5391,False,False
+txx_sep_oct,221,VIC Mallee,True,region season,level,50,39.2544,38.2769,40.1104,False,False
+txx_sep_oct,222,VIC Wimmera,True,region season,level,50,37.5937,36.1144,38.7099,False,False
+txx_sep_oct,223,VIC Central North,True,region season,level,50,37.4528,36.2558,38.4748,False,False
+txx_sep_oct,231,VIC Southern and Eastern Victoria,True,region season,level,50,34.3789,32.7294,35.7490,False,False
+txx_sep_oct,311,QLD Cape York and the Gulf,False,region season,level,50,37.2636,36.1881,38.2427,True,False
+txx_sep_oct,312,QLD West and South West,False,region season,level,50,41.5444,40.6039,42.5221,True,False
+txx_sep_oct,313,QLD Central North,False,region season,level,50,38.9703,38.2468,39.6177,True,False
+txx_sep_oct,314,QLD Charleville - Longreach,False,region season,level,50,40.3424,39.4250,41.2071,True,False
+txx_sep_oct,321,QLD Eastern Darling Downs,True,region season,level,50,38.5734,37.0716,39.6984,False,False
+txx_sep_oct,322,QLD Western Downs and Central Highlands,True,region season,level,50,40.3988,39.2695,41.3518,False,False
+txx_sep_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,50,37.7145,36.6183,38.6141,False,False
+txx_sep_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,50,35.3880,34.3730,36.1561,False,False
+txx_sep_oct,411,SA Northern Pastoral,False,region season,level,50,39.6947,38.6873,40.7036,False,False
+txx_sep_oct,421,SA Eyre Peninsula,True,region season,level,50,39.7893,38.7286,40.8529,False,False
+txx_sep_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,50,38.6252,37.4254,39.5598,False,False
+txx_sep_oct,431,SA South East,True,region season,level,50,36.4637,34.9524,37.5485,False,False
+txx_sep_oct,512,WA Pilbara and Central Pastoral,False,region season,level,50,39.9742,39.1434,40.8931,True,False
+txx_sep_oct,521,WA Central and Southern Wheat Belt,True,region season,level,50,36.9797,36.1618,37.7683,False,False
+txx_sep_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,50,38.4001,37.6479,39.0620,False,False
+txx_sep_oct,531,WA South West Coastal,True,region season,level,50,34.0623,33.1042,35.1637,False,False
+txx_sep_oct,631,TAS Tasmania,True,region season,level,50,28.8759,27.2671,30.2063,True,False
+txx_sep_oct,712,NT Barkly Tablelands,False,region season,level,50,43.3539,42.6406,43.9383,True,False
+txx_sep_oct,713,NT Victoria River District - Katherine,False,region season,level,50,41.8583,41.1269,42.5859,False,True
+txx_sep_oct,714,NT Top End Darwin,False,region season,level,50,41.5186,40.4818,42.5159,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,mean,10,-1.7713,-2.0462,-1.4546,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,10,-2.6028,-2.8153,-2.3033,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,mean,10,-3.2851,-3.5202,-2.9530,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,mean,10,-3.1732,-3.4702,-2.8062,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,10,-5.4510,-5.7258,-5.1125,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,mean,10,0.3996,0.0230,0.8350,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,mean,10,-1.5835,-1.9148,-1.2312,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,mean,10,-2.3349,-2.6434,-2.0030,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,mean,10,-2.4773,-2.8171,-2.1301,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,10,-1.8635,-2.1739,-1.5362,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,10,9.3024,8.6904,10.0248,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,mean,10,-0.5089,-0.9637,0.0163,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,mean,10,3.5565,2.9879,4.2461,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,mean,10,-3.4402,-3.9131,-2.8751,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,10,-3.9043,-4.2723,-3.4147,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,10,-1.8534,-2.1571,-1.4707,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,10,-0.4410,-0.7994,0.0239,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,10,7.7861,7.4281,8.2426,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,mean,10,-1.3016,-1.5212,-1.0533,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,mean,10,0.6501,0.4382,0.9185,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,10,-1.3886,-1.6559,-1.0646,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,mean,10,-0.6588,-0.9734,-0.3219,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,10,0.6010,0.2964,0.9600,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,10,0.0982,-0.0386,0.3017,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,10,-0.3679,-0.5050,-0.1597,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,mean,10,0.8021,0.6530,1.0113,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,mean,10,-3.0872,-3.2732,-2.8557,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,mean,10,5.3862,4.9813,5.8610,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,10,6.7992,6.2067,7.4762,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,mean,10,9.2592,8.5513,10.0321,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,mean,20,-2.2734,-2.5819,-1.9126,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,20,-3.0579,-3.2555,-2.7506,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,mean,20,-3.7513,-4.0112,-3.3679,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,mean,20,-3.6515,-3.9898,-3.2035,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,20,-5.9536,-6.2794,-5.5214,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,mean,20,-0.1921,-0.6891,0.3670,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,mean,20,-1.9854,-2.4068,-1.5240,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,mean,20,-2.7456,-3.1158,-2.3459,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,mean,20,-2.8896,-3.3216,-2.4479,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,20,-2.3269,-2.6907,-1.9522,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,20,8.5325,7.6532,9.5024,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,mean,20,-1.1451,-1.6645,-0.5302,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,mean,20,2.7130,2.1046,3.5092,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,mean,20,-4.0485,-4.5860,-3.3948,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,20,-4.4702,-4.8985,-3.9291,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,20,-2.3585,-2.6733,-1.9122,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,20,-1.0081,-1.3647,-0.4913,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,20,7.2597,6.8328,7.7935,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,mean,20,-1.6926,-1.9734,-1.4025,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,mean,20,0.2282,-0.0122,0.5393,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,20,-1.8429,-2.1580,-1.4503,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,mean,20,-1.0825,-1.4626,-0.6590,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,20,0.2401,-0.1089,0.6353,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,20,-0.2502,-0.4022,-0.0081,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,20,-0.6398,-0.8006,-0.4115,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,mean,20,0.4554,0.3015,0.6798,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,mean,20,-3.4304,-3.6575,-3.1460,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,mean,20,4.9329,4.4251,5.5032,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,20,6.0208,5.3257,6.8701,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,mean,20,8.2980,7.5182,9.3043,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,mean,50,-2.8353,-3.2440,-2.3765,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,mean,50,-3.5397,-3.7753,-3.1910,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,mean,50,-4.2560,-4.5869,-3.7942,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,mean,50,-4.1847,-4.6149,-3.6385,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,50,-6.5089,-6.9274,-5.9483,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,mean,50,-0.8637,-1.5835,-0.1119,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,mean,50,-2.4108,-2.9995,-1.8008,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,mean,50,-3.1805,-3.7027,-2.6495,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,mean,50,-3.3351,-3.9448,-2.7617,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,mean,50,-2.8402,-3.3020,-2.3665,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,mean,50,7.7162,6.4198,9.0796,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,mean,50,-1.9021,-2.6370,-1.0490,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,mean,50,1.7927,0.9705,2.8274,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,mean,50,-4.7154,-5.4485,-3.8997,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,mean,50,-5.0803,-5.6316,-4.4162,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,mean,50,-2.8908,-3.2749,-2.3577,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,50,-1.6265,-2.0527,-1.0063,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,50,6.7322,6.1649,7.3993,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,mean,50,-2.1019,-2.4587,-1.7285,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,mean,50,-0.2471,-0.5471,0.1365,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,50,-2.3353,-2.7506,-1.8259,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,mean,50,-1.5376,-2.0414,-0.9853,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,mean,50,-0.1218,-0.6012,0.3825,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,mean,50,-0.6348,-0.8308,-0.3483,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,50,-0.8967,-1.0974,-0.6404,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,mean,50,0.0891,-0.1036,0.3547,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,mean,50,-3.7866,-4.0924,-3.4139,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,mean,50,4.5072,3.7233,5.2380,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,mean,50,5.1856,4.1964,6.3080,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,mean,50,7.1916,6.0731,8.5880,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p10,10,-2.5203,-2.9889,-2.0426,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,10,-4.3289,-4.6502,-3.9217,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p10,10,-4.1821,-4.4921,-3.8140,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p10,10,-4.5369,-4.8798,-4.1031,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,10,-6.5057,-6.9317,-6.1582,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p10,10,-3.9964,-4.2733,-3.5772,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p10,10,-2.1305,-2.5300,-1.7146,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p10,10,-2.6218,-3.0508,-2.2563,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p10,10,-2.8333,-3.3160,-2.5012,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,10,-2.8531,-3.2325,-2.4648,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,10,8.9548,8.3069,9.7134,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p10,10,-0.7860,-1.2459,-0.2525,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p10,10,1.5370,0.9052,2.2694,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p10,10,-3.5573,-4.0350,-2.9888,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,10,-4.3299,-4.7094,-3.8927,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,10,-3.4934,-3.9068,-3.0229,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,10,-3.7570,-4.2097,-3.1850,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,10,6.2268,5.8326,6.7656,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p10,10,-3.2757,-3.5989,-2.9243,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p10,10,-0.9576,-1.2789,-0.5981,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,10,-2.9115,-3.3150,-2.4419,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p10,10,-2.2434,-2.6294,-1.8610,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,10,0.5322,0.2304,0.8828,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,10,-1.4083,-1.6079,-1.1829,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,10,-1.8164,-1.9971,-1.6014,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p10,10,-1.2436,-1.5082,-0.9453,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p10,10,-5.0147,-5.3101,-4.6459,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p10,10,5.3216,4.9037,5.7943,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,10,6.1561,5.5306,6.7164,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p10,10,8.8394,8.1073,9.6497,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p10,20,-3.0466,-3.5820,-2.4861,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,20,-4.8455,-5.1419,-4.3863,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p10,20,-4.6496,-5.0411,-4.2284,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p10,20,-5.0698,-5.4554,-4.5403,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,20,-7.0519,-7.5327,-6.6194,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p10,20,-4.5561,-4.8878,-4.0773,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p10,20,-2.5683,-3.0714,-2.0256,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p10,20,-3.0533,-3.5974,-2.6037,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p10,20,-3.2523,-3.8842,-2.8288,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,20,-3.3699,-3.8169,-2.8927,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,20,8.1928,7.2529,9.1686,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p10,20,-1.4270,-1.9246,-0.7975,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p10,20,0.6514,-0.0283,1.5095,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p10,20,-4.1463,-4.7198,-3.4636,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,20,-4.9071,-5.3581,-4.4119,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,20,-4.0366,-4.4926,-3.4780,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,20,-4.3541,-4.8294,-3.6969,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,20,5.6770,5.2425,6.2664,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p10,20,-3.6457,-4.0393,-3.2350,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p10,20,-1.4427,-1.8045,-1.0248,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,20,-3.4312,-3.9068,-2.8701,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p10,20,-2.6637,-3.1265,-2.1911,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,20,0.1761,-0.1797,0.5682,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,20,-1.7203,-1.9464,-1.4638,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,20,-2.0594,-2.2710,-1.8297,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p10,20,-1.5868,-1.8674,-1.2520,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p10,20,-5.4211,-5.7833,-4.9840,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p10,20,4.8630,4.3535,5.4337,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,20,5.4211,4.6191,6.0671,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p10,20,7.8942,7.0949,8.9020,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p10,50,-3.6331,-4.2831,-2.9548,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p10,50,-5.3820,-5.7041,-4.8439,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p10,50,-5.1530,-5.6686,-4.6247,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p10,50,-5.6657,-6.1728,-5.0371,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,50,-7.6534,-8.2691,-7.1055,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p10,50,-5.1934,-5.6876,-4.5537,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p10,50,-3.0279,-3.7068,-2.3464,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p10,50,-3.5092,-4.2238,-2.9377,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p10,50,-3.7240,-4.5783,-3.1385,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p10,50,-3.9119,-4.5205,-3.3746,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p10,50,7.3849,6.0443,8.7678,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p10,50,-2.1899,-2.9013,-1.3512,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p10,50,-0.3150,-1.2084,0.8022,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p10,50,-4.7922,-5.5129,-3.9603,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p10,50,-5.5176,-6.1433,-4.9352,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p10,50,-4.5960,-5.1531,-3.9422,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,50,-5.0018,-5.5576,-4.2433,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,50,5.1274,4.5529,5.8165,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p10,50,-4.0330,-4.5395,-3.5342,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p10,50,-1.9955,-2.4306,-1.4634,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,50,-4.0040,-4.6111,-3.2839,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p10,50,-3.1068,-3.7078,-2.4896,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p10,50,-0.1812,-0.6619,0.3066,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p10,50,-2.0738,-2.3677,-1.7464,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,50,-2.2990,-2.5537,-2.0347,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p10,50,-1.9493,-2.2765,-1.5451,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p10,50,-5.8431,-6.2816,-5.3214,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p10,50,4.4325,3.6542,5.1831,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p10,50,4.5664,3.5410,5.5379,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p10,50,6.8062,5.6365,8.2208,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p50,10,-1.7183,-2.0199,-1.4105,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,10,-2.2834,-2.5405,-1.9461,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p50,10,-3.2907,-3.5515,-2.9116,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p50,10,-2.9441,-3.2926,-2.5796,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,10,-5.5827,-5.8823,-5.1967,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p50,10,0.8962,0.4325,1.5579,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p50,10,-1.5923,-1.9405,-1.2438,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p50,10,-2.3274,-2.6411,-1.9939,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p50,10,-2.4961,-2.8262,-2.1168,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,10,-2.0677,-2.3992,-1.7044,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,10,9.0094,8.3644,9.7729,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p50,10,-0.4249,-0.8831,0.0860,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p50,10,2.2773,1.7254,2.9571,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p50,10,-3.4034,-3.8907,-2.8184,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,10,-3.9005,-4.2866,-3.4034,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,10,-1.9626,-2.3082,-1.5521,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,10,-0.9848,-1.4578,-0.3964,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,10,7.3210,6.8969,7.8369,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p50,10,-0.6918,-0.9860,-0.3666,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p50,10,0.8195,0.5949,1.0783,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,10,-1.6445,-1.9490,-1.3029,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p50,10,-0.8625,-1.2882,-0.4968,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,10,0.6009,0.2964,0.9599,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,10,0.0036,-0.1580,0.2135,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,10,-0.7346,-0.8661,-0.5220,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p50,10,1.1708,0.9663,1.4511,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p50,10,-2.8088,-3.0550,-2.5324,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p50,10,5.3833,4.9846,5.8541,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,10,6.6987,6.1232,7.4672,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p50,10,9.1938,8.4765,10.0188,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p50,20,-2.1762,-2.5405,-1.8301,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,20,-2.7568,-2.9934,-2.4166,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p50,20,-3.7680,-4.0440,-3.3317,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p50,20,-3.4001,-3.8176,-2.9823,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,20,-6.0604,-6.4358,-5.6139,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p50,20,0.2549,-0.2723,1.0816,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p50,20,-1.9891,-2.4353,-1.5428,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p50,20,-2.7356,-3.1290,-2.3330,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p50,20,-2.9074,-3.3025,-2.4337,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,20,-2.5827,-2.8870,-2.1223,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,20,8.2457,7.3214,9.2304,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p50,20,-1.0558,-1.5800,-0.4319,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p50,20,1.4400,0.8546,2.2279,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p50,20,-4.0029,-4.5821,-3.3310,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,20,-4.4722,-4.9428,-3.8968,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,20,-2.4167,-2.8094,-1.9540,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,20,-1.4993,-2.0136,-0.8401,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,20,6.8072,6.3565,7.3924,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p50,20,-1.1071,-1.4232,-0.7508,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p50,20,0.3990,0.1425,0.7049,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,20,-2.0650,-2.4488,-1.6576,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p50,20,-1.2985,-1.7909,-0.8298,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,20,0.2401,-0.1089,0.6353,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,20,-0.2941,-0.4811,-0.0406,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,20,-0.9767,-1.1267,-0.7419,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p50,20,0.8356,0.6202,1.1200,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p50,20,-3.1026,-3.4185,-2.7940,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p50,20,4.9326,4.4293,5.4999,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,20,5.9133,5.2660,6.8718,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p50,20,8.2728,7.4549,9.2695,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p50,50,-2.6942,-3.1818,-2.2560,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p50,50,-3.2580,-3.5353,-2.8879,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p50,50,-4.2840,-4.6249,-3.7668,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p50,50,-3.9172,-4.4210,-3.4045,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,50,-6.6039,-7.0849,-6.0326,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p50,50,-0.4729,-1.1032,0.5841,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p50,50,-2.4113,-3.0325,-1.8279,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p50,50,-3.1658,-3.6911,-2.6361,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p50,50,-3.3401,-3.9219,-2.7240,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p50,50,-3.0910,-3.4519,-2.5338,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p50,50,7.4360,6.0899,8.8350,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p50,50,-1.8064,-2.5191,-0.9523,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p50,50,0.5264,-0.2662,1.5464,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p50,50,-4.6737,-5.4059,-3.8168,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p50,50,-5.0843,-5.6571,-4.3959,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p50,50,-2.9203,-3.3808,-2.3663,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,50,-2.0602,-2.6789,-1.2818,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,50,6.2925,5.7321,6.9926,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p50,50,-1.5321,-1.9122,-1.1074,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p50,50,-0.0567,-0.3832,0.3229,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,50,-2.5246,-2.9958,-2.0191,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p50,50,-1.7693,-2.3969,-1.1605,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p50,50,-0.1219,-0.6013,0.3824,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p50,50,-0.6257,-0.9082,-0.3172,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,50,-1.2074,-1.3956,-0.9302,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p50,50,0.4897,0.2223,0.7893,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p50,50,-3.4076,-3.8391,-3.0247,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p50,50,4.5094,3.7390,5.2311,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p50,50,5.0568,4.1725,6.2828,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p50,50,7.2065,6.0392,8.5920,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p90,10,-1.1311,-1.3532,-0.7650,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,10,-1.4592,-1.6796,-1.1386,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p90,10,-2.4300,-2.7194,-2.0058,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p90,10,-2.2417,-2.5726,-1.8216,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,10,-3.8959,-4.1755,-3.5067,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p90,10,3.1026,2.5713,3.7024,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p90,10,-0.9776,-1.2913,-0.6096,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p90,10,-2.0721,-2.3338,-1.7080,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p90,10,-2.0302,-2.3366,-1.6516,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,10,-0.5261,-0.8771,-0.1337,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,10,9.9405,9.3345,10.6549,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p90,10,-0.2993,-0.7602,0.2194,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p90,10,6.7794,6.2590,7.3695,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p90,10,-3.3123,-3.7868,-2.7322,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,10,-3.4331,-3.8013,-2.8933,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,10,0.3549,-0.0243,0.8456,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,10,2.9091,2.5938,3.3076,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,10,9.7892,9.3240,10.3319,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p90,10,0.2217,-0.0877,0.5210,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p90,10,1.9054,1.7112,2.1697,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,10,0.6461,0.3157,1.0291,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p90,10,1.9506,1.6692,2.2670,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,10,0.6696,0.3645,1.0289,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,10,1.7967,1.5684,2.1001,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,10,1.5398,1.1906,1.9427,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p90,10,1.9129,1.7509,2.2052,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p90,10,-1.2687,-1.5081,-1.0261,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p90,10,5.4600,5.0452,5.9305,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,10,7.6834,7.0043,8.4608,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p90,10,9.7699,9.0176,10.6411,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p90,20,-1.6279,-1.8658,-1.2256,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,20,-1.8752,-2.0788,-1.5123,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p90,20,-2.8630,-3.1751,-2.3702,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p90,20,-2.6882,-3.1047,-2.1752,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,20,-4.3649,-4.7102,-3.8730,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p90,20,2.5004,1.8069,3.2548,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p90,20,-1.3411,-1.7282,-0.8831,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p90,20,-2.4632,-2.7515,-2.0325,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p90,20,-2.4506,-2.8159,-1.9791,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,20,-0.9220,-1.3412,-0.4578,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,20,9.1568,8.3481,10.1187,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p90,20,-0.9350,-1.4754,-0.3186,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p90,20,6.0295,5.4239,6.7688,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p90,20,-3.9204,-4.4797,-3.2438,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,20,-3.9773,-4.3979,-3.3766,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,20,-0.2105,-0.6123,0.3278,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,20,2.3467,2.0149,2.8374,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,20,9.2318,8.6690,9.8835,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p90,20,-0.1564,-0.4925,0.2002,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p90,20,1.5114,1.2895,1.8219,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,20,0.2226,-0.1509,0.6497,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p90,20,1.4874,1.1428,1.8935,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,20,0.3041,-0.0534,0.7139,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,20,1.3346,1.1111,1.7539,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,20,1.1811,0.7751,1.6460,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p90,20,1.5670,1.3785,1.8838,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p90,20,-1.5550,-1.8602,-1.2701,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p90,20,5.0099,4.4765,5.5769,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,20,6.8967,6.0571,7.7903,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p90,20,8.7599,7.9432,9.8716,True,False
+tnn_aug_oct,111,NSW Far West,False,typical cell,p90,50,-2.1844,-2.5190,-1.6885,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,typical cell,p90,50,-2.2977,-2.5287,-1.8710,False,False
+tnn_aug_oct,122,NSW Central West,True,typical cell,p90,50,-3.3288,-3.6958,-2.7423,False,False
+tnn_aug_oct,123,NSW Riverina,True,typical cell,p90,50,-3.1813,-3.7206,-2.5330,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,50,-4.8809,-5.3096,-4.2417,False,False
+tnn_aug_oct,132,NSW Coastal,True,typical cell,p90,50,1.7813,0.9031,2.7960,False,False
+tnn_aug_oct,221,VIC Mallee,True,typical cell,p90,50,-1.7179,-2.2388,-1.1273,False,False
+tnn_aug_oct,222,VIC Wimmera,True,typical cell,p90,50,-2.8770,-3.2577,-2.3250,False,True
+tnn_aug_oct,223,VIC Central North,True,typical cell,p90,50,-2.8972,-3.3908,-2.2912,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,typical cell,p90,50,-1.3598,-1.9011,-0.8040,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,typical cell,p90,50,8.3259,7.0750,9.6646,True,False
+tnn_aug_oct,312,QLD West and South West,False,typical cell,p90,50,-1.6914,-2.4384,-0.8483,True,False
+tnn_aug_oct,313,QLD Central North,False,typical cell,p90,50,5.2112,4.3795,6.1924,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,typical cell,p90,50,-4.5872,-5.2998,-3.7334,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,typical cell,p90,50,-4.5666,-5.0919,-3.8119,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,typical cell,p90,50,-0.8202,-1.2976,-0.1793,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,50,1.7280,1.3414,2.3985,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,50,8.6616,7.9605,9.4865,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,typical cell,p90,50,-0.5451,-0.9248,-0.0988,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,typical cell,p90,50,1.0642,0.7964,1.4639,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,50,-0.2637,-0.6979,0.2755,False,False
+tnn_aug_oct,431,SA South East,True,typical cell,p90,50,0.9939,0.5154,1.5340,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,typical cell,p90,50,-0.0626,-0.5341,0.4516,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,typical cell,p90,50,0.8383,0.6366,1.4073,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,50,0.8412,0.3792,1.3782,False,False
+tnn_aug_oct,531,WA South West Coastal,True,typical cell,p90,50,1.1968,0.9455,1.5452,False,False
+tnn_aug_oct,631,TAS Tasmania,True,typical cell,p90,50,-1.9024,-2.2434,-1.5138,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,typical cell,p90,50,4.5872,3.7982,5.3199,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,typical cell,p90,50,6.0527,4.9409,7.1507,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,typical cell,p90,50,7.5972,6.5393,9.0834,True,False
+tnn_aug_oct,111,NSW Far West,False,region season,level,10,-1.4119,-1.7081,-1.1023,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,region season,level,10,-2.3130,-2.5006,-2.0343,False,False
+tnn_aug_oct,122,NSW Central West,True,region season,level,10,-2.9590,-3.1823,-2.6447,False,False
+tnn_aug_oct,123,NSW Riverina,True,region season,level,10,-2.9362,-3.2578,-2.5433,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,10,-5.0276,-5.3323,-4.6553,False,False
+tnn_aug_oct,132,NSW Coastal,True,region season,level,10,0.8506,0.4769,1.3099,False,False
+tnn_aug_oct,221,VIC Mallee,True,region season,level,10,-1.4089,-1.7631,-1.0295,False,False
+tnn_aug_oct,222,VIC Wimmera,True,region season,level,10,-2.1511,-2.4723,-1.8173,False,True
+tnn_aug_oct,223,VIC Central North,True,region season,level,10,-2.2907,-2.6680,-1.9166,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,region season,level,10,-1.6064,-1.9368,-1.2675,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,region season,level,10,9.3653,8.7320,10.0999,True,False
+tnn_aug_oct,312,QLD West and South West,False,region season,level,10,-0.4973,-0.9550,0.0318,True,False
+tnn_aug_oct,313,QLD Central North,False,region season,level,10,3.6894,3.0929,4.4023,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,region season,level,10,-3.4039,-3.8808,-2.8299,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,region season,level,10,-3.7170,-4.1148,-3.2149,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,region season,level,10,-1.5374,-1.8599,-1.1306,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,10,-0.1309,-0.5119,0.3584,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,10,8.0591,7.6518,8.5406,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,region season,level,10,-0.8790,-1.1087,-0.6329,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,region season,level,10,0.9829,0.7383,1.2728,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,10,-1.0378,-1.3051,-0.7053,False,False
+tnn_aug_oct,431,SA South East,True,region season,level,10,-0.3876,-0.7345,-0.0223,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,region season,level,10,0.6054,0.2992,0.9658,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,region season,level,10,0.5109,0.3486,0.7152,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,10,-0.0393,-0.1989,0.1646,False,False
+tnn_aug_oct,531,WA South West Coastal,True,region season,level,10,1.2166,1.0393,1.4457,False,False
+tnn_aug_oct,631,TAS Tasmania,True,region season,level,10,-2.7212,-2.9303,-2.4720,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,region season,level,10,5.3875,4.9821,5.8619,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,region season,level,10,7.0476,6.4254,7.7561,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,region season,level,10,9.3455,8.6267,10.1523,True,False
+tnn_aug_oct,111,NSW Far West,False,region season,level,20,-1.7710,-2.1457,-1.3878,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,region season,level,20,-2.6273,-2.8272,-2.3333,False,False
+tnn_aug_oct,122,NSW Central West,True,region season,level,20,-3.2692,-3.5299,-2.9124,False,False
+tnn_aug_oct,123,NSW Riverina,True,region season,level,20,-3.3498,-3.7386,-2.8813,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,20,-5.3670,-5.7671,-4.8738,False,False
+tnn_aug_oct,132,NSW Coastal,True,region season,level,20,0.3699,-0.1456,0.9855,False,False
+tnn_aug_oct,221,VIC Mallee,True,region season,level,20,-1.7315,-2.2071,-1.2384,False,False
+tnn_aug_oct,222,VIC Wimmera,True,region season,level,20,-2.4762,-2.8782,-2.0575,False,True
+tnn_aug_oct,223,VIC Central North,True,region season,level,20,-2.6297,-3.1343,-2.1288,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,region season,level,20,-1.9882,-2.3760,-1.5720,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,region season,level,20,8.6164,7.6956,9.6083,True,False
+tnn_aug_oct,312,QLD West and South West,False,region season,level,20,-1.1343,-1.6578,-0.5200,True,False
+tnn_aug_oct,313,QLD Central North,False,region season,level,20,2.8398,2.1901,3.6844,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,region season,level,20,-4.0077,-4.5655,-3.3366,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,region season,level,20,-4.2214,-4.6890,-3.6041,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,region season,level,20,-1.9934,-2.3208,-1.5096,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,20,-0.6260,-1.0612,-0.0909,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,20,7.6291,7.1349,8.2081,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,region season,level,20,-1.0850,-1.3682,-0.8033,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,region season,level,20,0.6548,0.3540,1.0118,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,20,-1.3582,-1.6841,-0.9694,False,False
+tnn_aug_oct,431,SA South East,True,region season,level,20,-0.7510,-1.1851,-0.2810,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,region season,level,20,0.2450,-0.1064,0.6481,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,region season,level,20,0.3167,0.1231,0.5606,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,20,-0.2038,-0.3885,0.0206,False,False
+tnn_aug_oct,531,WA South West Coastal,True,region season,level,20,1.0068,0.8176,1.2713,False,False
+tnn_aug_oct,631,TAS Tasmania,True,region season,level,20,-2.9153,-3.1929,-2.6110,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,region season,level,20,4.9347,4.4265,5.5046,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,region season,level,20,6.3392,5.5878,7.2063,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,region season,level,20,8.4159,7.6178,9.4518,True,False
+tnn_aug_oct,111,NSW Far West,False,region season,level,50,-2.1587,-2.7395,-1.6549,False,False
+tnn_aug_oct,121,NSW North West Slopes and Plains,True,region season,level,50,-2.9351,-3.2617,-2.5646,False,False
+tnn_aug_oct,122,NSW Central West,True,region season,level,50,-3.5791,-3.9228,-3.1429,False,False
+tnn_aug_oct,123,NSW Riverina,True,region season,level,50,-3.8165,-4.3319,-3.2038,False,False
+tnn_aug_oct,131,NSW Tablelands (Northern Central and Southern),True,region season,level,50,-5.7266,-6.3068,-5.0658,False,False
+tnn_aug_oct,132,NSW Coastal,True,region season,level,50,-0.1964,-0.9798,0.6224,False,False
+tnn_aug_oct,221,VIC Mallee,True,region season,level,50,-2.0595,-2.7623,-1.4008,False,False
+tnn_aug_oct,222,VIC Wimmera,True,region season,level,50,-2.8051,-3.4014,-2.2450,False,True
+tnn_aug_oct,223,VIC Central North,True,region season,level,50,-2.9872,-3.7381,-2.3075,False,False
+tnn_aug_oct,231,VIC Southern and Eastern Victoria,True,region season,level,50,-2.4103,-2.9625,-1.8734,False,False
+tnn_aug_oct,311,QLD Cape York and the Gulf,False,region season,level,50,7.8240,6.4643,9.2414,True,False
+tnn_aug_oct,312,QLD West and South West,False,region season,level,50,-1.8950,-2.6364,-1.0406,True,False
+tnn_aug_oct,313,QLD Central North,False,region season,level,50,1.8884,0.9681,3.0021,True,False
+tnn_aug_oct,314,QLD Charleville - Longreach,False,region season,level,50,-4.6731,-5.4344,-3.8315,True,False
+tnn_aug_oct,321,QLD Eastern Darling Downs,True,region season,level,50,-4.7618,-5.4274,-3.9592,False,False
+tnn_aug_oct,322,QLD Western Downs and Central Highlands,True,region season,level,50,-2.4942,-2.9395,-1.9093,False,False
+tnn_aug_oct,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,50,-1.1768,-1.7374,-0.4987,False,False
+tnn_aug_oct,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,50,7.2102,6.5558,7.9252,False,False
+tnn_aug_oct,411,SA Northern Pastoral,False,region season,level,50,-1.2749,-1.6634,-0.9222,False,False
+tnn_aug_oct,421,SA Eyre Peninsula,True,region season,level,50,0.2779,-0.1312,0.7596,False,False
+tnn_aug_oct,422,SA Murray Lands and Yorke Peninsula,True,region season,level,50,-1.6915,-2.1870,-1.1771,False,False
+tnn_aug_oct,431,SA South East,True,region season,level,50,-1.1511,-1.7703,-0.4935,False,False
+tnn_aug_oct,512,WA Pilbara and Central Pastoral,False,region season,level,50,-0.1169,-0.5931,0.3909,True,False
+tnn_aug_oct,521,WA Central and Southern Wheat Belt,True,region season,level,50,0.1211,-0.1552,0.4341,False,False
+tnn_aug_oct,522,WA Northern and Eastern Wheat Belt,True,region season,level,50,-0.3468,-0.6025,-0.0899,False,False
+tnn_aug_oct,531,WA South West Coastal,True,region season,level,50,0.7946,0.5432,1.1244,False,False
+tnn_aug_oct,631,TAS Tasmania,True,region season,level,50,-3.0972,-3.4898,-2.7206,True,True
+tnn_aug_oct,712,NT Barkly Tablelands,False,region season,level,50,4.5096,3.7234,5.2408,True,False
+tnn_aug_oct,713,NT Victoria River District - Katherine,False,region season,level,50,5.5782,4.4529,6.7357,False,False
+tnn_aug_oct,714,NT Top End Darwin,False,region season,level,50,7.3471,6.1640,8.7725,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,mean,10,54.3463,47.9965,59.7676,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,mean,10,37.2483,32.8427,40.9097,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,mean,10,44.8787,39.1275,49.7820,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,mean,10,55.1979,47.8185,60.6341,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,10,35.2523,31.2624,38.6955,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,mean,10,25.6010,21.9337,29.1210,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,mean,10,65.4056,56.0708,73.7798,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,mean,10,69.1099,57.4657,81.2308,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,mean,10,56.5468,47.2074,65.5404,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,mean,10,65.2073,54.1205,77.6835,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,mean,10,7.1601,5.4287,9.0493,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,mean,10,36.9297,31.5204,41.2277,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,mean,10,8.7683,7.2126,10.3443,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,mean,10,27.0713,23.5493,30.1645,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,mean,10,27.9749,22.7740,32.8040,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,mean,10,28.4292,24.8120,31.5201,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,10,18.6608,15.6694,21.6583,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,10,10.3293,7.7221,13.0007,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,mean,10,67.1601,58.5079,75.0439,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,mean,10,70.8255,60.4544,80.5809,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,10,67.2018,57.8669,76.6267,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,mean,10,74.9272,62.7971,88.5299,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,mean,10,31.5465,27.3365,35.8758,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,mean,10,40.9753,36.1081,45.8591,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,10,36.6335,32.2357,40.9974,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,mean,10,43.5653,37.1372,49.9474,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,mean,10,36.5259,30.9137,42.5169,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,mean,10,5.5023,4.6614,6.2890,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,mean,10,3.8350,3.3554,4.2268,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,mean,20,63.3446,56.0243,69.6868,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,mean,20,43.5188,38.6519,47.6377,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,mean,20,52.5002,45.2628,58.0913,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,mean,20,65.5976,57.8002,70.6984,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,20,41.7119,37.0520,45.3295,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,mean,20,32.2727,27.4429,36.5417,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,mean,20,76.7527,65.0693,87.3607,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,mean,20,82.6668,64.7291,101.0155,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,mean,20,67.5712,54.2847,80.6383,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,mean,20,79.4085,61.6043,98.1675,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,mean,20,9.7927,6.9599,12.5446,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,mean,20,43.5460,37.2782,48.2433,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,mean,20,10.7866,8.3510,13.1558,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,mean,20,31.5412,27.1421,34.8581,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,mean,20,35.1321,28.3144,40.7410,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,mean,20,34.0654,29.6738,37.1245,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,20,23.0943,18.9781,27.0197,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,20,14.2697,9.9913,17.9583,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,mean,20,79.9809,69.6675,88.8875,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,mean,20,85.2214,71.5629,97.4487,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,20,79.3396,67.5042,91.8302,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,mean,20,90.6645,71.9247,109.2285,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,mean,20,36.6459,31.0305,41.4140,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,mean,20,48.8029,41.8770,55.5338,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,20,43.3817,37.3800,49.5204,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,mean,20,52.9435,44.1830,61.1389,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,mean,20,44.8611,36.6452,53.9037,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,mean,20,6.6232,5.3933,7.6810,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,mean,20,4.4984,3.9453,4.9079,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,mean,50,74.1480,64.8746,83.3151,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,mean,50,50.8928,44.4193,56.5419,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,mean,50,61.5158,52.1260,69.6701,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,mean,50,78.6905,69.1294,84.5483,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,mean,50,49.5504,43.2446,54.4974,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,mean,50,41.8164,34.2621,48.5133,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,mean,50,90.8798,75.1554,106.8379,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,mean,50,100.5529,73.0727,130.1840,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,mean,50,82.0807,60.6944,102.7024,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,mean,50,98.8947,69.5288,131.1766,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,mean,50,14.0690,8.8761,18.5516,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,mean,50,51.7671,43.2327,57.9693,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,mean,50,13.4882,9.5540,17.2481,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,mean,50,36.8355,30.8786,41.3908,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,mean,50,45.0960,35.0760,52.4709,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,mean,50,41.1381,35.2406,44.9361,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,mean,50,29.1297,22.8690,35.0066,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,mean,50,20.9630,13.4369,26.6257,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,mean,50,96.5905,83.4073,108.0276,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,mean,50,104.5922,84.7481,122.0886,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,mean,50,94.7382,77.1397,111.7098,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,mean,50,111.9753,82.4104,139.4832,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,mean,50,42.8441,34.6582,49.2382,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,mean,50,59.0590,49.0095,69.1205,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,mean,50,52.1092,43.6967,60.3151,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,mean,50,65.8159,53.0113,77.4665,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,mean,50,56.2077,43.6903,71.2457,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,mean,50,8.0869,6.1590,9.7019,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,mean,50,5.3022,4.6084,5.8561,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p10,10,38.5188,33.8641,42.4360,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p10,10,32.2225,28.0470,35.3545,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p10,10,38.5994,33.4563,42.6273,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p10,10,44.0489,37.3993,50.4946,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,10,24.4495,21.1394,27.2631,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p10,10,15.3126,11.8280,19.0832,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p10,10,62.0940,52.5389,69.2372,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p10,10,63.6522,52.2972,74.8582,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p10,10,49.5357,41.3785,56.0883,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p10,10,58.2636,47.2748,68.8818,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p10,10,6.5594,4.9945,8.2732,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p10,10,36.6773,31.1813,41.0265,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p10,10,6.6550,5.5407,7.5658,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p10,10,24.8818,21.5749,27.6481,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p10,10,25.6280,20.4961,29.7687,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p10,10,19.3939,16.5972,21.9595,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,10,12.9148,10.7666,14.8539,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,10,9.3930,6.7992,11.7321,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p10,10,58.6256,50.8543,66.2613,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p10,10,65.0680,54.9556,74.6457,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,10,61.1377,52.8480,68.5491,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p10,10,68.3245,57.6320,79.4206,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p10,10,31.3979,27.1622,35.5620,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p10,10,36.3269,31.1852,39.6481,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,10,32.5397,27.9824,36.1543,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p10,10,39.1827,33.3704,43.6399,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p10,10,30.7361,23.5059,37.2655,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p10,10,3.9923,3.2994,4.6827,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p10,10,3.4837,3.0272,3.8404,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p10,20,45.0190,39.5108,49.3606,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p10,20,37.7364,32.9880,41.2096,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p10,20,45.2082,39.0422,49.9685,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p10,20,52.9630,45.2138,59.9115,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,20,28.9798,25.0697,32.0025,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p10,20,20.1580,14.8638,24.5947,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p10,20,72.9037,61.0698,81.5389,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p10,20,75.8675,58.7787,92.9751,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p10,20,59.2972,48.1993,68.6291,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p10,20,70.6151,53.8510,87.9662,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p10,20,8.9750,6.4269,11.4738,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p10,20,43.1980,36.7122,47.9498,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p10,20,8.1633,6.5261,9.3330,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p10,20,28.8570,24.8892,31.9399,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p10,20,32.2024,25.4601,37.0382,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p10,20,23.2597,19.7900,26.2349,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,20,16.0272,13.0788,18.3388,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,20,13.0486,8.8266,16.1652,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p10,20,69.6170,59.9176,78.7058,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p10,20,78.2224,64.9386,90.0599,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,20,72.0751,60.7415,81.5340,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p10,20,82.5572,66.7998,97.8108,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p10,20,36.4920,30.9864,41.2086,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p10,20,43.2618,36.2076,47.5568,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,20,38.5989,32.5433,42.9396,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p10,20,45.3364,38.1736,50.9409,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p10,20,37.9220,27.6143,47.7491,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p10,20,4.8007,3.8273,5.7888,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p10,20,4.0805,3.5794,4.4847,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p10,50,52.8285,45.6540,58.9959,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p10,50,44.2380,37.7282,48.8696,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p10,50,52.9846,44.6571,59.5735,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p10,50,64.1760,54.2093,72.7274,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p10,50,34.4502,29.3861,38.0040,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p10,50,27.0763,18.7385,33.7195,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p10,50,86.3017,69.7723,98.9320,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p10,50,91.9313,65.6978,119.2360,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p10,50,72.2080,54.5585,86.8592,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p10,50,87.7323,60.9568,118.0560,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p10,50,12.8971,8.2080,16.9379,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p10,50,51.3003,42.5062,57.5253,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p10,50,10.1822,7.5649,11.8601,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p10,50,33.5652,28.1178,38.0310,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p10,50,41.3102,31.5568,47.7977,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p10,50,28.1037,23.5085,32.0170,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p10,50,20.2641,15.9966,23.5366,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p10,50,19.2502,11.7910,24.0563,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p10,50,83.9537,70.5905,96.0249,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p10,50,95.8500,76.4123,112.8604,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p10,50,85.9184,70.0614,99.3392,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p10,50,102.0363,76.2111,123.0008,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p10,50,42.6838,34.4745,49.0787,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p10,50,52.2922,42.3900,58.3641,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p10,50,46.4463,37.9989,52.1362,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p10,50,52.3325,42.5733,60.1447,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p10,50,47.7039,32.5705,63.5120,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p10,50,5.8905,4.3946,7.3650,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p10,50,4.8036,4.1876,5.3333,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p50,10,52.1769,45.3014,58.9444,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p50,10,38.2587,33.1650,42.1468,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p50,10,43.1258,37.8260,48.7471,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p50,10,56.5209,48.8487,62.0578,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,10,38.7819,33.5685,43.3452,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p50,10,23.5773,19.0355,28.5331,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p50,10,65.3987,56.0291,74.6699,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p50,10,68.1371,57.3507,79.7938,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p50,10,57.4369,47.7736,66.9956,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p50,10,65.9191,54.0986,78.7678,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p50,10,6.5841,5.0253,8.3240,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p50,10,36.8546,31.4868,41.2285,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p50,10,9.6632,7.6072,11.6439,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p50,10,27.7857,24.2228,30.9415,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p50,10,28.2457,22.7564,33.2307,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p50,10,30.0441,25.5618,33.7532,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,10,20.4254,16.8906,24.1271,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,10,10.4603,7.7667,13.1091,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p50,10,69.3414,58.7404,76.8964,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p50,10,70.7201,59.7653,80.3434,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,10,67.0760,57.3444,76.6042,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p50,10,75.6233,62.6806,89.3050,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p50,10,31.5464,27.3363,35.8757,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p50,10,41.2859,36.1179,46.2442,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,10,35.9842,31.7311,40.2748,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p50,10,43.5878,36.7432,50.3576,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p50,10,36.5282,30.6628,43.2207,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p50,10,5.1552,4.2635,5.9440,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p50,10,3.9330,3.3771,4.3487,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p50,20,61.1838,52.6791,69.2940,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p50,20,44.7626,38.9683,49.2214,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p50,20,50.4479,43.6617,57.1670,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p50,20,67.1395,58.7587,72.4029,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,20,46.0078,39.6489,51.1828,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p50,20,30.5838,23.9594,36.5755,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p50,20,76.6912,65.0910,88.6386,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p50,20,81.3678,64.4203,98.4257,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p50,20,68.5638,54.6208,82.6294,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p50,20,80.3576,61.8691,99.5679,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p50,20,9.0272,6.4686,11.5319,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p50,20,43.4103,37.0955,48.1622,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p50,20,11.9122,8.8366,14.8856,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p50,20,32.3585,27.9621,35.5812,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p50,20,35.4859,28.3799,41.3851,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p50,20,36.0741,30.4357,40.0906,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,20,25.2246,20.2732,29.9210,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,20,14.3967,10.0808,18.1538,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p50,20,82.7202,69.6618,90.6832,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p50,20,85.1582,70.5660,97.2150,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,20,79.2071,66.9682,92.0156,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p50,20,91.4577,72.2156,110.1924,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p50,20,36.6458,31.0305,41.4138,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p50,20,49.0152,41.9652,55.8625,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,20,42.5221,36.7704,48.0370,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p50,20,53.9056,44.2912,62.2396,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p50,20,44.8434,36.5734,54.9229,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p50,20,6.1905,4.9552,7.2701,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p50,20,4.6120,3.9605,5.0555,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p50,50,71.9331,60.6525,82.8755,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p50,50,52.3921,44.8749,58.4665,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p50,50,59.1331,50.2778,68.1462,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p50,50,80.5394,70.4493,86.1221,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p50,50,54.7623,46.0987,61.2153,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p50,50,40.9255,30.3236,48.5267,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p50,50,90.7777,74.9026,108.1271,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p50,50,98.7581,72.7783,126.6940,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p50,50,83.2159,61.1437,105.0814,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p50,50,100.2988,70.3990,133.1944,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p50,50,12.9526,8.2573,17.0686,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p50,50,51.5563,43.0732,57.9115,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p50,50,14.9226,10.1493,19.6170,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p50,50,37.7747,31.7074,42.5529,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p50,50,45.5398,35.1160,53.2962,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p50,50,43.6564,35.9993,48.8861,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p50,50,31.7578,24.5296,38.3533,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p50,50,21.0475,13.3549,26.8611,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p50,50,99.8021,83.2486,110.0204,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p50,50,104.5501,83.2540,121.5282,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p50,50,94.6375,76.8232,111.9167,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p50,50,112.7206,82.6844,141.2228,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p50,50,42.8440,34.6581,49.2383,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p50,50,59.1639,48.8798,69.3039,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p50,50,50.9902,43.0671,59.0667,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p50,50,68.9743,53.5233,79.6428,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p50,50,56.4334,43.4102,72.4188,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p50,50,7.5425,5.6850,9.1506,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p50,50,5.4348,4.6562,6.0131,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p90,10,65.5356,56.5323,74.0195,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p90,10,41.3826,37.1263,46.1890,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p90,10,54.0493,46.5428,61.0087,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p90,10,62.2830,54.1485,69.9872,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,10,42.0448,36.4189,48.6865,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p90,10,42.2947,35.1198,49.4205,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p90,10,68.5069,59.0321,77.7090,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p90,10,76.0712,62.2162,91.5640,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p90,10,62.9980,51.9353,75.2383,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p90,10,70.3683,58.1712,84.6404,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p90,10,8.3306,6.2050,10.5526,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p90,10,37.2426,31.8793,41.6569,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p90,10,10.0607,7.9620,12.5560,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p90,10,28.7378,25.0274,31.9973,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p90,10,30.0510,24.8551,35.2034,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p90,10,37.2479,32.0445,41.6571,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,10,23.4031,18.6811,28.1307,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,10,11.8827,8.9035,15.0711,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p90,10,76.5124,65.1367,87.2964,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p90,10,77.0724,66.5985,88.4297,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,10,73.9687,63.9824,85.8500,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p90,10,79.2268,66.8969,94.5314,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p90,10,31.6949,27.4734,35.9950,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p90,10,45.1233,39.7824,52.6618,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,10,41.1652,36.4322,47.9898,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p90,10,47.8656,40.3791,57.0637,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p90,10,43.2110,36.3595,50.4190,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p90,10,7.3432,6.2254,8.4661,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p90,10,4.0676,3.5143,4.5216,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p90,20,76.2903,66.3591,86.2843,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p90,20,48.2057,43.2800,53.7664,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p90,20,63.2034,53.3438,71.2433,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p90,20,73.3529,65.3045,81.7337,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,20,49.8020,42.8915,57.2079,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p90,20,51.4394,41.8713,60.5757,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p90,20,80.3714,68.9448,91.8756,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p90,20,91.6150,70.0588,114.2911,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p90,20,75.0190,58.5633,92.8846,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p90,20,85.5446,66.2193,107.4651,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p90,20,11.3769,8.0200,14.6571,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p90,20,44.0031,37.7490,48.5394,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p90,20,12.3606,9.3075,16.0605,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p90,20,33.4768,29.0540,36.7536,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p90,20,37.6989,30.9288,43.4709,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p90,20,44.4140,38.2220,48.7780,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,20,29.0370,22.5894,35.3085,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,20,16.4134,11.5462,20.8222,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p90,20,91.3027,77.4903,103.3721,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p90,20,92.6578,78.4626,106.2286,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,20,87.2480,73.7227,102.8859,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p90,20,95.8676,76.9913,117.8925,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p90,20,36.7996,31.1252,41.7970,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p90,20,53.8568,46.4597,63.9251,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,20,48.7600,42.2870,58.1208,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p90,20,60.2167,48.6224,72.3681,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p90,20,52.9478,43.6996,62.0126,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p90,20,8.8264,7.1383,10.3551,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p90,20,4.7873,4.1418,5.2701,True,False
+ehf_max_jul_jun,111,NSW Far West,False,typical cell,p90,50,89.1544,76.7815,101.8606,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,typical cell,p90,50,56.2053,49.9672,64.2671,False,False
+ehf_max_jul_jun,122,NSW Central West,True,typical cell,p90,50,74.0322,61.3364,84.5498,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,typical cell,p90,50,87.4048,77.8576,97.4022,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,typical cell,p90,50,59.2422,50.0585,69.0365,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,typical cell,p90,50,63.4680,49.9438,77.0127,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,typical cell,p90,50,95.2449,79.8180,112.4685,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,typical cell,p90,50,112.0789,78.3286,149.1722,False,False
+ehf_max_jul_jun,223,VIC Central North,True,typical cell,p90,50,90.8985,65.2432,119.4712,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,typical cell,p90,50,106.4840,75.1566,143.2177,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,typical cell,p90,50,16.3439,10.1552,21.7466,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,typical cell,p90,50,52.4034,43.8181,58.7177,True,False
+ehf_max_jul_jun,313,QLD Central North,False,typical cell,p90,50,15.4391,10.7460,20.9777,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,typical cell,p90,50,39.0897,33.0372,43.6340,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,typical cell,p90,50,48.3457,38.5463,56.0808,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,typical cell,p90,50,53.4111,45.4416,58.7490,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,typical cell,p90,50,36.7467,27.2773,45.7983,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,typical cell,p90,50,24.1722,15.4653,30.6655,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,typical cell,p90,50,110.5560,93.3885,125.5171,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,typical cell,p90,50,113.4227,94.0639,131.9615,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,typical cell,p90,50,104.0460,83.9986,125.9845,False,False
+ehf_max_jul_jun,431,SA South East,True,typical cell,p90,50,118.6166,87.9384,150.8476,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,typical cell,p90,50,43.0042,34.7583,49.5442,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,typical cell,p90,50,65.3014,54.6770,79.4065,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,typical cell,p90,50,58.5971,49.1408,71.6974,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,typical cell,p90,50,78.2980,60.6331,96.3146,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,typical cell,p90,50,66.2023,52.9518,81.0654,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,typical cell,p90,50,10.7822,8.1510,13.0077,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,typical cell,p90,50,5.6483,4.8416,6.3205,True,False
+ehf_max_jul_jun,111,NSW Far West,False,region season,level,10,50.9931,44.6494,56.6033,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,region season,level,10,35.8330,31.5508,39.5205,False,False
+ehf_max_jul_jun,122,NSW Central West,True,region season,level,10,43.2714,37.3438,48.3059,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,region season,level,10,53.3880,46.1864,58.5447,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,region season,level,10,32.6660,28.7727,36.0470,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,region season,level,10,23.0374,19.8704,26.0921,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,region season,level,10,64.5979,55.2925,73.0946,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,region season,level,10,67.8389,55.9751,80.1972,False,False
+ehf_max_jul_jun,223,VIC Central North,True,region season,level,10,55.5375,46.1196,64.7077,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,region season,level,10,63.2700,51.9376,75.8865,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,region season,level,10,7.0728,5.3377,8.9733,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,region season,level,10,36.8826,31.4730,41.1896,True,False
+ehf_max_jul_jun,313,QLD Central North,False,region season,level,10,8.2597,6.5484,9.8389,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,region season,level,10,26.9124,23.3655,29.9974,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,region season,level,10,27.7183,22.4637,32.5347,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,region season,level,10,26.8297,23.3983,29.6278,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,10,17.6073,14.5916,20.6565,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,10,9.9534,7.3471,12.6246,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,region season,level,10,63.5055,55.0867,71.3628,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,region season,level,10,69.2407,58.7122,79.1716,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,region season,level,10,65.1614,55.5539,74.9153,False,False
+ehf_max_jul_jun,431,SA South East,True,region season,level,10,72.8538,60.4350,86.8162,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,region season,level,10,31.5134,27.2794,35.8465,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,region season,level,10,36.8963,31.4943,42.0345,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,region season,level,10,33.4279,28.7643,38.0717,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,region season,level,10,41.3368,34.9474,47.7641,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,region season,level,10,34.8187,29.2401,40.8591,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,region season,level,10,5.2256,4.3326,6.0232,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,region season,level,10,3.7534,3.2740,4.1323,True,False
+ehf_max_jul_jun,111,NSW Far West,False,region season,level,20,58.2265,50.8833,65.4836,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,region season,level,20,41.2351,36.3899,45.6058,False,False
+ehf_max_jul_jun,122,NSW Central West,True,region season,level,20,50.0252,42.5678,56.1733,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,region season,level,20,62.5108,55.0132,66.9108,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,region season,level,20,36.9973,32.1916,41.2231,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,region season,level,20,26.6742,22.4240,30.5301,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,region season,level,20,75.3695,63.8266,86.1157,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,region season,level,20,81.0634,62.7494,99.7650,False,False
+ehf_max_jul_jun,223,VIC Central North,True,region season,level,20,66.1415,52.4447,79.7711,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,region season,level,20,76.3664,58.0783,95.4655,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,region season,level,20,9.6669,6.7953,12.4346,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,region season,level,20,43.4957,37.2269,48.1851,True,False
+ehf_max_jul_jun,313,QLD Central North,False,region season,level,20,9.8711,7.2198,12.4108,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,region season,level,20,31.3344,26.9694,34.6041,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,region season,level,20,34.6681,27.9037,40.0443,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,region season,level,20,31.1978,27.0994,34.0484,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,20,21.2544,17.0399,25.3130,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,20,13.7812,9.5434,17.4995,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,region season,level,20,73.9062,64.1370,83.2301,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,region season,level,20,83.1062,69.1081,95.3688,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,region season,level,20,76.4267,63.8875,89.7910,False,False
+ehf_max_jul_jun,431,SA South East,True,region season,level,20,87.6438,68.2517,106.9283,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,region season,level,20,36.6060,30.9306,41.3880,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,region season,level,20,42.5749,34.7543,50.3371,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,region season,level,20,38.6867,32.3917,45.5055,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,region season,level,20,49.4084,40.1241,57.8599,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,region season,level,20,41.4571,33.8455,50.5604,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,region season,level,20,6.1809,4.8802,7.3574,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,region season,level,20,4.3445,3.7871,4.7605,True,False
+ehf_max_jul_jun,111,NSW Far West,False,region season,level,50,66.6235,56.6089,77.4607,False,False
+ehf_max_jul_jun,121,NSW North West Slopes and Plains,True,region season,level,50,47.3923,40.5292,54.1472,False,False
+ehf_max_jul_jun,122,NSW Central West,True,region season,level,50,57.8546,47.9491,66.5732,False,False
+ehf_max_jul_jun,123,NSW Riverina,True,region season,level,50,73.6804,64.9017,78.8028,False,True
+ehf_max_jul_jun,131,NSW Tablelands (Northern Central and Southern),True,region season,level,50,41.6998,35.4688,47.8561,False,False
+ehf_max_jul_jun,132,NSW Coastal,True,region season,level,50,30.9289,24.7202,36.5997,False,False
+ehf_max_jul_jun,221,VIC Mallee,True,region season,level,50,88.6296,72.6504,105.0652,False,False
+ehf_max_jul_jun,222,VIC Wimmera,True,region season,level,50,98.6663,70.1114,129.3724,False,False
+ehf_max_jul_jun,223,VIC Central North,True,region season,level,50,80.1165,57.8100,101.9413,False,False
+ehf_max_jul_jun,231,VIC Southern and Eastern Victoria,True,region season,level,50,94.2248,64.5563,127.9659,False,True
+ehf_max_jul_jun,311,QLD Cape York and the Gulf,False,region season,level,50,13.8975,8.6818,18.4175,True,False
+ehf_max_jul_jun,312,QLD West and South West,False,region season,level,50,51.7221,43.1901,57.9259,True,False
+ehf_max_jul_jun,313,QLD Central North,False,region season,level,50,11.9232,7.8474,16.2414,True,True
+ehf_max_jul_jun,314,QLD Charleville - Longreach,False,region season,level,50,36.5769,30.6016,41.3228,True,False
+ehf_max_jul_jun,321,QLD Eastern Darling Downs,True,region season,level,50,44.2892,34.3692,51.7185,False,False
+ehf_max_jul_jun,322,QLD Western Downs and Central Highlands,True,region season,level,50,36.3396,30.9071,40.6981,False,False
+ehf_max_jul_jun,331,QLD Southern Coastal - Curtis to Moreton,True,region season,level,50,26.0390,19.6991,32.1159,False,False
+ehf_max_jul_jun,332,QLD Northern Coastal - Mackay to Cairns,True,region season,level,50,20.4254,12.5505,26.2334,False,False
+ehf_max_jul_jun,411,SA Northern Pastoral,False,region season,level,50,86.8777,73.3700,100.2018,False,False
+ehf_max_jul_jun,421,SA Eyre Peninsula,True,region season,level,50,101.9028,81.5829,120.3438,False,False
+ehf_max_jul_jun,422,SA Murray Lands and Yorke Peninsula,True,region season,level,50,90.6999,71.8445,109.3251,False,False
+ehf_max_jul_jun,431,SA South East,True,region season,level,50,107.6924,76.7476,136.7205,False,False
+ehf_max_jul_jun,512,WA Pilbara and Central Pastoral,False,region season,level,50,42.7993,34.5568,49.2922,True,False
+ehf_max_jul_jun,521,WA Central and Southern Wheat Belt,True,region season,level,50,49.8009,38.3395,62.5128,False,False
+ehf_max_jul_jun,522,WA Northern and Eastern Wheat Belt,True,region season,level,50,45.4179,36.7254,55.6183,False,False
+ehf_max_jul_jun,531,WA South West Coastal,True,region season,level,50,60.1811,46.5823,73.0620,False,False
+ehf_max_jul_jun,631,TAS Tasmania,True,region season,level,50,49.9559,39.0457,65.7313,True,True
+ehf_max_jul_jun,713,NT Victoria River District - Katherine,False,region season,level,50,7.4009,5.3385,9.1912,False,False
+ehf_max_jul_jun,714,NT Top End Darwin,False,region season,level,50,5.0378,4.3600,5.6281,True,False
