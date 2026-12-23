@@ -1957,3 +1957,39 @@ These seasons are part of the data fitted, so this describes them and validates 
 **Scope:** no revision in this step.
 
 **Impact:** Stationary part of Pillar 2 complete. Next: Step 04 (non-stationary models, GPD sample, drought frequency).
+
+## 2026-12-23 — Phase 05, Step 04 (design): Non-stationary models, drought frequency and the threshold comparison
+
+**Context:** Step 01 left several details of Step 04 open and Step 03 raised one (which drought index). They are fixed here, before any of these models is fitted to the data. No result is recorded in this entry. The step is split: s04a non-stationary GEV, s04b drought frequency, s04c peaks over threshold; each has its own branch and entry.
+
+**What the design has to cope with.** Cells of a region share their seasons, so about 64 seasons carry the information on a trend, however many cells are used. A trend in a single region will often be uncertain by an amount comparable to the trend itself. The headline is therefore a summary over the 20 broadacre regions with its own interval; region results are shown with intervals and are not listed as significant or not.
+
+**s04a — non-stationary GEV (CDD, TXx, TNn, maximum EHF):**
+
+1. *Data.* Eligible cells of Step 02, at most 100 per region, spread evenly (`evt.thin_cells`). Each cell is standardised by its own mean and L-scale. This replaces the wording of Step 01 (standardised by the stationary location and scale) so that the standardisation does not depend on a shape.
+2. *Covariate.* Calendar year of the block, scaled to −1 at the first block and +1 at the last. Results compare the climates fitted at the first and last block (1961 and 2024; for EHF the summers 1961-62 and 2023-24).
+3. *Models.* Main: location linear in year, constant scale. Second: location and log-scale linear in year. Both are reported for every variable; neither is selected by its fit, because intervals computed after a selection would be too narrow.
+4. *Shape.* One constant shape per region, estimated with the trend, including the seven region–variable pairs with cell-wise shapes in Step 03; those pairs are flagged. Step 03 showed that the choice moves levels by at most 3.4% of the interval width.
+5. *Estimation.* Independence likelihood over the cells of a region (`evt.fit_gev_ml`). The main model is also fitted to each region-season series.
+6. *Quantities.* Change in the 20-season level between the first and last climate; the return period in the last climate of the level that was 1-in-20 in the first; the change in the seasonal probability of passing 30/32/34 °C (TXx) and 2/0 °C (TNn). Typical-cell values use the mean and L-scale of all eligible cells of the region.
+7. *Intervals.* 95% percentile intervals from 1,000 bootstrap samples of whole seasons, each season keeping its year; the standardisation is repeated in every sample. All regions use the same resampled seasons, so that the interval of the broadacre median allows for regions sharing their weather.
+8. *Headline.* For each variable, the median over the 20 broadacre regions of the change in the 20-season level and of the new return period, with intervals, and the number of regions whose interval excludes no change, by direction. That number is descriptive; no adjustment for multiplicity is made.
+9. *Failures.* Fits that do not converge are counted. A region with more than 5% failed samples has no interval reported for that variable.
+10. *Diagnostics.* QQ plots of the residuals under the main model; the second model's results beside the main one.
+
+**s04b — drought frequency:**
+
+1. *Index.* October SPI-12 is the main index and October SPI-3 the second; both are reported in full. SPI-12 had the strongest association with yield in Phase 04 (methodology §9.7), before the comparison of drought seasons in Step 03 was made; that comparison has been seen, which is why SPI-3 is not dropped. October SPEI-12 (from 1970) is a sensitivity check only, because of its shorter record and its dependence on pan evaporation.
+2. *Quantity.* Per cell, whether the index is at or below −1.645 (1-in-20 under the 1961–1990 baseline); per region, the share of cell-seasons in this state, in the seasons up to 1990 and from 1991. The threshold is not applied to regional mean SPI, whose distribution is not standard normal.
+3. *What "no change" means.* Seasons outside a 30-season baseline fall beyond an estimated 1-in-20 level more often than 5% even in an unchanged climate, because the level is itself estimated. The later period is therefore compared with the frequency expected without change, obtained by simulation with the same baseline length and estimator, and not with 5%.
+4. *Intervals.* Whole seasons resampled within each period, as in s04a.
+
+**s04c — peaks over threshold:** GPD fits for TXx, TNn and CDD (individual dry spells) at about ten evenly spread cells per broadacre region. Threshold: the 95th percentile of the window's days (or spells); stability shown from the 90th to the 97.5th percentile, with mean-residual-life plots. Daily exceedances fewer than three days apart count as one event. 20-season levels are compared with the GEV levels at the same cells. **EHF is left out**, because daily EHF is not stored (methodology §9.4); this is a further departure from scope §5.2, for the patch at closure.
+
+**Expected directions, recorded in advance:** TXx up, maximum EHF up, TNn up (less cold), CDD unknown.
+
+**Limits accepted:** warming is not linear in calendar year, so a straight line is a description of the record and not a projection; global mean temperature as covariate would need data outside the project's sources. The bootstrap treats seasons as exchangeable around the trend.
+
+**Scope:** no revision in this step.
+
+**Impact:** The open choices of Step 04 are fixed before fitting. Next: implementation of s04a.
