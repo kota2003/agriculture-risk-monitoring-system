@@ -443,14 +443,15 @@ class TestSpeiForYear:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture(scope="module")
+def spei3_params():
+    """SPEI-3 parameters over the full baseline, fitted once (~14 minutes)."""
+    baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
+    return fit_spei_params(baseline_years=baseline, k=3)
+
+
 @requires_data
 class TestSpeiWithRealData:
-    @pytest.fixture(scope="class")
-    def spei3_params(self):
-        """SPEI-3 parameters over the full baseline, fitted once (~14 minutes)."""
-        baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
-        return fit_spei_params(baseline_years=baseline, k=3)
-
     def test_monthly_pet_loads_1970(self):
         """monthly_pet(1970) should return 12 monthly values for all cells."""
         pet = monthly_pet(1970)
