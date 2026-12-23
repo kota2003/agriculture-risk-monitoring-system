@@ -31,6 +31,7 @@ from scipy.special import gammaln, ndtr
 
 SEED: int = 42
 _XI_ZERO: float = 1e-5  # |xi| below this uses the Gumbel limit
+XI_MIN: float = -1.0  # the GEV likelihood is unbounded below this shape
 
 # ---------------------------------------------------------------------------
 # L-moments
@@ -297,6 +298,8 @@ def gev_nll(
     p, q = z_loc.shape[1], z_scale.shape[1]
     log_s = z_scale @ theta[p : p + q]
     s, xi = np.exp(log_s), float(theta[-1])
+    if not (s > 0).all():
+        return np.inf, np.zeros_like(theta)
     z = (x - z_loc @ theta[:p]) / s
     if abs(xi) < _XI_ZERO:
         e = np.exp(-z)
@@ -338,6 +341,9 @@ def fit_gev_ml(
     likelihood: its point estimate is consistent under spatial dependence, but
     its curvature is not a valid uncertainty (use the year bootstrap). Scale the
     covariates to order one.
+
+    For xi < -1 the likelihood is unbounded and has no maximum. A fit that ends
+    there is returned with `converged` False and must not be used.
     """
     x = np.asarray(x, dtype=float).ravel()
     one = np.ones((x.size, 1))
@@ -383,12 +389,13 @@ def fit_gev_ml(
         b,
         float(best.x[-1]),
         float((fun + np.log(spread)) * x.size),
-        bool(np.isfinite(fun) and np.abs(grad).max() < 1e-4),
+        bool(np.isfinite(fun) and np.abs(grad).max() < 1e-4 and best.x[-1] > XI_MIN),
     )
 
 
 __all__ = [
     "SEED",
+    "XI_MIN",
     "LMoments",
     "sample_lmoments",
     "xi_from_t3",
