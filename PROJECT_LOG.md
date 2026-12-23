@@ -1891,3 +1891,69 @@ That is 7 of 80 region–variable pairs. CDD 332 and EHF 531 sit at the threshol
 **Scope:** no revision in this step. The manifest entry for the Phase 05 products is added at closure.
 
 **Impact:** The four variables of the design stand and their block series exist. Next: Step 03 (stationary fits, region products, bootstrap intervals, diagnostics).
+
+## 2026-12-23 — Phase 05, Step 03: Stationary GEV fits, region products, intervals and diagnostics
+
+**Context:** Fits the four variables retained in Step 02 as designed in Step 01. Branch `phase-05-s03-stationary-fits`.
+
+**Deliverables:** `src/models/evt_stationary.py`, `src/models/evt_checks.py`; `scripts/phase05_s03_stationary_fits.py`, `phase05_s03_figures.py`, `phase05_s03_checks.py`; `tests/test_evt_stationary.py` (9), `tests/test_evt_checks.py` (2); tables `phase05_s03_return_levels`, `_shapes`, `_threshold_probability`, `_named_seasons` and three `_check_*` tables; 11 figures `phase05_s03_*.png`. Per-cell fits are in `data/processed/evt/stationary/` (gitignored).
+
+**Choices fixed before the fits were examined:**
+
+1. In the seven broadacre region–variable pairs where Step 02 rejected one shape, every cell keeps its own shape; the regions are not split, because a split adds arbitrary choices. The level under a shared shape is reported beside it. Regions too small to be checked (all Pastoral) stay pooled.
+2. The shared shape comes from the unweighted mean of the L-skewness of all eligible cells.
+3. 1,000 bootstrap samples of whole years; shapes are re-estimated in each; the choice of shared or cell-wise shape is held fixed.
+4. CDD levels are held at the window length (214 days).
+
+**20-season levels, broadacre regions (typical cell, with 95% interval):**
+
+| Variable | Lowest | Highest |
+|---|---|---|
+| CDD, Apr–Oct | 26.9 days [24.6, 28.7], 531 WA South West Coastal | 86.2 days [78.1, 92.3], 322 QLD Western Downs and Central Highlands |
+| TXx, Sep–Oct | 27.8 °C [26.6, 28.7], 631 Tasmania | 40.1 °C [39.3, 40.7], 322 |
+| TNn, Aug–Oct | −6.0 °C [−6.3, −5.5], 131 NSW Tablelands | 7.3 °C [6.8, 7.8], 332 QLD Northern Coastal |
+| Maximum EHF, Jul–Jun | 14.3 °C² [10.0, 18.0], 332 | 90.7 °C² [71.9, 109.2], 431 SA South East |
+
+In a typical season the hottest September–October day passes 34 °C with probability 0.81 in region 322 and 0.00 in Tasmania; the coldest August–October night falls below 0 °C with probability 0.99 in region 131 and 0.00 in region 332.
+
+**Shapes.** The shared shape is negative with an interval excluding zero in 20 of 20 regions for TNn and 18 of 20 for TXx (bounded tails); for CDD and EHF the interval excludes zero in 2 of 20 each. The most negative shared shape is −0.39.
+
+**The choice of shape hardly matters.** Shared and cell-wise shapes change the region's 20-season level by at most 0.31 (EHF, region 132, interval width 9.1), or 3.4% of the interval width, over all 80 pairs. The two borderline verdicts of Step 02 (CDD 332, EHF 531) therefore have no consequence.
+
+**Fit.** The region-season series falls below the PPCC critical value in 3 of 80 cases: EHF 123 and 631, TNn 631, all already flagged in Step 02. About four are expected by chance.
+
+**Named seasons.** Broadacre regions (of 20) in which the season was at least a 1-in-20 event for the region-season fit:
+
+| Variable | 2002 | 2006 | 2018 | 2019 |
+|---|---|---|---|---|
+| CDD | 2 | 10 | 1 | 2 |
+| TXx | 3 | 6 | 0 | 7 |
+| TNn | 2 | 0 | 5 | 0 |
+| EHF (summer starting) | – | – | 2 | 6 |
+
+These seasons are part of the data fitted, so this describes them and validates nothing.
+
+**Readings decided here:**
+
+1. **One suspect cold night is kept, not removed.** A round cluster of poorly fitted TNn cells near 32.0° S, 147.9° E comes from one season: on 4 August 1999 the central cell has −7.4 °C, the cells around it −2.5 °C on average, and the days on either side are ordinary. An error in the interpolated input is likely but was not checked against station records. Dropping 1999 within 0.4 to 1.2 degrees changes the typical-cell level by 0.02–0.05 °C in region 122 and 0.01–0.03 °C in region 121, and no single cell by more than 0.36 °C; dropping the season altogether moves the region-season level of 122 by 0.07 °C. Against an interval of about 0.6 °C this does not matter, and removing one night by hand would call for a rule covering every other. The TNn map should not be read locally there.
+2. **CDD is reported as dry-spell length and not as a measure of drought.** Regions (of 20) in which a drought season is among the six driest of its record:
+
+   | Season | CDD | SPI-3, October | SPI-12, October |
+   |---|---|---|---|
+   | 1982 | 4 | 11 | 10 |
+   | 1994 | 8 | 7 | 4 |
+   | 2002 | 5 | 3 | 11 |
+   | 2006 | 10 | 12 | 12 |
+   | 2018 | 4 | 1 | 5 |
+   | 2019 | 4 | 9 | 12 |
+
+   The longest dry spell is ended by one day of 1 mm and does not measure accumulated deficit. The fit is not at fault; the variable answers another question. Drought is carried by the frequency analysis of Step 04. SPI-12 at October is proposed as its main index and SPI-3 as the second, to be settled in Step 04 before any frequency is computed; since the table above has been seen, both will be reported. The case for SPI-12 predates it (methodology §9.7). No index marks 2018 widely.
+3. **The stationary levels describe the average climate of 1961–2024, not present risk.** All 20 regions have warmed (methodology §8.2), so a level reached once in 20 seasons over the record need not be reached once in 20 today. Statements about present frequency wait for Step 04.
+
+**Limits:** intervals treat years as exchangeable. The 50-season levels lie close to the record length. The typical-cell level is an average of cell levels and is not reached by a whole region at once; the region-season level is the one to set beside regional yield. Tasmania has 20 cells and weak TNn and EHF fits.
+
+**Tests (measured):** full suite 254 collected: **253 passed, 1 skipped**, 42 min 13 s; `tests/test_evt_checks.py`, added while that run was in progress: 2 passed.
+
+**Scope:** no revision in this step.
+
+**Impact:** Stationary part of Pillar 2 complete. Next: Step 04 (non-stationary models, GPD sample, drought frequency).
