@@ -1,0 +1,8 @@
+variable,description,role,broadacre_cells,eligible_share,cells_short_record,cells_on_bound,inadequate_share,ppcc_median,xi_p10,xi_median,xi_p90,xi_outside_table,passes_screen,status,reason
+cdd_apr_oct,"Longest run of days with rain < 1 mm, Apr–Oct",core,27510,1.0000,0.0000,0.0000,0.0209,0.9909,-0.0626,0.0535,0.1502,0.0000,True,fitted,meets the screening rule
+txx_sep_oct,"Maximum daily maximum temperature, Sep–Oct",core,27510,1.0000,0.0000,0.0000,0.0326,0.9941,-0.4505,-0.2979,-0.2164,0.0295,True,fitted,meets the screening rule
+tnn_aug_oct,"Minimum daily minimum temperature, Aug–Oct",core,27510,1.0000,0.0000,0.0000,0.0763,0.9939,-0.3596,-0.2319,-0.1288,0.0238,True,fitted,meets the screening rule
+ehf_max_jul_jun,"Maximum Excess Heat Factor, Jul–Jun",core,27510,0.9979,0.0000,0.0021,0.0620,0.9913,-0.1296,-0.0194,0.0744,0.0000,True,fitted,meets the screening rule
+spi3_min_apr_oct,"Minimum monthly SPI-3, Apr–Oct",screen,27510,1.0000,0.0000,0.0000,0.0919,0.9935,-0.3157,-0.1687,-0.0472,0.0016,True,not fitted,excluded by design: already a standard-normal transform of a fitted distribution
+hot_days_gt30_sep_oct,"Days with maximum temperature > 30 °C, Sep–Oct",screen,27510,0.4707,0.0000,0.5293,0.0599,0.9909,-0.2616,-0.0916,0.0577,0.0000,False,not fitted,"excluded by design: count of days beyond a threshold, not the maximum of a block; eligible cells 47.1% < 90%"
+frost_days_lt2_aug_oct,"Days with minimum temperature < 2 °C, Aug–Oct",screen,27510,0.7431,0.0000,0.2569,0.0445,0.9908,-0.2042,-0.0641,0.0458,0.0000,False,not fitted,"excluded by design: count of days beyond a threshold, not the maximum of a block; eligible cells 74.3% < 90%"

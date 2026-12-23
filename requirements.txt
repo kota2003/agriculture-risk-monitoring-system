@@ -58,7 +58,7 @@ nbconvert>=7.16
 # Note: additional libraries will be added Phase-by-Phase:
 #   Phase 03 EDA:           matplotlib, seaborn   (added above)
 #   Phase 04 indicators:    scipy                 (added above)
-#   Phase 05 EVT:           pyextremes
+#   Phase 05 EVT:           (no new deps; scipy + numpy, src/models/evt.py)
 #   Phase 06 statistical:   statsmodels, linearmodels
 #   Phase 07 ML:            scikit-learn, xgboost, lightgbm, shap
 #   Phase 08 spatial extra: libpysal, contextily  (geopandas/shapely/pyproj already installed in Phase 01)
