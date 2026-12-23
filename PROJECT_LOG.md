@@ -1826,3 +1826,68 @@ NaN positions were identical in every case. Years checked: 1962, 1994, 2006, 202
 **Scope:** no revision in this step; the patch listed above is made at closure.
 
 **Impact:** The variables, estimator, uncertainty method and screening rule for Pillar 2 are fixed before any fit is seen. Next: Step 02 (implementation).
+
+## 2026-12-23 — Phase 05, Step 02: Block series, GEV estimators and screening of the candidates
+
+**Context:** Implements the design in Phase 05 Step 01. Branch `phase-05-s02-evt-implementation`.
+
+**Deliverables:**
+
+1. `src/models/evt.py` — L-moment GEV estimation vectorised over cells, return levels and periods, probability-plot correlation coefficient (PPCC) with simulated critical values, the shape-homogeneity check, and a GEV likelihood with covariates in location and log-scale (used from Step 04). `numpy` and `scipy` only; the roadmap comment in `requirements.txt` no longer names `pyextremes`.
+2. `src/models/block_maxima.py` — one (block × cell) series per variable for the 28,577 mapped cells, stored on the fitted scale (minima negated).
+3. `src/models/evt_screening.py` — the screening rule of Step 01, point 8.
+4. `scripts/phase05_s02_block_series.py`, `scripts/phase05_s02_screening.py`.
+5. `tests/test_evt.py` (25), `tests/test_block_maxima.py` (9): agreement with `scipy.stats.genextreme`, recovery of known parameters, size of the PPCC test, block windows, the rule itself.
+6. `outputs/tables/phase05_s02_block_facts.csv`, `phase05_s02_screening.csv`, `phase05_s02_screening_regions.csv`. Block series and per-cell diagnostics are in `data/processed/evt/` (gitignored).
+
+**Correction to Step 01 — the Queensland window.** Step 01 gave the dry-spell block as September–February for Queensland (3xx). The Phase 04 grids do not use that window: GDD, CDD and season frost days were computed for April–October in every cell, Queensland included, and the comment in the scripts that the Queensland window is applied at region aggregation describes something that was never implemented. Step 01 followed methodology §9.1, which has the same error, without checking the code. **Decision:** the block is April–October everywhere. Wheat, barley and canola are winter crops in Queensland too; September–February is the season of the summer crops excluded in Phase 03. No Phase 04 output changes. Methodology §9.1 and the script comments are to be corrected at phase closure.
+
+**Details left open in Step 01, fixed here:**
+
+1. TXx and TNn are stored as (block × cell) series, like the other variables, not as continental grids.
+2. The screen uses cell-wise L-moment fits; whether a region can share one shape is a separate check.
+3. PPCC: Gringorten positions; critical values from 2,000 simulated samples per shape (−0.5 to 0.5 by 0.05) and record length, with the shape re-estimated in every sample.
+4. Shape homogeneity: a Hosking–Wallis-type H on the spread of cell L-skewness, over at most 20 evenly spaced cells per region. H is computed against two nulls, independent cells and cells with the observed rank correlation (Gaussian copula), and a region fails if **either** exceeds 2. The independent form alone is too lenient, because neighbouring cells share the same seasons and so agree by themselves: its median over broadacre regions is −0.9 to −3.0, where a calibrated statistic would be near 0 (−0.6 to +0.4 with the correlation included).
+5. SPI has hard bounds at ±4.753, because `drought.py` clips probabilities to [1e-6, 1 − 1e-6]. They are treated as bounds in the screen.
+
+**Facts established before fitting (27,510 broadacre cells):** no missing block in any variable (64 blocks; 63 for EHF). The maximum EHF is zero in 2.1% of blocks; 0.2% of cells reach the 10% limit. CDD reaches the window length in 0.002% of blocks. CDD has a median of 29 distinct values in 64 blocks. TXx and TNn agree with the Phase 04 day counts in all 1,828,928 cell-years each (a seasonal maximum above 30 °C exactly where at least one such day was counted; likewise minima below 2 °C).
+
+**Screening (broadacre cells; rule: at least 90% eligible, at most 15% of those inadequate):**
+
+| Variable | Eligible | Inadequate | Shape ξ, median (p10, p90) | Passes | Status |
+|---|---|---|---|---|---|
+| CDD, Apr–Oct | 100% | 2.1% | +0.05 (−0.06, +0.15) | yes | fitted |
+| TXx, Sep–Oct | 100% | 3.3% | −0.30 (−0.45, −0.22) | yes | fitted |
+| TNn, Aug–Oct | 100% | 7.6% | −0.23 (−0.36, −0.13) | yes | fitted |
+| Maximum EHF, Jul–Jun | 99.8% | 6.2% | −0.02 (−0.13, +0.07) | yes | fitted |
+| Minimum SPI-3, Apr–Oct | 100% | 9.2% | −0.17 (−0.32, −0.05) | **yes** | not fitted, by design |
+| Hot days > 30 °C | 47.1% | 6.0% | −0.09 (−0.26, +0.06) | no | not fitted |
+| Frost days < 2 °C | 74.3% | 4.4% | −0.06 (−0.20, +0.05) | no | not fitted |
+
+About 5% inadequate is expected by construction. The SPI-3 minimum is **not** rejected by the data: its exclusion rests only on the argument of Step 01 (the index is already a probability statement). The day counts fail because many cells have seasons with none.
+
+**Where one shape per region is rejected (broadacre):**
+
+| Variable | Region | H, independent | H, correlated |
+|---|---|---|---|
+| CDD | 222 VIC Wimmera | 1.77 | 2.83 |
+| CDD | 332 QLD Northern Coastal - Mackay to Cairns | 1.36 | 2.08 |
+| TXx | 123 NSW Riverina | 1.21 | 2.65 |
+| TXx | 223 VIC Central North | −0.85 | 2.73 |
+| TNn | 521 WA Central and Southern Wheat Belt | 3.72 | 3.91 |
+| EHF | 132 NSW Coastal | 2.33 | 2.28 |
+| EHF | 531 WA South West Coastal | 1.17 | 2.02 |
+
+That is 7 of 80 region–variable pairs. CDD 332 and EHF 531 sit at the threshold, within or close to the simulation error; the threshold is not moved, and they are treated as failures. These pairs are split or given cell-wise shapes in Step 03, as designed.
+
+**Regions where more than 15% of cells are inadequately fitted, although the variable passes overall:** EHF 631 Tasmania (55% of 20 cells), 123 (22%), 231 (18%); TNn 631 (20%), 222 (16%). Results there are to be flagged in Step 03.
+
+**Change made after the first run.** The homogeneity check first used 500 simulations. Comparing two platforms showed small differences in three regions, traced to eigenvectors whose sign depends on the numerical library; checking the fix showed that with 500 simulations H varied by up to 0.2 between seeds, enough to change the verdict of borderline regions. The check now uses a platform-independent matrix square root and 5,000 simulations (seed-to-seed standard deviation at most 0.07 in the eight region–variable pairs tested, 0.03 or less near the threshold). Effect on the first run's verdicts for the four fitted variables: CDD 332 was added to the failures; nothing was removed. The threshold, the statistic and the variable-level screening are unchanged.
+
+**Limits:** the screen treats blocks as identically distributed, so a trend can appear as a poor fit or go unnoticed; trends are Step 04. Cells are not independent, so the shares above are descriptive and carry no significance. Some TXx and TNn cells have shapes beyond −0.5 (2.9% and 2.4%), where maximum likelihood loses its usual properties; the stationary fits use L-moments, and this is to be watched in Step 04.
+
+**Tests (measured):** 245 collected: **244 passed, 1 skipped**, 42 min 48 s.
+
+**Scope:** no revision in this step. The manifest entry for the Phase 05 products is added at closure.
+
+**Impact:** The four variables of the design stand and their block series exist. Next: Step 03 (stationary fits, region products, bootstrap intervals, diagnostics).
