@@ -176,3 +176,11 @@ def test_ml_fit_skips_missing_and_rejects_constant():
     assert evt.fit_gev_ml(y).nll == pytest.approx(evt.fit_gev_ml(x).nll)
     with pytest.raises(ValueError):
         evt.fit_gev_ml(np.ones(50))
+
+
+def test_ml_fit_without_a_maximum_is_not_reported_as_converged():
+    """Short, strongly bounded samples can slide to xi < -1, where there is none."""
+    fits = [evt.fit_gev_ml(_gev(-0.6, 40, seed)) for seed in range(300)]
+    good = [f for f in fits if f.converged]
+    assert 0.8 < len(good) / 300 < 1.0
+    assert min(f.xi for f in good) > evt.XI_MIN

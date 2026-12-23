@@ -1957,3 +1957,90 @@ These seasons are part of the data fitted, so this describes them and validates 
 **Scope:** no revision in this step.
 
 **Impact:** Stationary part of Pillar 2 complete. Next: Step 04 (non-stationary models, GPD sample, drought frequency).
+
+## 2026-12-23 — Phase 05, Step 04 (design): Non-stationary models, drought frequency and the threshold comparison
+
+**Context:** Step 01 left several details of Step 04 open and Step 03 raised one (which drought index). They are fixed here, before any of these models is fitted to the data. No result is recorded in this entry. The step is split: s04a non-stationary GEV, s04b drought frequency, s04c peaks over threshold; each has its own branch and entry.
+
+**What the design has to cope with.** Cells of a region share their seasons, so about 64 seasons carry the information on a trend, however many cells are used. A trend in a single region will often be uncertain by an amount comparable to the trend itself. The headline is therefore a summary over the 20 broadacre regions with its own interval; region results are shown with intervals and are not listed as significant or not.
+
+**s04a — non-stationary GEV (CDD, TXx, TNn, maximum EHF):**
+
+1. *Data.* Eligible cells of Step 02, at most 100 per region, spread evenly (`evt.thin_cells`). Each cell is standardised by its own mean and L-scale. This replaces the wording of Step 01 (standardised by the stationary location and scale) so that the standardisation does not depend on a shape.
+2. *Covariate.* Calendar year of the block, scaled to −1 at the first block and +1 at the last. Results compare the climates fitted at the first and last block (1961 and 2024; for EHF the summers 1961-62 and 2023-24).
+3. *Models.* Main: location linear in year, constant scale. Second: location and log-scale linear in year. Both are reported for every variable; neither is selected by its fit, because intervals computed after a selection would be too narrow.
+4. *Shape.* One constant shape per region, estimated with the trend, including the seven region–variable pairs with cell-wise shapes in Step 03; those pairs are flagged. Step 03 showed that the choice moves levels by at most 3.4% of the interval width.
+5. *Estimation.* Independence likelihood over the cells of a region (`evt.fit_gev_ml`). The main model is also fitted to each region-season series.
+6. *Quantities.* Change in the 20-season level between the first and last climate; the return period in the last climate of the level that was 1-in-20 in the first; the change in the seasonal probability of passing 30/32/34 °C (TXx) and 2/0 °C (TNn). Typical-cell values use the mean and L-scale of all eligible cells of the region.
+7. *Intervals.* 95% percentile intervals from 1,000 bootstrap samples of whole seasons, each season keeping its year; the standardisation is repeated in every sample. All regions use the same resampled seasons, so that the interval of the broadacre median allows for regions sharing their weather.
+8. *Headline.* For each variable, the median over the 20 broadacre regions of the change in the 20-season level and of the new return period, with intervals, and the number of regions whose interval excludes no change, by direction. That number is descriptive; no adjustment for multiplicity is made.
+9. *Failures.* Fits that do not converge are counted. A region with more than 5% failed samples has no interval reported for that variable.
+10. *Diagnostics.* QQ plots of the residuals under the main model; the second model's results beside the main one.
+
+**s04b — drought frequency:**
+
+1. *Index.* October SPI-12 is the main index and October SPI-3 the second; both are reported in full. SPI-12 had the strongest association with yield in Phase 04 (methodology §9.7), before the comparison of drought seasons in Step 03 was made; that comparison has been seen, which is why SPI-3 is not dropped. October SPEI-12 (from 1970) is a sensitivity check only, because of its shorter record and its dependence on pan evaporation.
+2. *Quantity.* Per cell, whether the index is at or below −1.645 (1-in-20 under the 1961–1990 baseline); per region, the share of cell-seasons in this state, in the seasons up to 1990 and from 1991. The threshold is not applied to regional mean SPI, whose distribution is not standard normal.
+3. *What "no change" means.* Seasons outside a 30-season baseline fall beyond an estimated 1-in-20 level more often than 5% even in an unchanged climate, because the level is itself estimated. The later period is therefore compared with the frequency expected without change, obtained by simulation with the same baseline length and estimator, and not with 5%.
+4. *Intervals.* Whole seasons resampled within each period, as in s04a.
+
+**s04c — peaks over threshold:** GPD fits for TXx, TNn and CDD (individual dry spells) at about ten evenly spread cells per broadacre region. Threshold: the 95th percentile of the window's days (or spells); stability shown from the 90th to the 97.5th percentile, with mean-residual-life plots. Daily exceedances fewer than three days apart count as one event. 20-season levels are compared with the GEV levels at the same cells. **EHF is left out**, because daily EHF is not stored (methodology §9.4); this is a further departure from scope §5.2, for the patch at closure.
+
+**Expected directions, recorded in advance:** TXx up, maximum EHF up, TNn up (less cold), CDD unknown.
+
+**Limits accepted:** warming is not linear in calendar year, so a straight line is a description of the record and not a projection; global mean temperature as covariate would need data outside the project's sources. The bootstrap treats seasons as exchangeable around the trend.
+
+**Scope:** no revision in this step.
+
+**Impact:** The open choices of Step 04 are fixed before fitting. Next: implementation of s04a.
+
+## 2026-12-24 — Phase 05, Step 04a: Non-stationary GEV — what has changed, and one result that the data cannot support
+
+**Context:** Implements s04a of the Step 04 design (commit `ad20826`, made before any of these fits). Branch `phase-05-s04a-nonstationary`.
+
+**Deliverables:** `src/models/evt_trend.py`; `scripts/phase05_s04a_trends.py` (regions in parallel processes; results do not depend on their number), `phase05_s04a_figures.py`, `phase05_s04a_checks.py`; `tests/test_evt_trend.py` (8); tables `phase05_s04a_region_trends`, `_broadacre_summary`, `_check_acorn`, `_check_acorn_by_decade`; 7 figures `phase05_s04a_*.png`. `evt.fit_gev_ml` now reports a fit as not converged when it ends at a shape of −1 or below, where the GEV likelihood has no maximum (one test added).
+
+**Results — median over the 20 broadacre regions, climate fitted at the last block against the first (typical cell, trend in location; 95% interval):**
+
+| Variable | Change in the 20-season level | The first climate's 1-in-20 level now returns every | Regions up; interval above / below no change |
+|---|---|---|---|
+| TXx, Sep–Oct | +2.1 °C [0.5, 3.7] | 5.1 seasons [2.3, 13.1] | 20; 11 / 0 |
+| Maximum EHF, Jul–Jun | +8.9 °C² [1.7, 16.0] | 10.8 seasons [5.7, 16.8] | 17; 14 / 0 |
+| CDD, Apr–Oct | +0.1 days [−2.1, 3.0] | 19.0 seasons [14.0, 26.8] | 10; 1 / 0 |
+| TNn, Aug–Oct | −0.2 °C [−0.7, 0.1] | 15.9 seasons [7.2, 24.4] | 4; 1 / 6 |
+
+The seasonal probability that the hottest September–October day passes 34 °C rose by 0.22 [0.04, 0.41] (median region); for 30 °C by 0.13 [0.03, 0.27].
+
+**Against the directions recorded in advance:** TXx up — as expected. EHF up — as expected, except the three Western Australian regions (521, 522, 531), where the estimate is negative with an interval that includes no change. CDD unknown — no change is visible. TNn was expected to rise and does not; see below.
+
+**Second model (trend in location and scale):** TXx +2.1 °C [0.5, 4.3]; CDD +2.3 days [−4.8, 9.0]; TNn −0.3 °C [−0.9, 0.3]; EHF +22.5 °C² [6.3, 41.4], with the old 1-in-20 level returning every 3.6 seasons [2.0, 11.4]. For EHF the direction is common to both models and the size is not: it lies between about 9 and 22 °C² depending on whether the spread is allowed to grow. No model is selected.
+
+**The coldest night: the SILO result is not reported as a change in climate.** In SILO the 20-season cold level falls, with an interval excluding no change, in six regions (123, 221, 222, 223, 421, 422; by 0.7 to 1.3 °C) and rises in one (132). Because this contradicted the recorded expectation, the same model was fitted to the Bureau of Meteorology's homogenised station record (ACORN-SAT) at the stations inside the cropping area and to the SILO cell at each station (`phase05_s04a_checks.py`):
+
+| | Coldest night, Aug–Oct (27 stations) | Hottest day, Sep–Oct (29 stations) |
+|---|---|---|
+| Median change, ACORN-SAT | +0.83 °C | +2.50 °C |
+| Median change, SILO at the same places | −0.66 °C | +2.13 °C |
+| Stations where SILO gives the lower change | 26 | 15 |
+| Same sign | 16 | 29 |
+| SILO minus ACORN-SAT, 1960s → 2020s | +1.48 → +0.30 °C | +0.02 → −0.06 °C |
+
+For the hottest day the two records agree and do not drift apart, which supports the TXx result. For the coldest night SILO runs warm against the homogenised record in the early decades and the gap closes steadily. SILO interpolates observations that are not homogenised, so changes of site and instrument remain in it; that is the likely source, though the homogenisation has its own uncertainty and 27 stations are few. Consequences:
+
+1. The SILO trend in TNn is kept in the tables and marked; no statement about a change in frost risk is made from it. The homogenised stations point to warming of the coldest night, which is what was expected.
+2. The stationary TNn levels of Step 03 mix decades that differ by about 1 °C for this reason and are uncertain by that order beyond their intervals.
+3. EHF uses minimum temperature as well. If summer minima carry the same drift, the rise in EHF is understated; this was not checked.
+4. The Phase 04 frost-day counts share the problem. Phase 06 detrends within regions, which removes a steady drift but not a step.
+5. No homogenised record exists in this project against which rainfall, and so CDD, could be checked.
+
+This check was added after the results were seen. It was prompted by a recorded expectation that failed, and it was applied to TXx as well, where nothing was wrong.
+
+**Failures.** In the region-season fits some bootstrap samples have no likelihood maximum (shape at or below −1), which is a property of the GEV with strongly bounded data and about 64 values. TXx in region 123 exceeds the 5% limit (6.4%) and has no interval for that product; elsewhere the rate is at most 2.3% in broadacre regions. The pooled typical-cell fits never failed.
+
+**Limits:** as recorded in the design. In addition: a typical region's interval is about as wide as its estimate, so the counts of regions above are descriptive; the broadacre medians are the result.
+
+**Tests (measured):** 265 collected: **264 passed, 1 skipped**, 22 min 19 s (previously about 42 min: the SILO-reading test classes now compute their baseline once, commit `a8558be`). pytest warns that class-scoped fixtures written as instance methods will stop working in pytest 10; to be changed in s04b. The check script was added after this run and has no tests of its own.
+
+**Scope:** no revision in this step. For the patch at closure: SILO minimum temperature is not homogenised and is unsuitable for trends in cold extremes.
+
+**Impact:** Heat extremes at flowering and in summer have become more frequent, by a margin that the data support; dry-spell length shows no change; the cold result is withheld. Next: s04b (drought frequency).

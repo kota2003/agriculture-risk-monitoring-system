@@ -445,6 +445,12 @@ class TestSpeiForYear:
 
 @requires_data
 class TestSpeiWithRealData:
+    @pytest.fixture(scope="class")
+    def spei3_params(self):
+        """SPEI-3 parameters over the full baseline, fitted once (~14 minutes)."""
+        baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
+        return fit_spei_params(baseline_years=baseline, k=3)
+
     def test_monthly_pet_loads_1970(self):
         """monthly_pet(1970) should return 12 monthly values for all cells."""
         pet = monthly_pet(1970)
@@ -460,11 +466,9 @@ class TestSpeiWithRealData:
         # Water balance can be negative; absolute value should be < 1000 mm/month.
         assert np.nanmax(np.abs(wb.values)) < 1000.0
 
-    def test_fit_spei_params_real_baseline(self):
+    def test_fit_spei_params_real_baseline(self, spei3_params):
         """fit_spei_params on real data: beta > 1 for most cells (>80%)."""
-        baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
-        ds = fit_spei_params(baseline_years=baseline, k=3)
-        beta = ds["ll_beta"].values
+        beta = spei3_params["ll_beta"].values
         finite = beta[np.isfinite(beta)]
         if len(finite) > 0:
             frac_valid = np.mean(finite > 1.0)
@@ -472,11 +476,9 @@ class TestSpeiWithRealData:
                 frac_valid > 0.8
             ), f"Fewer than 80% of cells have beta > 1: {frac_valid:.1%}"
 
-    def test_spei_for_year_real(self):
+    def test_spei_for_year_real(self, spei3_params):
         """spei_for_year on real data: finite SPEI values in [-5, 5]."""
-        baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
-        params = fit_spei_params(baseline_years=baseline, k=3)
-        spei = spei_for_year(1990, params)
+        spei = spei_for_year(1990, spei3_params)
         vals = spei.values
         finite = vals[np.isfinite(vals)]
         assert len(finite) > 0

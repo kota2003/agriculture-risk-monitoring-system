@@ -575,19 +575,22 @@ class TestHeatwaveDayDefinition:
 
 @requires_data
 class TestEhfWithRealData:
-    def test_t90_plausible_australia(self):
-        """T90 over Australia should be in plausible range (15–45°C)."""
+    @pytest.fixture(scope="class")
+    def threshold(self):
+        """EHF threshold over the full baseline, computed once (~6 minutes)."""
         baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
-        t90 = compute_ehf_threshold(baseline_years=baseline)
+        return compute_ehf_threshold(baseline_years=baseline)
+
+    def test_t90_plausible_australia(self, threshold):
+        """T90 over Australia should be in plausible range (15–45°C)."""
+        t90 = threshold
         vals = t90.values[np.isfinite(t90.values)]
         assert vals.min() > 15.0, f"T90 unexpectedly low: {vals.min():.1f}°C"
         assert vals.max() < 45.0, f"T90 unexpectedly high: {vals.max():.1f}°C"
 
-    def test_ehf_for_year_real(self):
+    def test_ehf_for_year_real(self, threshold):
         """ehf_for_year on real data: EHF values should be finite and ≥ 0."""
-        baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
-        t90 = compute_ehf_threshold(baseline_years=baseline)
-        ehf = ehf_for_year(1990, t90)
+        ehf = ehf_for_year(1990, threshold)
         post = ehf.values[33:, :, :]
         finite = post[np.isfinite(post)]
         assert len(finite) > 0
