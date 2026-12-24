@@ -1,6 +1,6 @@
 project:
   name: agriculture-risk-monitoring-system
-  scope_version: v5.5
+  scope_version: v5.6
   manifest_schema_version: '1.0'
   description: Data source registry for Project 5. Each entry under 'sources' records canonical
     provenance (retrieval URL, date, retriever), storage layout, semantic schema, known quirks,
@@ -817,3 +817,47 @@ phase04_processed_products:
       on season_year = yield year - 1 (src/processing/crop_calendar.py)."
     - "Definitions, validation performed and known limitations: docs/methodology.md section 9."
     - "Total size on disk about 14 GB, of which the SPEI monthly grids are 5.7 GB."
+    - "Known defect (found in Phase 05): the SPEI grids have no value where the baseline totals are
+      not positively skewed (October SPEI-12: 4,409 of 28,577 cropping cells) and in cell-seasons
+      below the lower end of the fitted distribution. Not corrected yet; do not use as a predictor."
+    - "Frost counts use SILO minimum temperature, which is not homogenised; their trends are not
+      evidence of a change in climate (docs/methodology.md 10.6)."
+phase05_processed_products:
+  description: Derived data products created in Phase 05 (Extreme Value Analysis). Gitignored
+    and regenerable from the committed scripts and the products of Phases 01 and 04. Per-cell
+    arrays follow the order of get_cropping_cells() (28,577 cells).
+  products:
+    - key: evt_blocks
+      path: data/processed/evt/blocks/{variable}.nc
+      producer: scripts/phase05_s02_block_series.py
+      description: One value per season and cell for the four fitted and three screened variables,
+        1961-2024 (EHF 1961-2023, block = starting year). Minima are stored negated (attribute sign).
+    - key: evt_screening
+      path: data/processed/evt/screening_cells.parquet
+      producer: scripts/phase05_s02_screening.py
+      description: Eligibility and goodness of fit per cell and variable.
+    - key: evt_stationary
+      path: data/processed/evt/stationary/{variable}.nc
+      region_series: data/processed/evt/stationary/region_curves.parquet
+      producer: scripts/phase05_s03_stationary_fits.py
+      description: GEV parameters and 10-, 20- and 50-season levels per cell, with bootstrap
+        intervals for the 20-season level.
+    - key: evt_trend
+      path: data/processed/evt/trend/{variable}_residuals.npz
+      producer: scripts/phase05_s04a_trends.py
+      description: Residuals of the non-stationary model, for the quantile plots.
+    - key: evt_drought
+      path: data/processed/evt/drought/october_accumulations.nc
+      producer: scripts/phase05_s04b_accumulations.py
+      description: Rainfall totals (12 and 3 months) and rainfall minus pan evaporation (12 months)
+        ending in October, in mm.
+    - key: evt_pot
+      path: data/processed/evt/pot/daily_sample.nc
+      producer: scripts/phase05_s04c_sample.py
+      description: Daily maximum and minimum temperature and rainfall in the season windows at 192
+        sampled cells.
+  committed_output_tables: "outputs/tables/phase05_*.csv (22 files)"
+  committed_figures: "outputs/figures/phase05_*.png (25 files)"
+  notebook: notebooks/05_extreme_value_analysis.ipynb (reads the committed tables and figures only).
+  notes:
+    - "Methods, results and limits: docs/methodology.md section 10."

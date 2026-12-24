@@ -1,11 +1,11 @@
-# Project 5 — Project Scope (v5.5)
+# Project 5 — Project Scope (v5.6)
 
 **Repo / project codename:** `agriculture-risk-monitoring-system`
 **Formal title:** *Agriculture Risk Monitoring System: A Multi-Method Research Framework for Australian Broadacre Cropping*
 **Short title:** P5 — Agriculture Risk Monitoring System
 **Author:** Kota
-**Last updated:** 2026-12-20
-**Document status:** v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
+**Last updated:** 2026-12-25
+**Document status:** v5.6 patch (2026-12-25) — Pillar 2 recorded as carried out, with its departures from the plan (§3.3, §3.6.1, §5.2, §6.2, §9.2); two data limitations added (§12.2); SPEI correction scheduled before Phase 06. Prior: v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
 **GitHub:** https://github.com/kota2003/agriculture-risk-monitoring-system
 
 ---
@@ -130,7 +130,7 @@ State / territory aggregation will be reported descriptively only, not modeled a
 | Use | Period | Justification |
 |---|---|---|
 | Climate climatology baseline | 1961–1990 (and 1991–2020 as alternative) | WMO standard reference periods; required for SPI/SPEI computation |
-| EVT analyses (Pillar 2) | 1961–present for tmax/tmin/rainfall; 1970–present for evapotranspiration-derived indices | Long record needed for stable extreme-tail estimation. Evappan effective start = 1970 per SILO (s04 empirical finding). |
+| EVT analyses (Pillar 2) | 1961–2024 for tmax/tmin/rainfall (EHF: summers 1961-62 to 2023-24); SPEI-12 from 1971, frequency analysis only | Long record needed for stable extreme-tail estimation. Evappan effective start = 1970 per SILO (s04 empirical finding). |
 | Climate–yield modeling (Pillars 3–5) | **1990–present (wheat/barley); 1994–present (canola)** | ABARES Farm Data Portal historical estimates start at financial year 1990. **Crop-specific (Phase 02 s02):** wheat and barley reconstruct reliably from 1990, but canola's reliable window begins **1994** — pre-1994 canola is near-zero-acreage with survey RSE 22–88% and integer-rounded per-farm values, failing the ±5% region-total reconstruction (RSE gate, see methodology.md §7). **Year alignment:** FDP years are financial years labelled by their end year, so yield year *Y* is joined to the climate of growing-season year *Y − 1* (§4.3; methodology §4.2). |
 | OpenWeather cross-validation (Pillar 6 auxiliary) | **2022–2024 (3 years)** — 10 AAGIS region sample | Sample window sized for a defensible SILO–OpenWeather comparison study within cost-controlled OpenWeather One Call 3.0 usage (§4.5). |
 
@@ -164,7 +164,7 @@ The project adopts a **mixed-resolution spatial design** rather than a single sp
 | Pillar | Primary spatial unit | Rationale |
 |---|---|---|
 | P1 — Climate indicator engineering | **SILO grid cell** (~5 km) | Indicators (SPI, SPEI, EHF, GDD, etc.) are functions of point climate; aggregation is a derived product, not a primary computation |
-| P2 — Extreme Value Analysis | **SILO grid cell**, with **AAGIS region rollup** | Grid-level fitting yields many observation points per region, stabilising tail-parameter estimation; region-level return periods are derived by aggregating grid-level estimates |
+| P2 — Extreme Value Analysis | **SILO grid cell**, with **AAGIS region rollup** | Location and scale per cell, shape pooled by region; pooling steadies the estimates but does not multiply the number of independent seasons (§5.2). Region products: mean of the cells' levels, and a separate fit to the regional mean series |
 | P3 — Climate–yield statistical models | **AAGIS region** | Yield data is published at AAGIS region; this is the natural unit and there is no methodologically sound way to disaggregate annual yield to grid cells |
 | P4 — Machine learning models | **AAGIS region**, with grid-level climate aggregations as features | Yield unit is AAGIS region; grid-level climate enters as engineered features (means, quantiles, extremes within region) |
 | P5 — Spatio-temporal / hierarchical modeling | **AAGIS region** primary; grid-derived neighbourhood structure | Hierarchical structure: region intercepts (yield), with grid-derived spatial weights for region adjacency / covariance |
@@ -335,7 +335,7 @@ Implement literature-grounded climate-extreme indicators rather than bespoke ad-
 | Indicator | Source | What it captures |
 |---|---|---|
 | **SPI** (Standardised Precipitation Index) | McKee et al. (1993); WMO | Precipitation-only drought |
-| **SPEI** (Standardised Precipitation–Evapotranspiration Index) | Vicente-Serrano et al. (2010) | Drought accounting for evaporative demand (uses SILO evappan from 1970) |
+| **SPEI** (Standardised Precipitation–Evapotranspiration Index) | Vicente-Serrano et al. (2010) | Drought accounting for evaporative demand (uses SILO evappan from 1970). Grids incomplete, to be corrected before Phase 06 (§12.2) |
 | **EHF** (Excess Heat Factor) | Nairn & Fawcett (2015) | Summer heatwave occurrence and intensity (threshold is a year-round percentile, so it does not describe heat during the winter-crop season) |
 | **Hot days at flowering** | Threshold-day count (T_max > 30 °C, September–October); heat-stress literature for wheat reproductive development | Heat exposure at the sensitive crop stage |
 | **GDD** (Growing Degree Days) | Standard agronomy | Heat accumulation for crop development |
@@ -349,12 +349,22 @@ Outputs: grid-level indicator time series; region-level aggregated series persis
 
 Apply EVT to characterize the tails of climate-extreme distributions.
 
-**Resolution discipline:** EVT is performed at SILO grid resolution where possible, with region-level return periods obtained as aggregations of grid-level estimates. Grid-level fitting maximises the per-region sample size for tail estimation (many grid cells × many years of block maxima per region), substantially improving stability of GEV/GPD parameter estimates compared to fitting from region-mean series alone.
+**As carried out (v5.6; methodology §10):**
 
-- **GEV (Generalized Extreme Value)** distribution fitted to annual block maxima of relevant indicators (e.g., annual maximum heatwave intensity, annual maximum consecutive dry days) at each grid cell.
-- **GPD (Generalized Pareto Distribution)** fitted to peaks-over-threshold at each grid cell; threshold selection by mean residual life plot and parameter stability.
-- **Return level estimates** with confidence intervals (delta method / bootstrap), aggregated to region.
-- **Non-stationary EVT**: location and / or scale parameters as functions of time, to test for distributional change. Reported with appropriate uncertainty given the difficulty of detecting tail-parameter trends.
+- **GEV** fitted to one value per season at every cropping cell: hottest day (September–October), coldest night (August–October), longest dry spell (April–October), maximum EHF (July–June). Location and scale per cell, shape pooled by region, L-moment estimation; the same model fitted to each region's mean series.
+- **Return levels** for 10, 20 and 50 seasons with intervals from resampling whole seasons.
+- **Non-stationary GEV:** location, and location with scale, linear in time; both reported, effect sizes with intervals.
+- **Drought** as the change in how often SPI falls below its baseline 1-in-20 level, not as a return level.
+- **GPD** (peaks over threshold) at 192 sampled cells as a check on the GEV levels, with mean-residual-life plots and threshold stability.
+
+**Departures from the plan of v5.5, and why:**
+
+1. *SPI and SPEI are not fitted with the GEV.* An index value is already a probability statement; its return level restates the definition.
+2. *Day counts are not fitted.* A count is not a block maximum, and many cells have seasons with none. The hottest day and coldest night were added to carry the temperature tails.
+3. *The GPD is fitted at sampled cells, not at every cell*, because a threshold has to be inspected; and not for EHF, because daily EHF is not stored.
+4. *The shape is pooled by region* instead of being estimated in each cell.
+5. *The earlier statement that grid-level fitting multiplies the sample for tail estimation is withdrawn.* Neighbouring cells share their seasons: about 64 seasons carry the information however many cells are used.
+6. *`pyextremes` is not used*; `scipy` and `numpy` suffice (§9.2).
 
 This pillar exists because the project frames itself around *extremes*. Failing to apply EVT to a project on climate extremes would be a reviewer-visible gap.
 
@@ -431,7 +441,7 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 | 02 | Data Quality & Cross-Validation | (P1, P6 aux.) | Verify integrity; region code-to-name mapping; OpenWeather–SILO comparison; grid-to-region aggregation consistency |
 | 03 | Exploratory Analysis | — | Spatial-temporal patterns of climate and yields |
 | 04 | Climate Indicator Engineering (grid-level) | P1 | Compute literature-grounded indicators at SILO grid resolution |
-| 05 | Extreme Value Analysis (grid-level fit, region rollup) | P2 | EVT on climate indicators; return periods |
+| 05 | Extreme Value Analysis (grid-level fit, region rollup) ✓ | P2 | EVT on climate extremes; return levels; change since 1961 |
 | 06 | Climate–Yield Statistical Models | P3 | Panel + quantile regression linkage |
 | 07 | Machine Learning Models | P4 | ML benchmarks + SHAP |
 | 08 | Spatio-Temporal Modeling | P5 | Hierarchical / spatial structure |
@@ -480,15 +490,17 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 
 - **Goal:** Implement and validate literature-grounded climate extreme indicators at SILO grid resolution.
 - **Deliverables (actual):** `src/indicators/_base.py` (growing windows, SILO loader, cell map), `heat.py` (GDD, EHF), `drought.py` (SPI-3/12, CDD, SPEI-3/12), `frost.py`, `flowering_stress.py` (hot and frost days around flowering); orchestration scripts `scripts/phase04_s01` … `s06b`; per-year indicator grids under `data/processed/indicators/` (gitignored, ~14 GB) and region series for every indicator; `src/processing/indicator_yield.py` and `outputs/tables/s06_indicator_yield_*.csv` (indicators against yield, with and without rainfall controls); `notebooks/04_climate_indicators.ipynb`. Definitions and validation are in methodology §9.
-- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries are missing for SPEI, EHF and season frost; the flowering window is fixed nationally (no regional phenology); `notebooks/04_climate_indicators.ipynb` predates the final code and does not run against it.
+- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries are missing for SPEI, EHF and season frost; the flowering window is fixed nationally (no regional phenology); `notebooks/04_climate_indicators.ipynb` predates the final code and does not run against it; the SPEI grids have no value in part of the cells and in some of the driest cell-seasons (found in Phase 05; methodology §9.4), **to be corrected in a separate step before Phase 06**.
 - **Record:** first closed on 2026-07-29 before the work was integrated or fully run; repaired and run end to end on 2026-12-16/17 (PROJECT_LOG, Phase 04 Step 05). Tag `v0.4.1-phase04-repaired` marks the valid state.
 - **Exit criterion:** SPI, SPEI (using evappan from 1970), EHF, GDD, consecutive dry days, frost days computed at grid resolution, validated, persisted, and aggregated to AAGIS region.
 
-#### Phase 05 — Extreme Value Analysis
+#### Phase 05 — Extreme Value Analysis ✓ (completed 2026-12-25)
 
 - **Goal:** Apply EVT to climate extremes at grid level, aggregate return periods to region, test stationarity.
-- **Deliverables:** GEV / POT models per grid cell × indicator; region-aggregated return level maps; non-stationary EVT extension; diagnostic plots.
-- **Exit criterion:** Return periods estimated with appropriate diagnostics; grid-level fitting yields stable per-region tail estimates; non-stationary results reported with honest uncertainty.
+- **Deliverables (actual):** `src/models/` (`evt.py`, `block_maxima.py`, `evt_screening.py`, `evt_stationary.py`, `evt_trend.py`, `evt_checks.py`, `drought_frequency.py`, `pot.py`); `scripts/phase05_s02` … `s04c`; `outputs/tables/phase05_*.csv` and `outputs/figures/phase05_*.png`; `notebooks/05_extreme_value_analysis.ipynb`; methodology §10.
+- **Outcome:** the hottest September–October day of a 1-in-20 season is 2.1 °C [0.5, 3.7] higher than in the climate of 1961, supported by the homogenised station record. Summer EHF has risen, by an amount that depends on the model. Dry August–October periods are more frequent in the east and South Australia; an increase in twelve-month drought is not demonstrated. Dry-spell length shows no change. The trend in cold extremes is withheld, because SILO minimum temperature is not homogenised.
+- **Open gaps:** no homogenised rainfall or evaporation record was used; multi-year droughts are not represented; whether the EHF rise is understated by the minimum-temperature drift was not checked.
+- **Exit criterion:** Return periods estimated with appropriate diagnostics; grid-level fitting yields stable per-region tail estimates; non-stationary results reported with honest uncertainty. *Met, except for cold extremes, whose change is not reported.*
 
 #### Phase 06 — Climate–Yield Statistical Models
 
@@ -545,7 +557,7 @@ Indicative only. The user has stated time horizon is open; quality-gating (per P
 | 02 (quality) | 2–3 | |
 | 03 (EDA) | 1–2 | 2026-07-18 → 2026-07-19; year-alignment correction 2026-12-18 |
 | 04 (indicators) | 2–3 | 2026-07-21 → 2026-07-29 initial work; repaired and fully run 2026-12-16 → 2026-12-17 |
-| 05 (EVT) | 2–4 | |
+| 05 (EVT) | 2–4 | 2026-12-20 → 2026-12-25 |
 | 06 (Statistical) | 3–5 | |
 | 07 (ML) | 2–4 | |
 | 08 (Spatio-temporal) | 2–4 | |
@@ -653,7 +665,7 @@ Additional libraries added phase-by-phase per §11.7:
 
 - Phase 03 EDA: matplotlib, seaborn
 - Phase 04 indicators: scipy
-- Phase 05 EVT: pyextremes
+- Phase 05 EVT: (no new deps; scipy and numpy)
 - Phase 06 statistical: statsmodels, linearmodels
 - Phase 07 ML: scikit-learn, xgboost, lightgbm, shap
 - Phase 08 spatial extra: libpysal, contextily
@@ -838,6 +850,8 @@ At each phase boundary, recommend Knowledge updates to the user. Aim for ~5 file
 - **OpenWeather sample window (2022–2024)** limits statistical power of the SILO comparison to a 3-year seasonal cycle. Sample is nonetheless sufficient for the auxiliary methodological finding claimed in §5.6.4.
 - **SILO interpolation quality** degrades in station-sparse regions. The project's restriction to broadacre cropping mitigates this since cropping zones have denser station coverage.
 - **SILO evappan variable** effectively populated from 1970 onward. SPEI (which uses evappan) is therefore restricted to 1970+ (§3.3, §5.1).
+- **SILO minimum temperature is not homogenised.** It runs warm against ACORN-SAT in the early decades, by about 1.5 °C in the 1960s and 0.3 °C in the 2020s for the coldest August–October night. It is unsuitable for trends in cold extremes, and frost counts carry the drift (methodology §9.4, §10.6).
+- **SPEI grids are incomplete**, and pan evaporation has changed with opposite signs in neighbouring regions, which cannot be told apart from observing changes. SPEI is not used as evidence of change, and not as a predictor until the grids are corrected (methodology §9.4, §10.5).
 - **Pre-1990 yield data non-comparability** restricts yield-linkage analysis to 1990+ (§3.3, §4.3).
 - **AAGIS shapefile geometry errors** are known and repaired via `shapely.make_valid()` at ingest time (§3.1).
 
@@ -954,7 +968,14 @@ agriculture-risk-monitoring-system/
 │   │   └── flowering_stress.py  # Phase 04 s06 (hot / frost days around flowering)
 │   ├── models/
 │   │   ├── __init__.py
-│   │   ├── evt.py               # Phase 05
+│   │   ├── evt.py               # Phase 05 (GEV estimators, likelihood)
+│   │   ├── block_maxima.py      # Phase 05 (seasonal extremes per cell)
+│   │   ├── evt_screening.py     # Phase 05
+│   │   ├── evt_stationary.py    # Phase 05
+│   │   ├── evt_trend.py         # Phase 05
+│   │   ├── evt_checks.py        # Phase 05
+│   │   ├── drought_frequency.py # Phase 05
+│   │   ├── pot.py               # Phase 05 (peaks over threshold)
 │   │   ├── statistical.py       # Phase 06
 │   │   ├── ml.py                # Phase 07
 │   │   └── spatial.py           # Phase 08
@@ -984,7 +1005,7 @@ agriculture-risk-monitoring-system/
 │       └── .gitkeep
 │
 └── docs/
-    ├── project_scope.md      # this document (v5.5)
+    ├── project_scope.md      # this document (v5.6)
     ├── findings.md           # Phase 10
     ├── methodology.md        # skeleton at Phase 01 s09, expanded through Phase 10
     └── phase_summaries/      # gitignored
@@ -1026,3 +1047,4 @@ Later tags: `v0.2-phase02-complete`, `v0.3-phase03-complete`, `v0.4.1-phase04-re
 | v5.3 | 2026-07-30 | Drafted at the first Phase 04 close but never committed; superseded by v5.4. |
 | **v5.4** | **2026-12-18** | **Patch.** (a) Year alignment: FDP years are financial years ending, so yield year *Y* pairs with growing-season year *Y − 1* (§3.3, §4.3); the Phase 03 statement that annual climate weakly predicts yield is withdrawn and replaced (§6.2 Phase 03; methodology §8.4). (b) Phase 04 recorded complete with actual deliverables, open gaps and the repair record (§6.2); §6.4 actual durations; Appendix A/B updated. |
 | **v5.5** | **2026-12-20** | **Patch.** Pillar 1 indicator set revised after checking EHF against its source and the indicators against yield (PROJECT_LOG, Phase 04 Step 06): EHF follows Nairn & Fawcett (T95 over 1971–2000; heatwave days by three-day period) and is re-scoped as a summer heatwave measure; hot days and frost days in the flowering window added (§5.1); §6.2 Phase 04 deliverables and open gaps updated. |
+| **v5.6** | **2026-12-25** | **Patch.** Phase 05 recorded as carried out, with six departures from the plan (§5.2): no GEV on SPI/SPEI or day counts, hottest day and coldest night added, GPD at sampled cells and not for EHF, shape pooled by region, the sample-multiplication statement withdrawn, no `pyextremes`. §3.3, §3.6.1, §6.1, §6.2, §6.4, §9.2 updated to match. §12.2: SILO minimum temperature unsuitable for cold-extreme trends; SPEI grids incomplete, correction scheduled before Phase 06. |

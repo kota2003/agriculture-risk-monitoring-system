@@ -414,9 +414,8 @@ def main(
                 n_skipped += 1
                 continue
 
-            # Use southern-winter window for the grid-level computation
-            # (QLD window applies at region aggregation; same approach as GDD s01).
-            window = get_growing_window(221)  # southern_winter default
+            # April-October for all cells, Queensland included (as for GDD).
+            window = get_growing_window(221)
 
             try:
                 da = cdd_growing_season(year, window, threshold=RAIN_DRY_THRESHOLD)

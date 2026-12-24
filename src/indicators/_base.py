@@ -16,12 +16,12 @@ Design notes (scope §3.6, §5.1):
     means / distributional summaries) produced by the calling script, not
     here.
   - Growing-season windows follow Australian broadacre conventions:
-      * Southern winter crops (wheat, barley, canola) — April to October
-        (months 4-10), applicable to all Wheat-Sheep and High-Rainfall zones
-        EXCEPT QLD-dominant regions.
-      * QLD summer-dominant zone (region codes 3xx) — September to February
-        (months 9-12 + 1-2 of the following calendar year).  This is handled
-        by returning a pair of month-lists and a `cross_year` flag.
+      * Winter crops (wheat, barley, canola) — April to October (months 4-10).
+        Every seasonal indicator of the project uses this window in every
+        region, Queensland included.
+      * QLD summer crops (region codes 3xx) — September to February (months
+        9-12 + 1-2 of the following calendar year).  Defined for summer crops,
+        which are outside the scope of the project; no indicator uses it.
   - Task F decision (Phase 04 s01): t005 mask is the primary analysis mask;
     t010 is retained for a lightweight robustness check after all indicators
     are computed; t020 is not used.
