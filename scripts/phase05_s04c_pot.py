@@ -19,6 +19,10 @@ unweighted means over the sampled cells; the headline is their median over the
 broadacre regions. Intervals (95%) resample whole seasons with the threshold
 held fixed; both methods and all cells use the same resampled seasons.
 
+`record_beyond_*` marks cells whose own record lies beyond the upper end of the
+fitted distribution, which moment-type estimators do not rule out: the fit is then
+too short-tailed for the data it was made from.
+
 How the difference is read, fixed before the fits: against the width of the
 Step 03 interval. A headline difference below a quarter of that width is called
 agreement, one above half of it disagreement. An interval of the difference that
@@ -80,6 +84,12 @@ def _gev_own_shape(x: np.ndarray, var) -> np.ndarray:
     return pot.physical_level(evt.return_level(pot.PERIOD, loc, scale, xi), var)
 
 
+def _upper_end(start, scale, xi) -> np.ndarray:
+    """Upper end of a GEV or GPD on the fitted scale; inf unless xi < 0."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(xi < 0, start - scale / xi, np.inf)
+
+
 def _region_mean(x: np.ndarray, region: np.ndarray) -> np.ndarray:
     """Mean over the sampled cells of each region, on the last axis."""
     return np.stack([x[..., region == r].mean(axis=-1) for r in np.unique(region)], -1)
@@ -104,6 +114,8 @@ def main(n_boot: int) -> None:
             at = fit03.isel(cell=rows)
             step03 = at["level"].sel(period=int(pot.PERIOD)).values
             width = np.abs(at["level20_high"] - at["level20_low"]).values
+            gev_end = _upper_end(at["loc"].values, at["scale"].values, at["xi"].values)
+        gev_passed = x.max(axis=0) > gev_end
         own = _gev_own_shape(x, var)
         own_boot = np.stack([_gev_own_shape(x[s], var) for s in seasons])
 
@@ -138,6 +150,12 @@ def main(n_boot: int) -> None:
             if not (low <= high).all():
                 errors.append(f"{name}: intervals not ordered")
             main_level = level[pct]
+            pot_passed = np.array(
+                [
+                    e.excess[-1] > _upper_end(0.0, f.scale[0], f.xi[0])
+                    for e, f in zip(events, fits)
+                ]
+            )
             clustering = [pot.dispersion(e.season, n_seasons) for e in events]
             for c, (e, f) in enumerate(zip(events, fits)):
                 cell_rows.append(
@@ -157,6 +175,8 @@ def main(n_boot: int) -> None:
                         "level20_step03": step03[c],
                         "level20_gev_own_shape": own[c],
                         "step03_width": width[c],
+                        "record_beyond_pot": pot_passed[c],
+                        "record_beyond_step03": gev_passed[c],
                     }
                 )
 
@@ -183,6 +203,8 @@ def main(n_boot: int) -> None:
                 "own_high": d_high,
                 "pot_width": np.median(high - low),
                 "dispersion": np.median(clustering),
+                "record_beyond_pot": pot_passed.mean(),
+                "record_beyond_step03": gev_passed.mean(),
             }
         )
         for pct, events, fits in by_threshold:
