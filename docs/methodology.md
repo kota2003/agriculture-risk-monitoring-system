@@ -2,9 +2,9 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-20 (Phase 04 s06: EHF aligned to source definition; flowering-window heat and frost indicators; indicator–yield check)
-**Status:** Progressive document — Sections 1–9 (Phases 01–04) are populated; Sections 10–15 (Phases 05–10) are placeholders that will be filled as each phase executes.
-**Companion documents:** `docs/project_scope.md` (v5.5); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
+**Last updated:** 2026-12-25 (Phase 05: extreme value analysis; corrections to §9 on the growing window, SPEI and minimum temperature)
+**Status:** Progressive document — Sections 1–10 (Phases 01–05) are populated; Sections 11–15 (Phases 06–10) are placeholders that will be filled as each phase executes.
+**Companion documents:** `docs/project_scope.md` (v5.6); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
 ---
 
@@ -304,7 +304,9 @@ All indicators are computed per SILO grid cell on the cropping mask (t005 thresh
 
 ### 9.1 Growing windows
 
-Winter crops: April–October. Queensland (region codes 3xx): September–February, labelled by the start year. Sub-windows for flowering are defined (wheat September–October, canola August–September) but not yet used by an indicator.
+April–October in every region, Queensland included. The three crops of this project are winter crops in Queensland too. Two windows around flowering are used for daily temperature: September–October for heat and August–October for frost.
+
+*Correction (Phase 05 s02).* Earlier versions of this section, and comments in the Phase 04 scripts, gave September–February for Queensland (region codes 3xx). That window is defined in `_base.py` but was never applied: GDD, CDD and season frost days were computed for April–October everywhere. No output changed.
 
 ### 9.2 Indicator definitions as implemented
 
@@ -323,7 +325,7 @@ Pan evaporation stands in for potential evapotranspiration in SPEI; this is a si
 
 ### 9.3 Validation performed
 
-Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell. The EHF threshold (T95) ranges 17.5–33.1 °C; broadacre-mean heatwave days fall almost entirely in November–March (January 9.2, February 6.9, December 4.8 days; zero from May to September), as the source definition implies, and summer totals rise from about 19 days per summer in the 1960s to 33 in the 2010s. Hot days at flowering average 5.5 per season across broadacre regions (4.5 in the 1960s, 7.4 in the 2010s), from none in Tasmania to 20 in the Queensland Western Downs. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
+Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell (this holds by construction and says nothing about the cells without a fit; see §9.4). The EHF threshold (T95) ranges 17.5–33.1 °C; broadacre-mean heatwave days fall almost entirely in November–March (January 9.2, February 6.9, December 4.8 days; zero from May to September), as the source definition implies, and summer totals rise from about 19 days per summer in the 1960s to 33 in the 2010s. Hot days at flowering average 5.5 per season across broadacre regions (4.5 in the 1960s, 7.4 in the 2010s), from none in Tasmania to 20 in the Queensland Western Downs. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
 
 ### 9.4 Known limitations
 
@@ -332,7 +334,8 @@ Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean
 - **The 30 °C heat threshold was fixed in advance** from the heat-stress literature on wheat reproductive development, with 32 °C and 34 °C stored for sensitivity; it was not selected by its correlation with yield (§9.7).
 - **Frost is not separable from drought at this scale.** Dry seasons have clear, cold nights. Flowering-window frost counts show no association with regional yield once rainfall is allowed for (§9.7). Frost damage is also local (topography, canopy conditions), which a regional mean of screen temperature cannot resolve. No claim about frost damage is made from these series.
 - **Within-region distributional summaries** exist for GDD, CDD and SPI (p10, p25, p75, p90, std) and for the flowering-window counts (p10, p50, p90, std); SPEI, EHF and season frost carry the regional mean only.
-- **SPEI gaps.** A few region-months per year are undefined in three Pastoral regions with two to five cropping cells (311, 312, 512). No broadacre region is affected.
+- **SPEI grids are incomplete (found in Phase 05 s04b; not yet corrected).** The log-logistic as implemented can be fitted only where the baseline totals are positively skewed. October SPEI-12 has no value in 4,409 of the 28,577 cropping cells, and in the fitted cells a season whose total lies below the lower end of the fitted distribution is blank, although it is the driest of all (15,184 cell-seasons). Regional SPEI means are therefore means over part of the cells and leave out the driest cases. SPEI-3 uses the same code. An earlier version of this section stated that no broadacre region was affected; that referred to regions with no value at all and was misleading. SPEI is not to be used as a predictor until corrected (planned before Phase 06). The SPEI-3 row of §9.7 is subject to this. SPI is not affected.
+- **Minimum temperature in SILO is not homogenised (Phase 05 s04a).** Against the homogenised station record, the coldest August–October night in SILO is about 1.5 °C too warm in the 1960s and 0.3 °C in the 2020s (§10.6). Frost-day counts carry this drift: a trend in them is not evidence of a change in climate.
 - **Daily EHF grids are not stored** (about 1.5 GB per year); monthly heatwave-day counts and monthly maximum EHF are kept, so any seasonal or annual block can be formed later.
 
 ### 9.5 Computation note
@@ -374,13 +377,80 @@ Reading, with its limits:
 
 ## 10. Phase 05 — Extreme Value Analysis
 
-*Placeholder — this section will be populated at Phase 05 completion. Planned content:*
+Results are shown in `notebooks/05_extreme_value_analysis.ipynb`. The design was committed before any fit (PROJECT_LOG, Phase 05 Steps 01 and 04), and so was the code of the frequency and threshold analyses; choices made after seeing a result are marked as such in the log.
 
-- GEV vs POT modelling choice per indicator.
-- Threshold selection method for POT (mean residual life plot, parameter stability).
-- Return-level estimation with confidence intervals (delta method / bootstrap).
-- Grid-level fitting → region rollup aggregation formula.
-- Non-stationary EVT: parameter-as-function-of-time specifications; effect-size reporting.
+### 10.1 Variables
+
+| Variable | Block | Treatment |
+|---|---|---|
+| Hottest day (TXx) | September–October | GEV; GPD at sampled cells |
+| Coldest night (TNn), fitted as the maximum of −T_min | August–October | GEV; GPD at sampled cells |
+| Longest dry spell (CDD) | April–October | GEV; GPD at sampled cells |
+| Maximum EHF | July–June | GEV (daily EHF is not stored, so no GPD) |
+| SPI-12, SPI-3, SPEI-12 at October | — | frequency below the baseline 1-in-20 level |
+| Hot-day and frost-day counts | — | not fitted |
+
+**Why SPI and SPEI are not fitted.** An index value is already a probability statement: its 1-in-20 level is −1.645 by construction, so a return level would restate the definition. **Why day counts are not fitted.** A count is not the maximum of a block, and many cells have seasons with none.
+
+**Screening.** Every candidate went through one rule, fixed beforehand: at least 90% of broadacre cells eligible (50 or more blocks, fewer than 10% on a hard bound) and at most 15% of those with a probability-plot correlation below the 5% point simulated for their shape. The four fitted variables pass; the counts fail (47% and 74% eligible); the seasonal minimum of SPI-3 passes and is excluded for the reason above.
+
+### 10.2 Stationary fits
+
+Each cell has its own location and scale, estimated by L-moments. The shape is estimated once per region from the mean L-skewness of its cells, because 64 seasons determine a shape poorly. Whether a region's cells can share a shape was tested against both independent and correlated cells; 7 of 80 region–variable pairs failed and keep cell-wise shapes. The choice moves the 20-season level by at most 3.4% of its interval width.
+
+Two products are kept apart: the **typical cell** (mean of the cells' levels) and the **region season** (level of the regional mean series, the one to set beside regional yield).
+
+Levels are given for 10, 20 and 50 seasons and describe the average climate of 1961–2024.
+
+### 10.3 Uncertainty
+
+Whole seasons are resampled, keeping all cells of a season together (1,000 samples, 95% percentile intervals). Neighbouring cells share their weather, so adding cells steadies an estimate but does not add seasons. Broadacre summaries use the same resampled seasons in every region.
+
+### 10.4 Change over time
+
+Location linear in calendar year (main model); location and log-scale linear in year (second model). Both are reported and neither is selected by its fit. Up to 100 cells per region enter an independence likelihood after standardisation by their own mean and L-scale. The result is the difference between the climates fitted at the first and last season, summarised as the median over the 20 broadacre regions.
+
+| Variable | Change in the 20-season level | Second model | The old 1-in-20 level returns every |
+|---|---|---|---|
+| TXx | +2.1 °C [0.5, 3.7] | +2.1 °C [0.5, 4.3] | 5.1 seasons [2.3, 13.0] |
+| Maximum EHF | +8.9 °C² [1.7, 16.0] | +22.4 °C² [6.3, 41.4] | 10.8 seasons [5.7, 16.8] |
+| CDD | +0.1 days [−2.1, 3.0] | +2.2 days [−4.8, 9.0] | 19.0 seasons [14.0, 26.8] |
+
+For EHF the direction is common to both models and the size is not.
+
+### 10.5 Drought frequency
+
+The share of cell-seasons at or below −1.645 is compared between the seasons up to 1990 and from 1991. SPI-12 was named the main index beforehand.
+
+"No change" is not 5%. The baseline level is itself estimated from about 30 seasons, so later seasons fall below it more often even in an unchanged climate. The reference is the mean over 1,000 random orders of the seasons, with the level estimated again each time; it does not assume that the fitted distribution is right in the dry tail, which a simulation from that distribution would.
+
+| Index | From 1991 | Expected | 95% range, random order |
+|---|---|---|---|
+| SPI-12 (main) | 9.5% | 6.4% | 2.4–11.4% |
+| SPI-3, August–October (second) | 16.2% | 7.1% | 2.1–13.7% |
+
+An increase in twelve-month drought is not demonstrated. Dry August–October periods have become more frequent, in the east and South Australia and not in Western Australia. SPEI-12 rises too but is not used as support: it follows changes in pan evaporation that have opposite signs in neighbouring regions.
+
+### 10.6 Results withheld: the coldest night
+
+SILO shows slightly colder extremes, against the direction recorded in advance. The same model was fitted to the homogenised station record (ACORN-SAT) and to SILO at the same places: +0.83 °C against −0.66 °C at 27 stations, with a gap that closes from 1.5 °C (1960s) to 0.3 °C (2020s). For the hottest day the two records agree (+2.50 and +2.13 °C at 29 stations). SILO interpolates observations that are not homogenised. No statement about a change in frost risk is made, and the stationary TNn levels are uncertain by about 1 °C beyond their intervals. EHF uses minimum temperature as well, so its rise may be understated; this was not checked.
+
+### 10.7 Check against peaks over threshold
+
+GPD fits at 192 cells (9 or 10 per region) to events above the 95th percentile of the window's days or dry spells, compared at the 20-season level. A difference below a quarter of the interval width was called agreement beforehand. TXx (−0.13 °C, 7% of the width) and CDD (−0.07 days, under 1%) agree. TNn differs by +0.23 °C (24%), just inside the limit, but in 62.5% of the cells the observed record lies beyond the fitted GPD end, against 1.6% for the GEV; the comparison is a weak check there and is not counted as support.
+
+### 10.8 Limits
+
+- About 64 seasons carry all the information. In a single region a trend is typically as uncertain as it is large; regions are not ranked.
+- Seasons are treated as exchangeable around the trend. Droughts lasting several years are not represented.
+- A straight line in time describes the record and is not a projection.
+- No homogenised rainfall or evaporation record was available to check CDD, SPI or SPEI.
+- CDD measures dry-spell length and is not a measure of drought: the known drought seasons are not consistently among its longest.
+- No statement about yield is made. Whether these extremes add information beyond seasonal rainfall is for Phase 06, whose heat predictor remains the count of days above 30 °C, fixed in advance.
+
+### 10.9 Software
+
+`scipy` and `numpy` only. `pyextremes` was planned and not used: the design needs fits vectorised over cells and a likelihood pooled over cells. Modules: `src/models/evt.py`, `block_maxima.py`, `evt_screening.py`, `evt_stationary.py`, `evt_trend.py`, `evt_checks.py`, `drought_frequency.py`, `pot.py`.
 
 ---
 
@@ -483,5 +553,6 @@ Reading, with its limits:
 | 2026-12-18 | §4.2 year-alignment rule added; §8.4 rewritten after the Phase 03 s07 correction (earlier weak-linkage result withdrawn); Section 9 (Phase 04) populated from the repaired and fully run indicator set; companion scope version v5.4. |
 | 2026-12-20 | Section 9 revised at Phase 04 s06: EHF brought to the Nairn & Fawcett definition (T95, 1971–2000, three-day-period heatwave days, monthly outputs); flowering-window heat and frost counts added; §9.7 indicator–yield check added; companion scope version v5.5. |
 | 2026-12-20 | §9.5 updated at Phase 04 s07: shared region aggregation, cell I/O, feature table, and the day-count reading fix. |
+| 2026-12-25 | Section 10 (Phase 05) populated. §9.1 growing window corrected (April–October everywhere); §9.3–9.4 corrected on SPEI coverage and extended by the minimum-temperature limitation; companion scope version v5.6. |
 
 *End of methodology.md.*

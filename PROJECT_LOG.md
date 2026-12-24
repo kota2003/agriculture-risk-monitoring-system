@@ -2128,3 +2128,46 @@ Regions above the range of random orders: SPI-12 2 (321, 331); SPI-3 6 (121, 123
 **Scope:** no revision in this step. For the patch at closure: GPD fitted at a sample of cells and not for EHF (Step 01, Step 04 design).
 
 **Impact:** The analytical part of Phase 05 is complete. Next: s05 (notebook, methodology, scope patch, manifest, closure).
+
+## 2026-12-25 — Phase 05, Step 05: Notebook, documents and phase closure
+
+**Context:** All analytical steps of Phase 05 are merged (`main` = `1d3d9e2`, tag `v0.5.5-s04c-pot`). This step presents the results, brings the documents up to date and closes the phase. Branch `phase-05-s05-closure`. No analysis was run and no result was changed.
+
+**Deliverables:**
+
+1. `notebooks/05_extreme_value_analysis.ipynb` (commit `581ac8c`), executed end to end. It reads only the committed tables and figures, so it runs without the climate archive, and its last cell compares 17 numbers quoted in the text with the tables and fails if they differ.
+2. `docs/methodology.md`: section 10 written; sections 9.1, 9.3 and 9.4 corrected (below).
+3. `docs/project_scope.md` v5.5 → **v5.6** (patch).
+4. `README.md`: findings of Phase 05, status, limitations.
+5. `data/raw/manifest.yaml`: `phase05_processed_products` added; SPEI defect and frost caveat noted under Phase 04.
+6. Comments only, in `src/indicators/_base.py` and the Phase 04 scripts for GDD, drought and season frost: the growing window.
+
+**Results of the phase, in the words used in the documents (medians over the 20 broadacre regions):**
+
+- The hottest September–October day of a 1-in-20 season is 2.1 °C [0.5, 3.7] higher than in the climate of 1961; that season now returns about every 5. Supported by the homogenised station record.
+- Maximum summer EHF has risen; the amount depends on the model (9 to 22 °C²).
+- Dry August–October periods are more frequent since 1991 (16% of cell-seasons against 7% expected), in the east and South Australia. An increase in twelve-month drought is not demonstrated.
+- The longest dry spell shows no change.
+- No statement is made on a change in cold extremes.
+- The 20-season levels do not depend on the choice between block maxima and threshold fits for heat and dry spells; for cold nights that check is weak.
+
+**Scope v5.6 — departures from the plan of v5.5:** SPI, SPEI and day counts are not fitted with the GEV; the hottest day and the coldest night were added; the GPD is fitted at 192 sampled cells and not for EHF; the shape is pooled by region; the statement that grid-level fitting multiplies the sample for tail estimation is withdrawn; `pyextremes` is not used. Two data limitations were added to §12.2 (minimum temperature, SPEI).
+
+**Corrections to earlier records:**
+
+1. *Growing window.* Methodology §9.1 and comments in the code gave September–February for Queensland. Every indicator was computed for April–October everywhere (first noted in Step 02). No output changes.
+2. *SPEI coverage.* Methodology §9.4, and the Phase 04 Step 05 entry, stated that no broadacre region is affected by gaps. That referred to regions without any value. Part of the cells in many broadacre regions have none (Step 04b).
+3. *Rounding in the Step 04a entry.* Four values there were rounded twice and are off by one in the last digit. Correct: second model, EHF +22.4 °C² (given as +22.5), CDD +2.2 days (+2.3), lower limit for TNn −0.8 °C (−0.9); upper limit of the new TXx return period 13.0 seasons (13.1). No reading changes.
+
+**Carried forward:**
+
+1. **Correct the SPEI grids in a separate step before Phase 06.** Until then SPEI is not used as a predictor. The SPEI-3 row of methodology §9.7 is to be computed again afterwards.
+2. Phase 06 takes the count of days above 30 °C as its heat predictor, fixed in advance (Step 01).
+3. Not checked in this phase: whether the minimum-temperature drift lowers the EHF trend; rainfall and evaporation against a homogenised record.
+4. `notebooks/04_climate_indicators.ipynb` still does not run against the current code.
+
+**Tests (measured):** 291 collected: **290 passed, 1 skipped**, 22 min 15 s, after all code changes of this step.
+
+**Scope:** v5.6 (patch), as above.
+
+**Impact:** Phase 05 (Pillar 2) is complete. Next: the SPEI correction, then Phase 06 (climate–yield statistical models).

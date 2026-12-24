@@ -13,8 +13,8 @@ Goal (scope §5.1, §6.2):
 
 Method:
     - Tbase = 0 degC (Australian broadacre cereal standard; McMaster & Wilhelm 1997).
-    - Growing season = April-October (southern winter crops, all non-QLD regions).
-      QLD regions (3xx) use September-February window.
+    - Growing season = April-October in every region, Queensland included
+      (winter crops).
     - Per-cell GDD = sum over season days of max(T_mean - Tbase, 0).
     - Region aggregation = cos(lat)-weighted mean of cell GDD values within
       each AAGIS region (scope §3.6.3; within-region distributional summaries
@@ -211,10 +211,9 @@ def main(years: list[int], tbase: float, dry_run: bool) -> int:
             continue
 
         # Choose growing-season window.
-        # For the grid-level computation we use the southern-winter window
-        # for all cells; QLD-specific window is noted for future per-cell
-        # window selection when indicator panel is built.
-        window = get_growing_window(221)  # southern_winter (non-QLD default)
+        # April-October for all cells, Queensland included: the crops studied
+        # are winter crops there too.
+        window = get_growing_window(221)
 
         try:
             da = gdd_growing_season(year, window, tbase=tbase)

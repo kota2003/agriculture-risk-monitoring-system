@@ -2,7 +2,7 @@
 
 *A Multi-Method Research Framework for Australian Broadacre Cropping*
 
-_Last updated: 2026-12-20 — Phase 04 complete (indicator set revised); Phase 03 climate–yield result corrected_
+_Last updated: 2026-12-25 — Phase 05 (extreme value analysis) complete_
 
 ## Overview
 
@@ -36,7 +36,8 @@ The framework is research-depth-first; an interactive monitoring layer (dashboar
 - **Core:** pandas, numpy, requests, pyyaml
 - **Spatial / raster:** xarray, netCDF4, rasterio, geopandas, shapely, pyproj
 - **Visualization:** matplotlib, seaborn
-- **Statistical / EVT (later phases):** statsmodels, linearmodels, scipy.stats, pyextremes
+- **Extreme value analysis:** scipy, numpy (own estimators in `src/models/`)
+- **Statistical models (later phases):** statsmodels, linearmodels
 - **Machine learning (later phases):** scikit-learn, xgboost, lightgbm, shap
 - **Code quality:** black, ruff, pre-commit
 
@@ -51,14 +52,23 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 | Phase 02 | Data Quality & Cross-Validation | ✅ Complete |
 | Phase 03 | Exploratory Analysis | ✅ Complete |
 | Phase 04 | Climate Indicator Engineering | ✅ Complete |
-| Phase 05 | Extreme Value Analysis | ⏭️ Next |
-| Phase 06 | Climate–Yield Statistical Models | Planned |
+| Phase 05 | Extreme Value Analysis | ✅ Complete |
+| Phase 06 | Climate–Yield Statistical Models | ⏭️ Next |
 | Phase 07 | Machine Learning Models | Planned |
 | Phase 08 | Spatio-Temporal Modeling | Planned |
 | Phase 09 | Multi-Method Synthesis & Validation | Planned |
 | Phase 10 | Communication Layer | Planned |
 
-## Findings to date (through Phase 04, exploratory)
+## Findings to date (through Phase 05)
+
+**Climate extremes since 1961** ([notebook](notebooks/05_extreme_value_analysis.ipynb); medians over the 20 broadacre regions, 95% intervals)
+
+- **Extreme heat at flowering has become much more frequent.** The hottest September–October day of a 1-in-20 season is 2.1 °C [0.5, 3.7] higher than in the climate of 1961; what was a 1-in-20 season now returns about every 5. The homogenised station record agrees.
+- **Dry August–October periods are more frequent**: 16% of cell-seasons since 1991 against 7% expected without change, in the east and South Australia but not in Western Australia. An increase in twelve-month drought is not demonstrated, and the longest dry spell shows no change.
+- **Summer heatwaves are more intense**, by an amount that depends on the model (9 to 22 °C² in the Excess Heat Factor).
+- **No claim is made about frost.** The gridded minimum temperature disagrees with the homogenised station record on the direction of change, so that trend is withheld.
+
+**Climate and yield (exploratory)**
 
 - **Whole-belt warming and drying.** Maximum temperature has risen in all 20 broadacre regions (~+0.2 °C/decade; +0.61 °C median between the 1961–1990 and 1991–2020 baselines) and annual rainfall has fallen in all 20 (~−7% median).
 - **Yields are rising but the downside risk is large.** Wheat/barley/canola yields trend up ~+0.2–0.26 t/ha/decade despite the climate, yet a 1-in-10 year is only ~half the regional median — and yield variability concentrates in the drier, more climate-variable regions.
@@ -68,7 +78,7 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 - **Correction.** An earlier version of this README reported that annual climate was a weak predictor of yield. That came from joining each crop to the following year's climate (ABARES years are financial years ending) and has been withdrawn; see `docs/methodology.md` §8.4.
 - **Optional crops (sorghum, cotton) excluded** on the evidence; coverage is locked to wheat/barley/canola for v1.0.
 
-_These are descriptive EDA findings; formal modelling, extreme-value analysis, and validation follow in Phases 05–09._
+_The climate and yield findings are descriptive; formal modelling and validation follow in Phases 06–09._
 
 ## Installation
 
@@ -114,13 +124,13 @@ agriculture-risk-monitoring-system/
 
 | Document | Description |
 |---|---|
-| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.5 |
-| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 04) |
+| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.6 |
+| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 05) |
 | [`PROJECT_LOG.md`](PROJECT_LOG.md) | Append-only decision log (audit trail) |
 
 ## Limitations and Future Work
 
-The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, and — through Phase 03 — climate captured only at annual resolution (growing-season indicators arrive in Phase 04). See `docs/project_scope.md` §12 and `docs/methodology.md` §8 for detail.
+The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, gridded minimum temperature that is not homogenised, and SPEI grids with missing cells that are to be corrected before Phase 06. See `docs/project_scope.md` §12 and `docs/methodology.md` §9.4 and §10.8 for detail.
 
 ## Author
 

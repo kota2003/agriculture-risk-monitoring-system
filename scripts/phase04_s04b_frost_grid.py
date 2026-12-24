@@ -73,7 +73,7 @@ FROST_DIR: Path = INDICATORS_DIR / "frost"
 ANNUAL_DIR: Path = FROST_DIR / "annual"
 REGION_TS_PATH: Path = FROST_DIR / "frost_region_timeseries.parquet"
 
-# Default window for most of Australia; QLD cells use get_growing_window().
+# April-October for all cells, Queensland included.
 DEFAULT_WINDOW = GROWING_WINDOWS["southern_winter"]
 
 
