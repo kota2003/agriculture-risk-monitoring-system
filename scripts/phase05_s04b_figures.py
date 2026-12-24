@@ -56,6 +56,7 @@ def area(seasons: pd.DataFrame) -> None:
                 xytext=(0, 4),
                 textcoords="offset points",
                 fontsize=9,
+                bbox={"fc": "white", "ec": "none", "alpha": 0.85, "pad": 1.5},
             )
         ax.axvline(LAST_EARLY + 0.5, color=GREY, lw=1, ls=":")
         ax.set_title(label)
