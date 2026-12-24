@@ -573,14 +573,15 @@ class TestHeatwaveDayDefinition:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture(scope="module")
+def threshold():
+    """EHF threshold over the full baseline, computed once (~6 minutes)."""
+    baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
+    return compute_ehf_threshold(baseline_years=baseline)
+
+
 @requires_data
 class TestEhfWithRealData:
-    @pytest.fixture(scope="class")
-    def threshold(self):
-        """EHF threshold over the full baseline, computed once (~6 minutes)."""
-        baseline = list(range(EHF_BASELINE_START, EHF_BASELINE_END + 1))
-        return compute_ehf_threshold(baseline_years=baseline)
-
     def test_t90_plausible_australia(self, threshold):
         """T90 over Australia should be in plausible range (15–45°C)."""
         t90 = threshold

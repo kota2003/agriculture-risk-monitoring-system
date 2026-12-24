@@ -2044,3 +2044,44 @@ This check was added after the results were seen. It was prompted by a recorded 
 **Scope:** no revision in this step. For the patch at closure: SILO minimum temperature is not homogenised and is unsuitable for trends in cold extremes.
 
 **Impact:** Heat extremes at flowering and in summer have become more frequent, by a margin that the data support; dry-spell length shows no change; the cold result is withheld. Next: s04b (drought frequency).
+
+## 2026-12-24 — Phase 05, Step 04b: Drought frequency — more dry finishes to the season; no clear change over twelve months
+
+**Context:** Implements s04b of the Step 04 design. Branch `phase-05-s04b-drought-frequency`. The code was committed (`bfa6ee9`) before any frequency was computed.
+
+**Deliverables:** `src/models/drought_frequency.py`; `scripts/phase05_s04b_accumulations.py`, `_drought_frequency.py`, `_figures.py`, `_checks.py`; `tests/test_drought_frequency.py` (10); tables `phase05_s04b_region_drought`, `_broadacre_drought`, `_season_shares`, `_check_single_seasons`, `_check_water_balance`; figures `phase05_s04b_area_in_drought.png`, `_late_share.png`. The class-scoped fixtures of the SPEI and EHF tests are now module-level functions (`c93e9d4`); the pytest 10 warning is gone.
+
+**Two changes to the design, both made before the results were computed:**
+
+1. *The reference for "no change".* The design called for a simulation from the fitted distribution. That simulation assumes the fitted distribution is right in the dry tail, and on the data it is not quite: with the seasons in random order and the level estimated again each time, the late share is 6.4% (SPI-12), 7.1% (SPI-3) and 8.1% (SPEI-12), against 6.2%, 6.1% and 6.6% simulated. The mean over 1,000 random orders is therefore the reference, and their 95% range is what a difference is judged against; the simulated values are kept in the tables. Random orders keep the dependence between cells and treat seasons as independent, so droughts lasting several years make the range somewhat narrow.
+2. *Events are found from the accumulation, not from the stored index.* The October totals were rebuilt for the 28,577 cropping cells and compared with the level itself. Against the stored grids: largest difference 1.4e-07 (SPI-12), 1.3e-07 (SPI-3), 2.6e-06 (SPEI-12); drought assigned differently in 0 cell-seasons wherever a stored value exists. For SPEI the generalised logistic is fitted with the same moments and either sign of skewness, for the reason given under "Defect" below.
+
+**Results — share of cell-seasons at or below the baseline 1-in-20 level, median over the 20 broadacre regions:**
+
+| Index | Up to 1990 | From 1991 [95% interval] | Expected without change | 95% range, random order | Random orders at or above the observed |
+|---|---|---|---|---|---|
+| SPI-12, Nov–Oct (main) | 5.7% | 9.5% [5.7, 14.3] | 6.4% | 2.4–11.4% | 8.5% |
+| SPI-3, Aug–Oct (second) | 5.7% | 16.2% [8.1, 21.8] | 7.1% | 2.1–13.7% | 0.9% |
+| SPEI-12, Nov–Oct, from 1971 (sensitivity) | 7.3% | 16.1% [10.3, 22.6] | 8.1% | 3.7–14.4% | 1.0% |
+
+Regions above the range of random orders: SPI-12 2 (321, 331); SPI-3 6 (121, 123, 131, 321, 322, 422); SPEI-12 9, with one below (522). The late share is above the expectation in 18 (SPI-12), 17 (SPI-3) and 17 (SPEI-12) of the 20 regions. Broadacre cropping area in drought, mean over seasons: SPI-12 5.7% → 9.8%; SPI-3 5.7% → 13.8%; SPEI-12 9.8% → 17.2%.
+
+**Reading:**
+
+1. *The main index does not show a change that the record can support.* Twelve-month drought is more frequent after 1990 in 18 of 20 regions, but the broadacre median lies inside the range of random orders. Stated as: direction up, not distinguishable from the order of the seasons.
+2. *Dry August–October periods have become more frequent.* The SPI-3 share is more than twice the expectation and outside the range. It was the second index, three indices were examined and no adjustment for this is made; it is reported as the second result and not as the headline. The increase is in the eastern regions and South Australia; the three Western Australian regions are at or below the expectation (4.8%, 4.9%, 5.8%).
+3. *No single season carries this.* Leaving out any one season after 1990 leaves the median at 8.3% or more (SPI-12), 13.6% (SPI-3) and 14.1% (SPEI-12).
+4. *SPEI-12 is not used as support.* November–October rainfall fell in all 20 regions between 1971–1990 and 1991–2024 (by 0.4 to 155 mm). Pan evaporation rose in 13 regions and fell in 7, from −132 mm (522) to +124 mm (322), and the SPEI-12 extremes follow it: Eyre Peninsula (421) 37.1% in drought with evaporation up 115 mm and SPI-12 at 4.7%; region 522 2.7% with evaporation down 132 mm. Changes of opposite sign in neighbouring regions cannot be told apart from changes in how pan evaporation was observed and interpolated, as with minimum temperature in Step 04a. No independent evaporation record was examined.
+5. Together with Step 04a: the end of the growing season has become hotter (TXx) and more often dry (SPI-3). CDD showed no change; the longest dry spell and a three-month rainfall deficit are different quantities (Step 03).
+
+**Defect found in the Phase 04 SPEI grids (not corrected here).** The log-logistic of the Phase 04 code can only be fitted when the baseline accumulations are positively skewed. For October SPEI-12, 4,409 of the 28,577 cropping cells have no fit and so no value in any year; in the fitted cells 15,184 of 1,543,158 cell-seasons are blank because the total lies below the lower end of the fitted distribution, which are the driest seasons of all. Consequences: the Phase 04 regional SPEI means are means over a subset of cells and omit the driest cell-seasons; the statement "β > 1 in every fitted cell" (methodology §9) holds by construction; SPEI-3 uses the same code and was not examined by these scripts. SPI is unaffected. The results of this step do not use the stored SPEI grids. Correction is proposed as a separate step before Phase 06; until then SPEI is not to be used as a predictor.
+
+**Checks added after the results were seen** (`phase05_s04b_checks.py`): the leave-one-season-out medians, the share of random orders at or above the observed median, and the rainfall and evaporation changes. The figure script was changed after the results only to make two labels readable.
+
+**Limits:** one split of the record (1990/1991), fixed in advance; no trend is fitted. The interval resamples seasons within periods with the level held fixed; the range of random orders is the stricter comparison. SPI describes rainfall only. A drought of several years is one event counted in several seasons.
+
+**Tests (measured):** 275 collected: **274 passed, 1 skipped**, 23 min 34 s. `phase05_s04b_checks.py` has no tests of its own.
+
+**Scope:** no revision in this step. For the patch at closure: the reference for "no change" in the frequency analysis; SPEI not used as evidence of change; the SPEI defect and its correction.
+
+**Impact:** Drought frequency is reported with what the record supports: more frequent dry August–October periods in the east and south, no demonstrated change at twelve months. Next: s04c (peaks over threshold).
