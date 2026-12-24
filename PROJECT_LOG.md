@@ -2085,3 +2085,46 @@ Regions above the range of random orders: SPI-12 2 (321, 331); SPI-3 6 (121, 123
 **Scope:** no revision in this step. For the patch at closure: the reference for "no change" in the frequency analysis; SPEI not used as evidence of change; the SPEI defect and its correction.
 
 **Impact:** Drought frequency is reported with what the record supports: more frequent dry August–October periods in the east and south, no demonstrated change at twelve months. Next: s04c (peaks over threshold).
+
+## 2026-12-25 — Phase 05, Step 04c: Peaks over threshold — agreement for heat and dry spells, a weak check for cold nights
+
+**Context:** Implements s04c of the Step 04 design. Branch `phase-05-s04c-peaks-over-threshold`. The code, with the rule for reading the difference, was committed (`6fc2368`) before any threshold fit to the data.
+
+**Deliverables:** `src/models/pot.py`; `scripts/phase05_s04c_sample.py`, `_pot.py`, `_figures.py`; `tests/test_pot.py` (16); tables `phase05_s04c_cells`, `_summary`, `_stability`; 5 figures `phase05_s04c_*.png`. The daily sample is in `data/processed/evt/pot/` (gitignored).
+
+**Data:** 192 cells, 9 or 10 per broadacre region, spread evenly; 64 seasons, no missing day. The highest value of every season equals the Step 02 block series (0 of 12,288 differ, for each variable).
+
+**Details left open in the design, fixed before the fits:**
+
+1. The GPD is fitted by L-moments, like the GEV of Step 03.
+2. The 20-season level is the value that the highest event of a season exceeds with probability 1/20, with Poisson arrivals. This is the definition behind the GEV levels.
+3. For dry spells, counted in whole days, the threshold is moved to the middle between two whole numbers.
+4. A median difference below a quarter of the width of the Step 03 interval is called agreement, one above half of it disagreement.
+5. Intervals resample whole seasons with the threshold held fixed.
+
+**Results — 20-season level, POT minus the Step 03 level (median over 20 regions of the mean over their sampled cells):**
+
+| Variable | POT | Step 03 | Difference | Share of the Step 03 interval width | Step 03 level inside the cell's POT interval | Cells whose own record lies beyond the fitted end: POT / Step 03 |
+|---|---|---|---|---|---|---|
+| TXx, Sep–Oct | 36.6 °C | 36.7 °C | −0.13 °C | 7% | 99.5% | 17.7% / 2.1% |
+| TNn, Aug–Oct | −1.9 °C | −2.1 °C | +0.23 °C | 24% | 92.7% | 62.5% / 1.6% |
+| CDD, Apr–Oct | 46.6 days | 46.7 days | −0.07 days | under 1% | 100% | 0% / 0% |
+
+**Threshold (difference from the Step 03 level at the 90th, 92.5th, 95th and 97.5th percentile):** TXx −0.22, −0.22, −0.13, −0.05 °C; TNn +0.42, +0.34, +0.23, +0.11 °C; CDD +0.15, +0.03, −0.07, −0.22 days. The mean-excess plots are close to flat for CDD and fall with the threshold for both temperatures; for TNn they steepen above the 95th percentile, so the fit is not stable there.
+
+**Reading:**
+
+1. *Hottest day and dry spells:* the two methods agree. The Step 03 levels do not depend on using one value per season.
+2. *Coldest night:* the difference is inside the limit for agreement, by one percentage point, but this is not counted as support. The POT level is the warmer one in all 20 regions, and in 62.5% of the cells a night was observed that is colder than the lowest value the fitted GPD allows. The threshold fit is too short-tailed for its own data; the block-maxima fit has this fault in 1.6% of the cells, and the POT level moves towards it as the threshold rises. The check is weak here and gives no reason to change Step 03. Days from different parts of the window are pooled in one distribution, which may be the cause; this was not tested.
+3. The threshold was not moved to the 97.5th percentile, where the agreement looks better, because that would be a choice made after seeing the result.
+4. No Step 03 or Step 04a result is changed. The caveat on SILO minimum temperature (Step 04a) applies to both methods equally and is not addressed by this comparison.
+
+**Added after the first run:** the columns `record_beyond_pot` and `record_beyond_step03`, prompted by the quantile plots. Levels, differences and intervals are identical in both runs.
+
+**Limits:** both methods use the same days, so agreement shows insensitivity to the method and says nothing about errors in the data. Both treat the seasons as one climate, which Step 04a shows is not so for TXx; the comparison is of stationary levels only. Events per season vary somewhat more than a Poisson process for TXx (median variance-to-mean ratio 1.29) and less for CDD (0.78). At the 97.5th percentile some cells have as few as 17 dry spells. EHF is not included (daily EHF is not stored).
+
+**Tests (measured):** 291 collected: **290 passed, 1 skipped**, 22 min 09 s.
+
+**Scope:** no revision in this step. For the patch at closure: GPD fitted at a sample of cells and not for EHF (Step 01, Step 04 design).
+
+**Impact:** The analytical part of Phase 05 is complete. Next: s05 (notebook, methodology, scope patch, manifest, closure).

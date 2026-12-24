@@ -1,0 +1,4 @@
+variable,cells,level20_pot,level20_step03,pot_minus_step03,p10_cells,p90_cells,step03_width,step03_inside_pot_interval,pot_minus_gev_own_shape,own_low,own_high,pot_width,dispersion,record_beyond_pot,record_beyond_step03
+txx_sep_oct,192,36.6018,36.6881,-0.1284,-0.5132,0.2925,1.7993,0.9948,-0.0772,-0.2565,0.0320,2.1481,1.2877,0.1771,0.0208
+tnn_aug_oct,192,-1.9029,-2.1160,0.2249,-0.0022,0.4396,0.9437,0.9271,0.2021,0.1611,0.2684,1.1038,1.1339,0.6250,0.0156
+cdd_apr_oct,192,46.5608,46.7293,-0.0717,-1.2919,1.0450,10.8944,1.0000,-0.1307,-0.2919,0.0784,12.2980,0.7765,0.0000,0.0000
