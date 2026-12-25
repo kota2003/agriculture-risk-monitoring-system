@@ -816,6 +816,8 @@ phase04_processed_products:
     - outputs/tables/phase04_s08_spei_coverage_{before,after}_{regions,summary}.csv
     - outputs/tables/phase04_s08_spei_compare.csv
     - outputs/tables/phase04_s08_spei_estimator.csv
+    - outputs/tables/phase04_s08_region_season.csv
+  notebook: notebooks/04_climate_indicators.ipynb (reads committed tables and figures only).
   notes:
     - "Indicator series are labelled by calendar (growing-season) year. Join to ABARES yields
       on season_year = yield year - 1 (src/processing/crop_calendar.py)."
