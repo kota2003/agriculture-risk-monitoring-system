@@ -1,0 +1,8 @@
+item,value
+a_interval_below_zero,False
+b_negative_with_season_effects,True
+c_half_kept_under_flexible_water,False
+d_negative_in_15_of_18,False
+e_placebo_includes_zero,True
+negative_checks_of_18,5
+verdict,not demonstrated
