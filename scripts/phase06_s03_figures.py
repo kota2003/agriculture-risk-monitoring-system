@@ -85,13 +85,18 @@ def given_water(panel: pd.DataFrame, crop: str) -> None:
     m = pd.DataFrame(r, index=year).groupby(level=0).mean()
     ax.plot(m[0], 100 * m[1], "o", color=BLUE, ms=6, label="Mean of a season")
     far = m[1].abs().nlargest(6).index.union(m[0].abs().nlargest(4).index)
-    for s in far:
+    # labels right and left in turn, from top to bottom, so that they do not overlap
+    for k, s in enumerate(m.loc[far, 1].sort_values().index):
+        right = k % 2 == 0
         ax.annotate(
             str(s),
             (m.loc[s, 0], 100 * m.loc[s, 1]),
-            xytext=(5, 4),
+            xytext=(7 if right else -7, 0),
             textcoords="offset points",
             fontsize=9,
+            ha="left" if right else "right",
+            va="center",
+            bbox={"fc": "white", "ec": "none", "alpha": 0.8, "pad": 0.8},
         )
     x = np.array([r[:, 0].min(), r[:, 0].max()])
     ax.plot(x, 100 * slope * x, color=ORANGE, label="Main model")
