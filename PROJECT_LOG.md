@@ -2234,3 +2234,169 @@ The code was committed (`d32f76b`) before the grids were computed.
 **Scope:** v5.7 (patch).
 
 **Impact:** The SPEI is complete and correctly scaled, and its remaining weakness is on record. No conclusion of Phase 05 changes. Next: Phase 06 (climate–yield statistical models), starting with its design.
+
+## 2026-12-25 — Phase 06, Step 01 (design): Climate–yield statistical models — what is fixed before any model is fitted
+
+**Context:** Phase 06 is Pillar 3. This entry is the design of record. It is committed before any model is fitted to yield; later steps implement it and do not redesign it. A choice made after a result has been seen is logged as such. Branch `phase-06-s01-design`.
+
+**What had been seen when this was written.** The descriptive results of Phases 03 and 04 (methodology §8.4, §9.7): per region, detrended rainfall and yield correlate strongly, and days above 30 °C in September–October have a negative partial correlation with yield in about four regions out of five. The sign of the heat coefficient in a pooled model is therefore not a blind prediction, and the pooled estimate is not independent evidence. The parts that have not been seen are named below (two-way effects, flexible water response, the lead placebo, prediction of seasons left out, the lower tail, the interaction).
+
+**Sample facts used for the design** (from `outputs/tables/s03_yield_region_summary.csv` and `data/processed/region_mapping.csv`; no model was run):
+
+| Crop | Wheat–sheep zone regions with at least 20 seasons | Region-seasons | Median production RSE of these regions |
+|---|---|---|---|
+| Wheat | 12 | 420 | 11–29% |
+| Barley | 12 | 420 | 15–48% |
+| Canola | 10 | 301 | 20–51% |
+
+In the wheat–sheep zone the worst season is 14% of the regional median for wheat and 7% for barley; canola has a worst season of zero in two regions (122, 121). The survey gives an RSE for production, not for yield.
+
+### 1. Question
+
+> In a season that is hotter at flowering than is usual for a region, at the same water supply, how much lower is the yield; and is the difference larger in poor seasons and in dry seasons?
+
+An answer is a change in yield per hot day, in per cent, with an interval that rests on seasons, and that keeps its sign in the checks listed in §6. It is an association. No causal claim is made (scope §2.5).
+
+### 2. Sample and outcome
+
+- **Main sample:** the wheat–sheep zone regions with at least 20 seasons for the crop (table above). The zone is ABARES's own classification, so the rule has no threshold of ours and gives the same twelve regions for wheat and barley.
+- **High-rainfall zone regions** are not pooled into the main coefficient: more rain is not always better there, and wheat is a minor crop. They enter the all-regions check (C7) and the region-specific estimates (§7b).
+- **Order of crops:** wheat first. Barley and canola are fitted afterwards with the code as tagged at the end of the wheat steps, as a replication.
+- **Outcome:** natural logarithm of yield (t/ha). Effects are then proportional and comparable between regions whose yields differ by a factor of two. Region-seasons with zero yield are listed and left out of the log models; they are kept in checks C5 and C6.
+- **Survey error:** the main model is not weighted. A weight per region (inverse squared median RSE) is check C8. Weights per region-season are not used: the RSE is largest in poor seasons, so they would discount the seasons the question is about.
+
+### 3. Main model
+
+For region *r* and growing season *t* (`season_year`, joined through `feature_panel.join_features()`):
+
+log(yield) = a_r + b_r·t + β₁·SPI-12(October) + β₂·SPI-3(October) + β₃·hot days + error
+
+with hot days = days with T_max > 30 °C in September–October (regional mean of the cell counts), a_r a region intercept and b_r a region trend. SPI-3 at October (August–October rain) is included so that the heat coefficient is not read from the dryness of the same weeks. β₃ is the quantity of interest; β₁ is treated as a positive control (if it is not clearly positive, something is wrong).
+
+Model without heat, M0: the same with β₃ = 0. Main model: M1.
+
+### 4. Trend
+
+Region-specific linear trends are the main treatment. By the Frisch–Waugh theorem this equals detrending yield and predictors within each region, the practice of Phases 03 and 04, and it removes a steady drift in a predictor as well. It keeps the season-to-season variation common to many regions, which is where most of the signal lies (the drought seasons).
+
+Season effects in addition to region effects (two-way) are the stricter check (C1, C2). They remove everything common to a season, shared weather included, so the estimate rests on contrasts between regions within a season and is expected to be less precise. Quadratic trends are check C3.
+
+### 5. Uncertainty
+
+- **Main:** whole seasons are resampled with all their regions (1,000 samples, 95% percentile intervals, `SEED = 42`), every model being refitted, trends included. The same resampled seasons are used for all models and crops.
+- **Serial dependence:** blocks of two consecutive seasons are resampled as a second interval. Statements use the wider of the two.
+- **Before the first fit to yield:** the coverage of the main interval is measured on synthetic outcomes built on the real predictor table, with a known coefficient and errors shared within seasons. If coverage of the 95% interval is below 93%, studentised (bootstrap-t) intervals with season-clustered standard errors replace the percentile intervals. This switch is decided here.
+- Standard errors clustered by region are not the basis of any statement: twelve clusters are too few.
+
+### 6. Checks named in advance (wheat; 18)
+
+| | Check |
+|---|---|
+| C1 | Region and season effects, no trends |
+| C2 | Region and season effects with region trends |
+| C3 | Quadratic region trends |
+| C4 | Flexible water: SPI-12 and SPI-3 piecewise linear with knots at −1 and 0 |
+| C5 | Outcome in t/ha |
+| C6 | Poisson pseudo-likelihood for the same mean model on yield itself (zero yields kept) |
+| C7 | All broadacre regions with at least 20 seasons |
+| C8 | Weights per region (inverse squared median production RSE) |
+| C9 | SPEI-3 at September in place of SPI-3 at October |
+| C10 | Annual rainfall in place of SPI-12 |
+| C11, C12 | Threshold 32 °C; threshold 34 °C |
+| C13 | Growing-season mean temperature (GDD, April–October) added |
+| C14 | SPI-12 of the previous season added |
+| C15 | Hot days standardised within region (sign only) |
+| C16 | Each region left out in turn (passes if the sign holds in all) |
+| C17 | Each season left out in turn (passes if the sign holds in all) |
+| C18 | First and second half of the seasons separately (passes if the sign holds in both) |
+
+C4 addresses the main threat seen in advance: hot seasons are mostly dry seasons, and yield collapses in severe drought, so a straight line in SPI could leave the collapse to the heat term.
+
+**Lead placebo.** The weather of season *t + 1* replaces that of season *t* in M1. Its coefficients should not differ from zero. This is the check that would have caught the one-year misalignment of Phase 03.
+
+**Prediction of seasons left out.** Each season is left out in turn (all its regions) and predicted from the others, for four models: trend only; with annual rainfall; M0; M1. The same folds are to be used in Phases 07 and 08.
+
+All results of the checks are shown together in one figure.
+
+### 7. Going deeper
+
+**a. Poor seasons, interaction, shape**
+
+- *Quantile regression* at τ = 0.1, 0.25, 0.5, 0.75, 0.9 on yield and predictors after removal of region intercepts and trends. The comparison of interest is the heat coefficient at 0.1 against 0.5. A quantile here is conditional: it describes seasons that are poor for their weather.
+- *Probability of a poor season* (exploratory): a poor season is one whose yield, after removal of the region intercept and trend, is at or below the region's 20th percentile; logistic regression on the M1 predictors. Poor seasons cluster in a few drought years, so wide intervals are expected.
+- *Interaction:* hot days × SPI-12 (both centred) added to M1. "Heat hurts more in dry seasons" is defined on the log scale, as a larger proportional loss; the t/ha version is reported beside it, because the sign of an interaction depends on the scale.
+- *Shape of the water response:* the estimates of C4.
+- *From what temperature:* day counts of T_max in September–October in bands of 2 °C (24–26, 26–28, 28–30, 30–32, 32–34, 34 and above; below 24 as reference), computed per cell and aggregated as the existing counts. Neighbouring bands are strongly collinear; this is a description of shape. The 30 °C predictor stays the predictor.
+
+**b. Regions.** M1 is fitted to each broadacre region with at least 20 seasons, and the regional heat and water coefficients are shrunk towards their mean in proportion to their sampling variance (random-effects estimate of the between-region variance). The whole procedure is repeated in every resampled set of seasons, so the intervals reflect that regions share their weather. Regions are not ranked unless the interval of the between-region standard deviation excludes zero. The flowering window is fixed nationally and fits the south better than the north (methodology §9.4): a difference between regions may be a difference in how well the window fits, not in sensitivity. The full multilevel and spatial model is Phase 08.
+
+**c. Change in hazard in yield terms.** For each region, the change in hot days, SPI-12 and SPI-3 between the fitted linear trend values of 1961 and 2023 is multiplied by the M1 coefficients, with both uncertainties carried by resampling seasons. The Phase 05 result for the hottest day (+2.1 °C) is not converted: the hottest day is not in the model. The statement has the form "at the same rainfall, the heat exposure of the 2020s is associated with yields x% lower than that of the 1960s climate", and it assumes that the response to a hot season also applies to a slow change, with no adaptation. C18 shows whether the coefficient is stable over time.
+
+### 8. Compound hot and dry seasons
+
+Placed before the models, as Phase 05 Step 06, because it uses no yield and shows how far heat and water can be separated at all. Fixed here: on the region series, a season is hot if its hot-day count is at or above the region's 80th percentile of 1961–1990 and dry if SPI-12 at October is at or below the region's 20th percentile of 1961–1990; compound if both. The share of compound region-seasons from 1991 is compared with the mean and range over random orders of the seasons, the levels being estimated again each time (the reference of Step 04b). Also reported: the correlation of detrended hot days with SPI-12 and SPI-3 per region, and the number of region-seasons 1989–2023 that are hot and not dry. The same step computes the changes in hot days and SPI needed for §7c.
+
+### 9. Expected directions (recorded beforehand)
+
+| Quantity | Expected | Confidence |
+|---|---|---|
+| β₁ (SPI-12), β₂ (SPI-3) | positive | high |
+| β₃ (hot days) | negative | moderate (seen descriptively) |
+| β₃ under C1, C2 | negative, wider interval | moderate |
+| β₃ under C4 | negative, smaller | low to moderate |
+| Lead placebo | zero | high |
+| M1 against M0 in seasons left out | small improvement | low |
+| Heat coefficient at τ = 0.1 against 0.5 | more negative | low |
+| Interaction (log scale) | heat more harmful when dry | low |
+| Water response | steeper below SPI 0 than above | moderate |
+| Barley | as wheat | moderate |
+| Canola | heat more negative, SPI-12 weaker than wheat | low to moderate |
+
+### 10. Rule for calling a result supported
+
+**Primary (one test, wheat): heat lowers yield at given water.** *Supported* if all of: (a) the M1 interval of β₃ (the wider one, §5) is below zero; (b) β₃ is negative under C1; (c) under C4, β₃ is negative and at least half its M1 size; (d) the sign is negative in at least 15 of the 18 checks; (e) the placebo interval for hot days includes zero. *Direction only* if (b) and (c) hold and the M1 estimate is negative but (a) fails. Otherwise *not demonstrated*. If the placebo fails, no statement is made until the reason is found.
+
+**Secondary (wheat; three tests, Holm at 5%):** improvement of M1 over M0 in seasons left out (sign-flip test on the 35 season differences); heat coefficient at τ = 0.1 against 0.5; the interaction on the log scale. Two-sided p-values from the resampled seasons for the last two.
+
+**Replication:** barley and canola, primary rule applied without adjustment and labelled as replication.
+
+**Exploratory, never called supported:** the poor-season model, the temperature bands, the regional estimates, the translation of §7c.
+
+### 11. Alternatives considered and not chosen
+
+- *Sample by an RSE threshold* (at least 30 seasons, median RSE at most 30%): gives 13 regions for wheat, a different 13 for barley and 8 for canola, so a difference between crops could be a difference between sets of regions.
+- *Season effects as the main model:* closer to common practice in panel work, but it discards the shared drought seasons; kept as the stricter check with a place in the rule.
+- *Outcome in t/ha as the main model:* the agronomic case for it is that yield is roughly linear in water. The proportional scale was preferred for comparability between regions and for the quantile models, whose results carry over between log and level. C5 and C6 show how much depends on the choice.
+- *Poisson pseudo-likelihood as the main estimator:* it does not give extra weight to collapsed harvests, which are also the least precisely measured, and it keeps zero yields. Kept as C6 so that the main model stays the ordinary one; for canola, where zeros occur, it is the check to read first.
+- *A mixed model for the regional effects:* it treats regions as independent given their effects; left to Phase 08, where the dependence is modelled.
+- *Weights per region-season:* see §2.
+
+### 12. Software
+
+`statsmodels` is added at its first import (quantile regression, Poisson and logistic models, and a reference fit for tests of the project's own least-squares code). `linearmodels`, planned in scope §9.2, is not used: with 12 to 19 regions the effects are plain indicator columns, and the intervals come from resampling seasons. Scope patch at phase closure. Functions take the panel as an argument, so that Phase 09 can pass yields and predictors aggregated to another unit.
+
+### 13. Steps
+
+| Step | Content |
+|---|---|
+| 06 s01 | This design |
+| 05 s06 | Compound hot and dry seasons; changes in hot days and SPI (no yield) |
+| 06 s02 | Panel and sample tables; temperature-band counts; estimation and resampling code with tests on synthetic data; coverage check of §5 |
+| 06 s03 | Wheat: M0, M1, placebo, seasons left out, the 18 checks; primary rule applied |
+| 06 s04 | Wheat: quantiles, poor seasons, interaction, water shape, temperature bands |
+| 06 s05 | Region-specific estimates |
+| 06 s06 | Barley and canola with the tagged code |
+| 06 s07 | Change in hazard in yield terms |
+| 06 s08 | Notebook 06, methodology §11, scope patch, README, phase closure |
+
+### 14. Limits known in advance
+
+- About 35 seasons carry the information, and a handful of drought seasons carry the lower tail. The tail, the interaction and the temperature bands may not be resolvable; if so, that is the result.
+- Hot days and dryness occur together. The heat coefficient is an estimate at given SPI-12 and SPI-3, not an effect of heat in isolation.
+- The flowering window is fixed; screen temperature stands in for canopy temperature.
+- Yield is a survey estimate; its error is known only through the RSE of production.
+- A response estimated from season-to-season variation need not equal the response to a lasting change.
+
+**Presentation.** The README and the findings are written for a reader with five minutes; methodology, notebooks and this log are for the reader who checks the work. This affects wording only.
+
+**Impact:** Phase 06 is designed. Nothing was fitted to yield. Next: Phase 05 Step 06 (compound seasons), then Phase 06 Step 02.
