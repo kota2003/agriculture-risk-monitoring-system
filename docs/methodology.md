@@ -484,8 +484,8 @@ Region series, 1962–2024 (`outputs/tables/phase05_s06_*`). A season is *hot* w
 
 | Share of region-seasons from 1991, 19 broadacre regions | Observed | Expected | 95% range, random order |
 |---|---|---|---|
-| Hot | 46% [34, 57] | 22% | 12–36% |
-| Dry | 38% [29, 48] | 22% | 12–35% |
+| Hot | 46% [34, 57] | 22% | 12–35% |
+| Dry | 38% [29, 48] | 22% | 11–35% |
 | Hot and dry | 27% [19, 35] | 11% | 4–20% |
 
 - **Hot and dry seasons are about two and a half times as frequent as expected without change.** In the wheat–sheep zone alone the figures are 27% against 11%, range 4–22%. Eight of 19 regions lie above their own range. By number of regions, the most widespread were 2019 (17 regions) and 2006 (15), followed by 1965, 2007 and 2014 (13 each).
