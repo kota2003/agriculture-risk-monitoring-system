@@ -1,19 +1,8 @@
-"""Tests for SPEI additions in src/indicators/drought.py (Phase 04, Step 03).
+"""Tests for the SPEI in src/indicators/drought.py (Phase 04, Steps 03 and 08).
 
-Coverage:
-  - _loglogistic_fit(): known analytical case — uniform data produces
-    valid (alpha, beta, gamma) with beta > 1.
-  - _loglogistic_fit(): degenerate cases — constant input, n < 6.
-  - monthly_pet(): shape, coordinate, and NaN-propagation (monkeypatched).
-  - monthly_water_balance(): D = rain - evap_pan sign checks (monkeypatched).
-  - fit_spei_params(): output Dataset structure (monkeypatched SILO).
-  - fit_spei_params(): fitted beta > 1 for all cells with sufficient data.
-  - spei_for_year(): output dims, dtype, and plausibility (monkeypatched).
-  - spei_for_year(): standard-normal property — mean close to 0, std close
-    to 1 when applied to a year drawn from the same distribution as baseline.
-
-Data-backed tests (require SILO processed files) are marked with
-``@requires_data`` and skipped automatically when the files are absent.
+The former log-logistic fit is kept in tests/reference_loglogistic.py: where it
+has a solution, the generalised logistic must give the same index. Tests that
+need the SILO files are skipped when those are absent.
 """
 
 from __future__ import annotations
@@ -29,17 +18,25 @@ if str(_REPO_ROOT) not in sys.path:
 import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 import xarray as xr  # noqa: E402
+from reference_loglogistic import loglogistic_fit  # noqa: E402
+from scipy import stats  # noqa: E402
 
+from src.indicators._base import RegionAggregator, get_cropping_cells  # noqa: E402
 from src.indicators.drought import (  # noqa: E402
     EVAP_BASELINE_END,
     EVAP_BASELINE_START,
+    INDEX_BOUND,
     SPEI_SCALES,
-    _loglogistic_fit,
     fit_spei_params,
-    monthly_pet,
-    monthly_water_balance,
+    logistic_cdf,
+    logistic_fit,
+    logistic_quantile,
+    monthly_balance,
+    monthly_cells,
+    running_totals,
     spei_for_year,
 )
+from src.models.evt import sample_lmoments  # noqa: E402
 from src.paths import DATA_PROCESSED  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -131,69 +128,74 @@ def _patch_load_silo(monkeypatch, year_map: dict[tuple[str, int], xr.DataArray])
 
 
 # ---------------------------------------------------------------------------
-# _loglogistic_fit — unit tests (pure, no I/O)
+# The generalised logistic (pure, no I/O)
 # ---------------------------------------------------------------------------
 
 
-class TestLoglogisticFit:
-    def test_valid_input_returns_finite_params(self):
-        """Data from a log-logistic distribution should produce a valid fit."""
-        from scipy.stats import fisk
+class TestGeneralisedLogistic:
+    def test_former_estimator_equals_the_log_logistic(self):
+        x = np.random.default_rng(1).gamma(1.5, 30, (30, 20)) - 100
+        fits = np.array([loglogistic_fit(c) for c in x.T])
+        assert np.isfinite(fits).all()
+        alpha, beta, origin = fits.T
+        inside = x > origin
+        ours = logistic_cdf(x, *logistic_fit(x, "plotting-position"))
+        former = stats.fisk.cdf(x - origin, beta, scale=alpha)
+        np.testing.assert_allclose(ours[inside], former[inside], rtol=1e-9)
+        assert (ours[~inside] == 0).all()
 
-        rng = np.random.default_rng(42)
-        # Draw from fisk (2-parameter log-logistic) with c=3 (beta=3 > 1),
-        # then shift by a negative gamma to allow negative input values.
-        x_raw = fisk.rvs(c=3, scale=5.0, size=60, random_state=rng)
-        x = x_raw - 2.0  # shift to create some negative values (simulates D)
-        a, b, g = _loglogistic_fit(x)
-        assert np.isfinite(a), "alpha should be finite"
-        assert np.isfinite(b), "beta should be finite"
-        assert np.isfinite(g), "gamma should be finite"
-        assert a > 0, "alpha must be positive"
-        assert b > 1.0, "beta must exceed 1 for a valid fit"
+    def test_unbiased_moments_are_those_of_the_extreme_value_code(self):
+        x = np.random.default_rng(4).normal(-1300, 150, (29, 8))
+        t3, l2, mean = logistic_fit(x)
+        lm = sample_lmoments(x)
+        np.testing.assert_allclose(t3, lm.t3)
+        np.testing.assert_allclose((l2, mean), (lm.l2, lm.l1))
 
-    def test_constant_input_returns_nan(self):
-        """Constant series → zero variance → degenerate fit → NaN."""
-        x = np.full(30, 5.0)
-        a, b, g = _loglogistic_fit(x)
-        assert np.isnan(a) and np.isnan(b) and np.isnan(g)
+    def test_adding_a_constant_moves_the_mean_only(self):
+        x = np.random.default_rng(5).normal(0, 150, (30, 8))
+        at_zero, shifted = logistic_fit(x), logistic_fit(x - 1300)
+        np.testing.assert_allclose(shifted[0], at_zero[0], atol=1e-9)
+        np.testing.assert_allclose(shifted[1], at_zero[1])
+        former = logistic_fit(x - 1300, "plotting-position")[1]
+        biased = logistic_fit(x, "plotting-position")[1] - 1300 * 0.3 / 30
+        np.testing.assert_allclose(former, biased)
 
-    def test_too_few_values_returns_nan(self):
-        """Fewer than 6 finite values must return NaN triple."""
-        x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])  # n=5 < 6
-        a, b, g = _loglogistic_fit(x)
-        assert np.isnan(a) and np.isnan(b) and np.isnan(g)
+    def test_negative_skewness_mirrors_positive(self):
+        x = np.random.default_rng(2).gamma(1.5, 30, (30, 5))
+        up, down = logistic_fit(x), logistic_fit(-x)
+        np.testing.assert_allclose(down, (-up[0], up[1], -up[2]))
+        np.testing.assert_allclose(logistic_cdf(-x, *down), 1 - logistic_cdf(x, *up))
 
-    def test_all_nan_returns_nan(self):
-        """All-NaN input must return NaN triple without error."""
-        x = np.full(30, np.nan)
-        a, b, g = _loglogistic_fit(x)
-        assert np.isnan(a) and np.isnan(b) and np.isnan(g)
+    @pytest.mark.parametrize("t3", [-0.4, -1e-6, 0.0, 1e-6, 0.4])
+    def test_cdf_inverts_the_quantile(self, t3):
+        p = np.array([0.001, 0.05, 0.5, 0.95, 0.999])
+        x = logistic_quantile(p, np.array(t3), 20.0, -300.0)
+        np.testing.assert_allclose(logistic_cdf(x, t3, 20.0, -300.0), p, rtol=1e-6)
 
-    def test_nan_stripped_before_fitting(self):
-        """NaN values in the array should be stripped; fit from finite portion."""
-        from scipy.stats import fisk
+    def test_continuous_through_zero_skewness(self):
+        x = np.linspace(-400, -200, 21)
+        at = logistic_cdf(x, 0.0, 20.0, -300.0)
+        np.testing.assert_allclose(at, stats.logistic.cdf(x, -300, 20), rtol=1e-6)
+        for t3 in (-1e-8, 1e-8):
+            np.testing.assert_allclose(logistic_cdf(x, t3, 20.0, -300.0), at, rtol=1e-6)
 
-        rng = np.random.default_rng(7)
-        # Use log-logistic data to guarantee a valid (non-NaN) fit.
-        x_clean = fisk.rvs(c=3, scale=5.0, size=40, random_state=rng) - 1.0
-        x_with_nan = np.concatenate([x_clean, np.full(10, np.nan)])
-        a1, b1, g1 = _loglogistic_fit(x_clean)
-        a2, b2, g2 = _loglogistic_fit(x_with_nan)
-        # Both fits should be finite and identical (NaN stripped before fitting).
-        assert np.isfinite(a1) and np.isfinite(a2), "Both fits should be finite"
-        assert np.isclose(a1, a2, rtol=1e-10)
-        assert np.isclose(b1, b2, rtol=1e-10)
-        assert np.isclose(g1, g2, rtol=1e-10)
+    def test_beyond_the_end_is_zero_or_one(self):
+        assert logistic_cdf(-1e6, 0.3, 20.0, 0.0) == 0
+        assert logistic_cdf(1e6, -0.3, 20.0, 0.0) == 1
 
-    def test_alpha_positive(self):
-        """alpha (scale) must be strictly positive for all valid fits."""
-        rng = np.random.default_rng(99)
-        for seed in range(10):
-            x = rng.normal(loc=float(seed), scale=2.0, size=30)
-            a, b, g = _loglogistic_fit(x)
-            if np.isfinite(a):
-                assert a > 0, f"alpha={a} is non-positive for seed {seed}"
+    def test_no_spread_or_missing_value_gives_no_fit(self):
+        x = np.random.default_rng(3).normal(size=(30, 3))
+        x[:, 0] = 5.0
+        x[4, 1] = np.nan
+        fit = np.array(logistic_fit(x))
+        assert np.isnan(fit[:, :2]).all() and np.isfinite(fit[:, 2]).all()
+        assert np.isnan(logistic_cdf(np.array([0.0]), *fit[:, :1])).all()
+
+    def test_too_few_values(self):
+        with pytest.raises(ValueError, match="too few"):
+            logistic_fit(np.ones((5, 1)))
+        with pytest.raises(ValueError, match="unknown method"):
+            logistic_fit(np.ones((30, 1)), "other")
 
 
 # ---------------------------------------------------------------------------
@@ -213,73 +215,33 @@ class TestSPEIConstants:
 
 
 # ---------------------------------------------------------------------------
-# monthly_pet — monkeypatched
+# Monthly balance and running totals
 # ---------------------------------------------------------------------------
 
 
-class TestMonthlyPet:
-    def test_shape_and_coords(self, monkeypatch):
-        """monthly_pet() must return (12, nlat, nlon) with month coord 1–12."""
-        year_map = {("evap_pan", 2000): _make_daily_da(2000, "evap_pan", 3.0)}
-        _patch_load_silo(monkeypatch, year_map)
-        pet = monthly_pet(2000)
-        assert pet.dims == ("time", "lat", "lon"), f"unexpected dims {pet.dims}"
-        assert len(pet.time) == 12, "should have 12 monthly time steps"
-        assert "month" in pet.coords
-        assert list(pet.month.values) == list(range(1, 13))
-        assert pet.attrs["units"] == "mm"
+class TestMonthlyBalance:
+    def test_rain_minus_evaporation_per_month(self, monkeypatch):
+        rain = _make_daily_da(2000, "daily_rain", 0.5)
+        evap = _make_daily_da(2000, "evap_pan", 3.0)
+        _patch_load_silo(
+            monkeypatch, {("daily_rain", 2000): rain, ("evap_pan", 2000): evap}
+        )
+        d = monthly_balance(2000, np.array([0, 5]))
+        assert d.shape == (12, 2)
+        np.testing.assert_allclose(d[0], -2.5 * 31)
+        np.testing.assert_allclose(d[1], -2.5 * 29)  # leap year
 
-    def test_nan_propagation(self, monkeypatch):
-        """A NaN daily value should propagate to the containing month."""
+    def test_missing_day_leaves_the_month_blank(self, monkeypatch):
         da = _make_daily_da(2000, "evap_pan", 2.0)
-        # Introduce NaN in January (time index 0).
         da.values[0, 0, 0] = np.nan
         _patch_load_silo(monkeypatch, {("evap_pan", 2000): da})
-        pet = monthly_pet(2000)
-        jan = pet.sel(time=pet.time.dt.month == 1)
-        assert np.isnan(jan.values[0, 0, 0]), "NaN day should NaN the month"
+        m = monthly_cells("evap_pan", 2000, np.array([0, 1]))
+        assert np.isnan(m[0, 0]) and np.isfinite(m[1:, 0]).all()
+        assert np.isfinite(m[:, 1]).all()
 
-    def test_monthly_sum_correct(self, monkeypatch):
-        """Constant 1.0 mm/day → January total = 31 mm."""
-        _patch_load_silo(
-            monkeypatch, {("evap_pan", 2000): _make_daily_da(2000, "evap_pan", 1.0)}
-        )
-        pet = monthly_pet(2000)
-        jan = pet.sel(time=pet.time.dt.month == 1)
-        expected = 31.0  # January has 31 days
-        assert np.allclose(jan.values, expected), f"Jan total: expected {expected}"
-
-
-# ---------------------------------------------------------------------------
-# monthly_water_balance — monkeypatched
-# ---------------------------------------------------------------------------
-
-
-class TestMonthlyWaterBalance:
-    def test_d_equals_rain_minus_pet(self, monkeypatch):
-        """D = rain - evap_pan; constant inputs give predictable monthly D."""
-
-        rain_val, evap_val = 3.0, 1.5  # mm/day
-        year_map = {
-            ("daily_rain", 2000): _make_daily_da(2000, "daily_rain", rain_val),
-            ("evap_pan", 2000): _make_daily_da(2000, "evap_pan", evap_val),
-        }
-        _patch_load_silo(monkeypatch, year_map)
-
-        wb = monthly_water_balance(2000)
-        # January: (3.0 - 1.5) * 31 = 46.5 mm
-        jan = wb.sel(time=wb.time.dt.month == 1)
-        assert np.allclose(jan.values, (rain_val - evap_val) * 31, rtol=1e-5)
-
-    def test_negative_d_possible(self, monkeypatch):
-        """When evap > rain, D should be negative."""
-        year_map = {
-            ("daily_rain", 2000): _make_daily_da(2000, "daily_rain", 0.5),
-            ("evap_pan", 2000): _make_daily_da(2000, "evap_pan", 3.0),
-        }
-        _patch_load_silo(monkeypatch, year_map)
-        wb = monthly_water_balance(2000)
-        assert np.all(wb.values < 0), "All months should have negative D"
+    def test_running_totals(self):
+        out = running_totals(np.arange(5.0)[:, None], 3)[:, 0]
+        np.testing.assert_allclose(out, [np.nan, np.nan, 3, 6, 9])
 
 
 # ---------------------------------------------------------------------------
@@ -304,7 +266,7 @@ class TestFitSpeiParams:
         ds = fit_spei_params(baseline_years=years, k=3)
 
         assert isinstance(ds, xr.Dataset)
-        for var in ("ll_alpha", "ll_beta", "ll_gamma"):
+        for var in ("l_skewness", "l_scale", "mean"):
             assert var in ds, f"Missing variable: {var}"
             assert ds[var].dims == (
                 "cal_month",
@@ -315,27 +277,19 @@ class TestFitSpeiParams:
         assert list(ds.cal_month.values) == list(range(1, 13))
         assert ds.attrs["k_months"] == 3
 
-    def test_beta_gt_1_where_finite(self, monkeypatch):
-        """All finite beta values from a valid fit must exceed 1."""
-        years = list(range(1970, 1976))
+    def test_every_cell_is_fitted_whatever_its_skewness(self, monkeypatch):
+        years = list(range(1970, 1990))
         _patch_load_silo(monkeypatch, _build_year_map_varying(years))
         ds = fit_spei_params(baseline_years=years, k=3)
-        beta = ds["ll_beta"].values
-        finite_mask = np.isfinite(beta)
-        if finite_mask.any():
-            assert np.all(
-                beta[finite_mask] > 1.0
-            ), f"Some beta <= 1: {beta[finite_mask][beta[finite_mask] <= 1.0]}"
+        t3 = ds["l_skewness"].values
+        assert np.isfinite(t3).all() and (ds["l_scale"].values > 0).all()
+        assert (t3 < 0).any() and (t3 > 0).any()
 
-    def test_alpha_positive_where_finite(self, monkeypatch):
-        """All finite alpha values must be strictly positive."""
-        years = list(range(1970, 1976))
+    def test_too_few_totals_leave_the_month_without_a_fit(self, monkeypatch):
+        years = list(range(1970, 1976))  # January has five complete totals
         _patch_load_silo(monkeypatch, _build_year_map_varying(years))
-        ds = fit_spei_params(baseline_years=years, k=3)
-        alpha = ds["ll_alpha"].values
-        finite_mask = np.isfinite(alpha)
-        if finite_mask.any():
-            assert np.all(alpha[finite_mask] > 0.0)
+        fitted = np.isfinite(fit_spei_params(years, k=3)["l_scale"].values)
+        assert not fitted[:2].any() and fitted[2:].all()
 
     def test_k12_requires_more_accumulation(self, monkeypatch):
         """SPEI-12 should have NaN for months 1–11 of the first year (no prev data)."""
@@ -413,6 +367,34 @@ class TestSpeiForYear:
         assert abs(mean_spei) < 0.5, f"SPEI mean too far from 0: {mean_spei:.3f}"
         assert 0.5 < std_spei < 1.5, f"SPEI std out of range: {std_spei:.3f}"
 
+    def test_totals_beyond_the_fit_get_the_bound(self, monkeypatch):
+        """A year far drier and one far wetter than the baseline have values."""
+        years = list(range(1970, 1990))
+        ymap = _build_year_map_varying(years)
+        for yr, rain in ((1990, 0.0), (1991, 60.0)):
+            ymap[("daily_rain", yr)] = _make_daily_da(yr, "daily_rain", rain)
+            evap = 30.0 if rain == 0 else 0.0
+            ymap[("evap_pan", yr)] = _make_daily_da(yr, "evap_pan", evap)
+        _patch_load_silo(monkeypatch, ymap)
+        params = fit_spei_params(baseline_years=years, k=3)
+        dry = spei_for_year(1990, params).values[5]
+        wet = spei_for_year(1991, params).values[5]
+        skew = params["l_skewness"].values[5]
+        assert np.isfinite(dry).all() and np.isfinite(wet).all()
+        np.testing.assert_allclose(dry[skew > 0], -INDEX_BOUND, rtol=1e-5)
+        np.testing.assert_allclose(wet[skew < 0], INDEX_BOUND, rtol=1e-5)
+
+    def test_same_result_from_totals_read_beforehand(self, monkeypatch):
+        years = list(range(1970, 1980))
+        _patch_load_silo(monkeypatch, _build_year_map_varying(years))
+        cells = np.array([1, 4, 7])
+        balance = {y: monthly_balance(y, cells) for y in years}
+        params = fit_spei_params(years, 3, balance, cells)
+        some = spei_for_year(1975, params, balance, cells).values.reshape(12, -1)
+        full = spei_for_year(1975, fit_spei_params(years, 3)).values.reshape(12, -1)
+        np.testing.assert_allclose(some[:, cells], full[:, cells])
+        assert np.isnan(np.delete(some, cells, axis=1)).all()
+
     def test_spei_attrs(self, monkeypatch):
         """Return DataArray should have correct metadata attrs."""
         years = list(range(1970, 1976))
@@ -445,44 +427,22 @@ class TestSpeiForYear:
 
 @pytest.fixture(scope="module")
 def spei3_params():
-    """SPEI-3 parameters over the full baseline, fitted once (~14 minutes)."""
+    """SPEI-3 parameters over the full baseline, fitted once."""
     baseline = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
     return fit_spei_params(baseline_years=baseline, k=3)
 
 
 @requires_data
 class TestSpeiWithRealData:
-    def test_monthly_pet_loads_1970(self):
-        """monthly_pet(1970) should return 12 monthly values for all cells."""
-        pet = monthly_pet(1970)
-        assert len(pet.time) == 12
-        assert pet.attrs["units"] == "mm"
-        # Pan evaporation should be non-negative.
-        assert np.nanmin(pet.values) >= 0.0
+    def test_every_cropping_cell_is_fitted(self, spei3_params):
+        cells = get_cropping_cells()
+        agg = RegionAggregator.for_grid(cells, spei3_params["l_scale"])
+        assert np.isfinite(agg.sample(spei3_params["l_scale"].values)).all()
 
-    def test_monthly_water_balance_1970(self):
-        """monthly_water_balance should return plausible D values (mm)."""
-        wb = monthly_water_balance(1970)
-        assert len(wb.time) == 12
-        # Water balance can be negative; absolute value should be < 1000 mm/month.
-        assert np.nanmax(np.abs(wb.values)) < 1000.0
-
-    def test_fit_spei_params_real_baseline(self, spei3_params):
-        """fit_spei_params on real data: beta > 1 for most cells (>80%)."""
-        beta = spei3_params["ll_beta"].values
-        finite = beta[np.isfinite(beta)]
-        if len(finite) > 0:
-            frac_valid = np.mean(finite > 1.0)
-            assert (
-                frac_valid > 0.8
-            ), f"Fewer than 80% of cells have beta > 1: {frac_valid:.1%}"
-
-    def test_spei_for_year_real(self, spei3_params):
-        """spei_for_year on real data: finite SPEI values in [-5, 5]."""
-        spei = spei_for_year(1990, spei3_params)
-        vals = spei.values
-        finite = vals[np.isfinite(vals)]
-        assert len(finite) > 0
-        assert np.all(
-            np.abs(finite) < 5.0
-        ), f"SPEI values outside [-5, 5]: max abs = {np.max(np.abs(finite)):.2f}"
+    def test_every_cropping_cell_has_a_value(self, spei3_params):
+        cells = get_cropping_cells()
+        spei = spei_for_year(2006, spei3_params)
+        values = RegionAggregator.for_grid(cells, spei).sample(spei.values)
+        assert np.isfinite(values).all()
+        assert np.abs(values).max() <= INDEX_BOUND + 1e-5
+        assert values[9].mean() < -1  # October 2006, a drought

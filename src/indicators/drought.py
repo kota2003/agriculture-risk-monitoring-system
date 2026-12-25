@@ -9,6 +9,8 @@ Implements:
     transformed to standard normal via the fitted CDF.
   - CDD (Consecutive Dry Days): maximum number of consecutive days with
     daily rainfall < 1 mm over the growing season.
+  - SPEI (Standardised Precipitation Evapotranspiration Index): see the notes
+    above its section.
 
 All indicators are computed at SILO grid resolution (dims: time, lat, lon),
 consistent with scope §3.6 and §5.1.  Region aggregation and distributional
@@ -49,12 +51,16 @@ from __future__ import annotations
 import numpy as np
 import xarray as xr
 from scipy import stats
+from scipy.special import expit
 
 from src.indicators._base import (
     EVAP,
     RAIN,
     GrowingWindow,
+    finite_cell_index,
     load_silo_year,
+    read_cells,
+    scatter_to_grid,
 )
 
 # ---------------------------------------------------------------------------
@@ -453,339 +459,246 @@ def cdd_growing_season(
 # Vicente-Serrano, S.M., Begueria, S. & Lopez-Moreno, J.I. (2010).
 # A multiscalar drought index sensitive to global warming: the Standardized
 # Precipitation Evapotranspiration Index. Journal of Climate, 23, 1696–1718.
+# Hosking, J.R.M. & Wallis, J.R. (1997). Regional Frequency Analysis.
+# Cambridge University Press (generalised logistic distribution).
 #
-# Distribution: 3-parameter Log-logistic, fitted per calendar month per cell
-# via Probability-Weighted Moments (PWM / L-moments; Hosking 1990).
+# Water balance: D = monthly rainfall - monthly pan evaporation, summed over k
+# months; one distribution per cell and calendar month.
 #
-# Baseline period: 1970–1999 (30 years).
-#   Adaptive override — PROJECT_WORKFLOW §4.2:
-#   SILO evap_pan is populated from 1970 onward (Phase 01 empirical finding).
-#   The WMO standard baseline 1961–1990 is therefore unavailable for SPEI.
-#   1970–1999 is the earliest 30-year block fully covered by evap_pan and
-#   satisfies the WMO norm of a 30-year climatological baseline.
-#   This override is logged in PROJECT_LOG Phase 04 Step 03.
+# Distribution: generalised logistic, fitted by probability-weighted moments.
+# The three-parameter log-logistic of the source paper is the part of this family
+# with positive L-skewness, and the two are identical there (its shape is the
+# reciprocal of the L-skewness). The log-logistic has no solution for totals with
+# zero or negative skewness; the first version of this module left those cells
+# without a value (PROJECT_LOG, Phase 04 Step 08).
 #
-# Parameterisation of the 3-parameter log-logistic:
-#   F(x; α, β, γ) = 1 / (1 + (α / (x − γ))^β)   for x > γ
-# implemented via scipy.stats.fisk (2-parameter) shifted by γ:
-#   F(x) = fisk.cdf(x − γ, c=β, scale=α)
-# The mean of this distribution exists only for β > 1; fits with β ≤ 1
-# are treated as degenerate and return NaN.
+# Estimator: unbiased probability-weighted moments, as recommended by the authors
+# of the index in their revision (Begueria, S. et al. 2014, International Journal
+# of Climatology, 34, 3001–3023). The plotting positions (i - 0.35)/n of the
+# original formulation, used here before Step 08, do not sum to the weights of a
+# proper L-scale: adding a constant to the totals changes the estimated spread by
+# 0.3/n times that constant. Totals are far from zero (about -1000 mm over twelve
+# months), so the spread came out too small and the index too variable
+# (docs/methodology.md, section 9.8). They remain available as
+# method="plotting-position" for comparison with the former grids only.
 #
-# Water-balance input: D = monthly_rain − monthly_evap_pan
-# D can be negative; γ shifts the origin to accommodate negative values.
+# Totals beyond the end of the fitted distribution (below it for positive
+# skewness, above it for negative) have probability 0 or 1. They get the bound
+# that SPI uses, INDEX_BOUND, which is also what values approach near that end.
+#
+# Baseline: 1970–1999. SILO evap_pan starts in 1970, so the WMO baseline
+# 1961–1990 is not available; this is the earliest block of 30 years.
 
 EVAP_BASELINE_START: int = 1970
 EVAP_BASELINE_END: int = 1999  # 1970–1999, 30 years
 
 SPEI_SCALES: tuple[int, ...] = (3, 12)
+SPEI_DISTRIBUTION: str = "generalised logistic"
+SPEI_METHOD: str = "unbiased"
+MIN_LOGISTIC_VALUES: int = 6
+PROB_BOUND: float = 1e-6
+INDEX_BOUND: float = float(-stats.norm.ppf(PROB_BOUND))  # 4.753
 
 
-def monthly_pet(year: int) -> xr.DataArray:
-    """Aggregate daily pan evaporation to monthly totals for one calendar year.
+def monthly_cells(variable: str, year: int, flat_idx: np.ndarray, loader=None):
+    """(12, n_cells) monthly totals; NaN where any day of the month is missing."""
+    loader = load_silo_year if loader is None else loader
+    daily, times = read_cells(variable, year, flat_idx, loader=loader)
+    month = times.astype("datetime64[M]").astype(int) % 12
+    return np.stack([daily[month == m].sum(axis=0, dtype=float) for m in range(12)])
 
-    Parameters
-    ----------
-    year:
-        Calendar year (1970–2024; evap_pan is unavailable before 1970).
 
-    Returns
-    -------
-    xr.DataArray with dims (month, lat, lon) and month coordinate 1–12.
-    Missing days propagate: a month with any NaN day returns NaN.
+def monthly_balance(year: int, flat_idx: np.ndarray) -> np.ndarray:
+    """(12, n_cells) rainfall minus pan evaporation, mm."""
+    return monthly_cells(RAIN, year, flat_idx) - monthly_cells(EVAP, year, flat_idx)
 
-    Raises
-    ------
-    FileNotFoundError if the processed SILO evap_pan file is absent.
+
+def running_totals(monthly: np.ndarray, k: int) -> np.ndarray:
+    """k-month totals along the first axis; the first k - 1 are NaN."""
+    out = np.full(monthly.shape, np.nan)
+    for t in range(k - 1, monthly.shape[0]):
+        out[t] = monthly[t - k + 1 : t + 1].sum(axis=0)
+    return out
+
+
+def logistic_fit(
+    base: np.ndarray, method: str = SPEI_METHOD
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """L-skewness, L-scale and mean per column, for the generalised logistic.
+
+    Either sign of skewness is accepted. NaN where a column has a missing value
+    or no spread. `method` is "unbiased" or "plotting-position" (the former
+    estimator, for comparison only).
     """
-    evap_daily = load_silo_year(EVAP, year)
-    evap_mon = evap_daily.resample(time="1ME").sum(skipna=False)
-    evap_mon = evap_mon.assign_coords(month=("time", evap_mon.time.dt.month.values))
-    evap_mon.attrs["units"] = "mm"
-    evap_mon.attrs["long_name"] = "Monthly pan evaporation total"
-    return evap_mon
+    n = base.shape[0]
+    if n < MIN_LOGISTIC_VALUES:
+        raise ValueError(f"{n} values are too few for a logistic fit")
+    i = np.arange(1, n + 1)
+    if method == "unbiased":
+        f1 = (i - 1) / (n - 1)
+        f2 = f1 * (i - 2) / (n - 2)
+    elif method == "plotting-position":
+        f1 = (i - 0.35) / n
+        f2 = f1**2
+    else:
+        raise ValueError(f"unknown method {method!r}")
+    x = np.sort(base, axis=0)
+    w0, w1, w2 = x.mean(axis=0), f1 @ x / n, f2 @ x / n
+    l2 = 2 * w1 - w0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t3 = (6 * w2 - 6 * w1 + w0) / l2
+    bad = ~(l2 > 1e-10 * (1 + np.abs(w0))) | ~(np.abs(t3) < 1)
+    return tuple(np.where(bad, np.nan, v) for v in (t3, l2, w0))
 
 
-def monthly_water_balance(year: int) -> xr.DataArray:
-    """Compute monthly water-balance deficit D = rain − evap_pan.
-
-    Parameters
-    ----------
-    year:
-        Calendar year (1970–2024).
-
-    Returns
-    -------
-    xr.DataArray with dims (month, lat, lon) and month coordinate 1–12.
-    Units: mm.  Negative values indicate evaporative excess.
-    """
-    rain = monthly_rain(year)  # (12, nlat, nlon)
-    pet = monthly_pet(year)  # (12, nlat, nlon)
-
-    # Align on the shared time dimension (both should have identical lat/lon).
-    # Use .values arithmetic to avoid potential coordinate mismatch from the
-    # different resample calls producing slightly different time stamps.
-    d = rain.copy(data=rain.values - pet.values)
-    d.attrs["units"] = "mm"
-    d.attrs["long_name"] = "Monthly water-balance deficit (rain - evap_pan)"
-    return d
+def _logistic_shape(t3: np.ndarray) -> np.ndarray:
+    """Hosking's k = -L-skewness, kept off zero where the formulas divide by it."""
+    return np.where(np.abs(t3) < 1e-9, 1e-9, -np.asarray(t3, dtype=float))
 
 
-# ---------------------------------------------------------------------------
-# Log-logistic (3-parameter) fitting
-# ---------------------------------------------------------------------------
+def logistic_quantile(
+    p: float | np.ndarray, t3: np.ndarray, l2: np.ndarray, mean: np.ndarray
+) -> np.ndarray:
+    """Generalised logistic quantile from its L-moments (Hosking and Wallis)."""
+    k = _logistic_shape(t3)
+    unit = np.pi * k / np.sin(np.pi * k)
+    y = -np.expm1(k * np.log((1 - p) / p)) / k  # (1 - ((1-p)/p)^k) / k
+    return mean + l2 / unit * y - l2 * (1 / unit - 1) / k
 
 
-def _loglogistic_fit(x: np.ndarray) -> tuple[float, float, float]:
-    """Fit a 3-parameter log-logistic distribution via PWM (Hosking 1990).
-
-    Follows Vicente-Serrano et al. (2010) Appendix.
-
-    Parameters
-    ----------
-    x : 1-D array of water-balance values (may be negative or zero).
-
-    Returns
-    -------
-    (alpha, beta, gamma)
-        alpha : scale  (> 0)
-        beta  : shape  (> 1 required for finite mean)
-        gamma : location / origin shift
-    Returns (NaN, NaN, NaN) for degenerate inputs.
-    """
-    x = x[np.isfinite(x)]
-    n = len(x)
-    if n < 6:
-        return np.nan, np.nan, np.nan
-
-    x_s = np.sort(x)
-    # Ascending (Landwehr 1979) plotting positions: F_i = (i − 0.35) / n.
-    # The 3-parameter log-logistic PWM estimator of Vicente-Serrano (2010)
-    # uses ascending α-type moments bⱼ = mean(x × F^j) (x in ascending order),
-    # NOT descending β-type moments mean(x × (1−F)^j).
-    F = (np.arange(1, n + 1) - 0.35) / n
-
-    # Probability-Weighted Moments b0, b1, b2 (ascending α-type).
-    w0 = np.mean(x_s)  # b0 = mean
-    w1 = float(np.mean(x_s * F))  # b1 = mean(x × F)
-    w2 = float(np.mean(x_s * F**2))  # b2 = mean(x × F²)
-
-    # Shape parameter beta.
-    # β = (b0 − 2b1) / (6b1 − b0 − 6b2)
-    # Note: numerator is (b0 − 2b1), i.e. negated vs a descending-PWM
-    # convention — this correctly recovers β > 0 for log-logistic data.
-    denom = 6.0 * w1 - w0 - 6.0 * w2
-    if abs(denom) < 1e-12:
-        return np.nan, np.nan, np.nan
-    beta = (w0 - 2.0 * w1) / denom
-
-    # Require beta > 1 (ensures finite mean of the fitted distribution).
-    if beta <= 1.0 or not np.isfinite(beta):
-        return np.nan, np.nan, np.nan
-
-    # Reflection formula: Γ(1+1/β)·Γ(1-1/β) = π/β / sin(π/β).
-    try:
-        factor = np.pi / beta / np.sin(np.pi / beta)
-    except (ZeroDivisionError, ValueError):
-        return np.nan, np.nan, np.nan
-
-    # Scale and location parameters.
-    # α = (2b1 − b0) × β / factor   [= L-scale × β / factor > 0]
-    # γ = b0 − α × factor
-    alpha = (2.0 * w1 - w0) * beta / factor
-    gamma = w0 - alpha * factor
-
-    if alpha <= 0 or not np.isfinite(alpha) or not np.isfinite(gamma):
-        return np.nan, np.nan, np.nan
-
-    return alpha, beta, gamma
-
-
-# ---------------------------------------------------------------------------
-# SPEI parameter fitting over the baseline
-# ---------------------------------------------------------------------------
+def logistic_cdf(
+    x: np.ndarray, t3: np.ndarray, l2: np.ndarray, mean: np.ndarray
+) -> np.ndarray:
+    """Generalised logistic distribution function; 0 or 1 beyond its end."""
+    k = _logistic_shape(t3)
+    unit = np.pi * k / np.sin(np.pi * k)
+    y = ((x - mean) / l2 + (1 / unit - 1) / k) * unit
+    with np.errstate(divide="ignore", invalid="ignore"):
+        reduced = -np.log1p(-k * y) / k
+    end = np.where(k < 0, 0.0, 1.0)
+    inside = np.isfinite(reduced)
+    return np.where(
+        np.isnan(x) | np.isnan(t3), np.nan, np.where(inside, expit(reduced), end)
+    )
 
 
 def fit_spei_params(
     baseline_years: list[int],
     k: int,
+    balance: dict[int, np.ndarray] | None = None,
+    flat_idx: np.ndarray | None = None,
+    method: str = SPEI_METHOD,
 ) -> xr.Dataset:
-    """Fit 3-parameter log-logistic parameters for SPEI at every grid cell.
-
-    Baseline period should be 1970–1999 (30 years) due to evap_pan
-    availability (see module-level EVAP_BASELINE_START / END constants).
+    """Generalised logistic parameters of the k-month water balance.
 
     Parameters
     ----------
     baseline_years:
-        List of years used for fitting (e.g. list(range(1970, 2000))).
+        Consecutive years used for fitting (1970–1999 in the project).
     k:
-        Accumulation period in months (3 for SPEI-3, 12 for SPEI-12).
+        Accumulation length in months.
+    balance, flat_idx:
+        `monthly_balance` of every baseline year at the cells `flat_idx`, if the
+        caller has read them already. Both are read from the files otherwise.
+    method:
+        Estimator, see `logistic_fit`.
 
     Returns
     -------
-    xr.Dataset with coordinates (cal_month, lat, lon) and variables:
-        ll_alpha  — log-logistic scale parameter
-        ll_beta   — log-logistic shape parameter
-        ll_gamma  — log-logistic location parameter
+    xr.Dataset on (cal_month, lat, lon): `l_skewness`, `l_scale` and `mean`. Cells
+    outside the cropping area are NaN.
     """
-    n_years = len(baseline_years)
-    n_months_total = n_years * 12
+    grid = load_silo_year(EVAP, baseline_years[0])
+    nlat, nlon = grid.sizes["lat"], grid.sizes["lon"]
+    if flat_idx is None:
+        flat_idx = finite_cell_index(EVAP, baseline_years[0], loader=load_silo_year)
+    if balance is None:
+        balance = {y: monthly_balance(y, flat_idx) for y in baseline_years}
+    totals = running_totals(np.concatenate([balance[y] for y in baseline_years]), k)
 
-    d_continuous = None  # (n_months_total, nlat, nlon)
-    lat = lon = None
-
-    for idx, yr in enumerate(baseline_years):
-        da = monthly_water_balance(yr)  # (12, nlat, nlon)
-        arr = da.values
-        if d_continuous is None:
-            nlat, nlon = arr.shape[1], arr.shape[2]
-            d_continuous = np.full(
-                (n_months_total, nlat, nlon), np.nan, dtype=np.float64
-            )
-            lat = da.lat.values
-            lon = da.lon.values
-        d_continuous[idx * 12 : idx * 12 + 12, :, :] = arr
-
-    # k-month rolling sums on the continuous series (same logic as SPI).
-    accum_cont = np.full_like(d_continuous, np.nan)
-    for t in range(k - 1, n_months_total):
-        accum_cont[t, :, :] = d_continuous[t - k + 1 : t + 1, :, :].sum(axis=0)
-
-    # Fit per calendar month per cell.
-    ll_alpha = np.full((12, nlat, nlon), np.nan, dtype=np.float64)
-    ll_beta = np.full((12, nlat, nlon), np.nan, dtype=np.float64)
-    ll_gamma = np.full((12, nlat, nlon), np.nan, dtype=np.float64)
-
+    params = np.full((3, 12, flat_idx.size), np.nan)
     for m in range(12):
-        indices_m = np.arange(m, n_months_total, 12)
-        x_m = accum_cont[indices_m, :, :]  # (n_years, nlat, nlon)
-        for i in range(nlat):
-            for j in range(nlon):
-                ts = x_m[:, i, j]
-                valid = ts[np.isfinite(ts)]
-                if len(valid) < 6:
-                    continue
-                a, b, g = _loglogistic_fit(valid)
-                ll_alpha[m, i, j] = a
-                ll_beta[m, i, j] = b
-                ll_gamma[m, i, j] = g
+        x = totals[m::12]
+        x = x[~np.isnan(x).all(axis=1)]  # first months of the record
+        if len(x) >= MIN_LOGISTIC_VALUES:
+            params[:, m] = logistic_fit(x, method)
 
-    cal_months = np.arange(1, 13)
+    gridded = scatter_to_grid(params, flat_idx, nlat, nlon, dtype=np.float64)
+    dims = ("cal_month", "lat", "lon")
     ds = xr.Dataset(
-        {
-            "ll_alpha": (["cal_month", "lat", "lon"], ll_alpha),
-            "ll_beta": (["cal_month", "lat", "lon"], ll_beta),
-            "ll_gamma": (["cal_month", "lat", "lon"], ll_gamma),
+        {n: (dims, g) for n, g in zip(("l_skewness", "l_scale", "mean"), gridded)},
+        coords={
+            "cal_month": np.arange(1, 13),
+            "lat": grid["lat"].values,
+            "lon": grid["lon"].values,
         },
-        coords={"cal_month": cal_months, "lat": lat, "lon": lon},
     )
     ds.attrs["k_months"] = k
     ds.attrs["baseline_start"] = baseline_years[0]
     ds.attrs["baseline_end"] = baseline_years[-1]
-    ds.attrs["distribution"] = "3-parameter log-logistic (PWM; Vicente-Serrano 2010)"
-    ds.attrs["baseline_note"] = (
-        "1970-1999 baseline (adaptive override: evap_pan unavailable before 1970)"
-    )
+    ds.attrs["distribution"] = SPEI_DISTRIBUTION
+    ds.attrs["method"] = method
     return ds
-
-
-# ---------------------------------------------------------------------------
-# SPEI computation for one year
-# ---------------------------------------------------------------------------
 
 
 def spei_for_year(
     year: int,
     params: xr.Dataset,
+    balance: dict[int, np.ndarray] | None = None,
+    flat_idx: np.ndarray | None = None,
 ) -> xr.DataArray:
-    """Compute SPEI values for all months of a single year.
+    """SPEI for the twelve months of one year.
 
     Parameters
     ----------
     year:
-        Calendar year to compute SPEI for (1970–2024).
+        Calendar year (1970–2024).
     params:
-        xr.Dataset produced by fit_spei_params(); must contain
-        ll_alpha, ll_beta, ll_gamma with coordinate cal_month (1–12).
+        Result of `fit_spei_params`.
+    balance, flat_idx:
+        As in `fit_spei_params`; `balance` must hold `year`, and the year before
+        if the record has it.
 
     Returns
     -------
-    xr.DataArray with dims (month, lat, lon).
-        Values are SPEI (standard normal, dimensionless).
-        Months where the k-month accumulation cannot be computed (first k-1
-        months if the previous year is absent) are NaN.
+    xr.DataArray (month, lat, lon). NaN outside the cropping area, and in months
+    whose k-month total would start before the record.
     """
     k = int(params.attrs["k_months"])
+    names = ("l_skewness", "l_scale", "mean")
+    values = np.stack([params[n].values for n in names]).reshape(3, 12, -1)
+    if flat_idx is None:
+        flat_idx = np.flatnonzero(np.isfinite(values).any(axis=(0, 1)))
+    if balance is None:
+        balance = {year: monthly_balance(year, flat_idx)}
+        try:
+            balance[year - 1] = monthly_balance(year - 1, flat_idx)
+        except FileNotFoundError:
+            pass
+    now = balance[year]
+    before = balance.get(year - 1, np.full_like(now, np.nan))
+    x = running_totals(np.concatenate([before, now]), k)[12:]
 
-    # Prepend previous year's water-balance, same logic as spi_for_year.
-    try:
-        d_prev = monthly_water_balance(year - 1).values  # (12, nlat, nlon)
-    except FileNotFoundError:
-        d_tmp = monthly_water_balance(year)
-        d_prev = np.full_like(d_tmp.values, np.nan)
-
-    d_curr = monthly_water_balance(year)
-    d_curr_np = d_curr.values
-    nlat, nlon = d_curr_np.shape[1], d_curr_np.shape[2]
-
-    d_24 = np.concatenate([d_prev, d_curr_np], axis=0)  # (24, nlat, nlon)
-
-    accum = np.full((12, nlat, nlon), np.nan)
-    for m in range(12):
-        t = 12 + m
-        if t - k + 1 >= 0:
-            window = d_24[t - k + 1 : t + 1, :, :]
-            if not np.all(np.isnan(window)):
-                accum[m, :, :] = window.sum(axis=0)
-
-    # Retrieve fitted parameters.
-    alpha_arr = params["ll_alpha"].values  # (12, nlat, nlon)
-    beta_arr = params["ll_beta"].values
-    gamma_arr = params["ll_gamma"].values
-
-    from scipy.stats import fisk  # noqa: PLC0415
-
-    spei_np = np.full_like(accum, np.nan)
-
-    for m in range(12):
-        x = accum[m, :, :]
-        a = alpha_arr[m, :, :]
-        b = beta_arr[m, :, :]
-        g = gamma_arr[m, :, :]
-
-        valid_mask = np.isfinite(a) & np.isfinite(b) & np.isfinite(g) & np.isfinite(x)
-        # Additional guard: x - gamma must be > 0 for the log-logistic CDF.
-        valid_mask &= (x - g) > 0
-
-        h = np.full(x.shape, np.nan)
-        xv = x[valid_mask]
-        av = a[valid_mask]
-        bv = b[valid_mask]
-        gv = g[valid_mask]
-
-        # F(x) = fisk.cdf(x - gamma, c=beta, scale=alpha)
-        hv = fisk.cdf(xv - gv, c=bv, scale=av)
-        hv = np.clip(hv, 1e-6, 1.0 - 1e-6)
-        h[valid_mask] = hv
-
-        spei_np[m, :, :] = stats.norm.ppf(h)
-
-    months = np.arange(1, 13)
-    spei_da = xr.DataArray(
-        spei_np,
+    h = logistic_cdf(x, *values[:, :, flat_idx])
+    index = stats.norm.ppf(np.clip(h, PROB_BOUND, 1 - PROB_BOUND))
+    nlat, nlon = params.sizes["lat"], params.sizes["lon"]
+    out = xr.DataArray(
+        scatter_to_grid(index, flat_idx, nlat, nlon),
         dims=["month", "lat", "lon"],
         coords={
-            "month": months,
+            "month": np.arange(1, 13),
             "lat": params.lat.values,
             "lon": params.lon.values,
         },
+        name=f"spei{k}",
     )
-    spei_da.attrs["units"] = "dimensionless"
-    spei_da.attrs["long_name"] = f"SPEI-{k}"
-    spei_da.attrs["k_months"] = k
-    spei_da.attrs["year"] = year
-    return spei_da
+    out.attrs["units"] = "dimensionless"
+    out.attrs["long_name"] = f"SPEI-{k}"
+    out.attrs["k_months"] = k
+    out.attrs["year"] = year
+    out.attrs["distribution"] = params.attrs["distribution"]
+    out.attrs["method"] = params.attrs["method"]
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -805,8 +718,15 @@ __all__ = [
     "EVAP_BASELINE_START",
     "EVAP_BASELINE_END",
     "SPEI_SCALES",
-    "monthly_pet",
-    "monthly_water_balance",
+    "SPEI_DISTRIBUTION",
+    "SPEI_METHOD",
+    "INDEX_BOUND",
+    "monthly_cells",
+    "monthly_balance",
+    "running_totals",
+    "logistic_fit",
+    "logistic_quantile",
+    "logistic_cdf",
     "fit_spei_params",
     "spei_for_year",
 ]

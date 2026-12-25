@@ -1,11 +1,11 @@
-# Project 5 — Project Scope (v5.6)
+# Project 5 — Project Scope (v5.7)
 
 **Repo / project codename:** `agriculture-risk-monitoring-system`
 **Formal title:** *Agriculture Risk Monitoring System: A Multi-Method Research Framework for Australian Broadacre Cropping*
 **Short title:** P5 — Agriculture Risk Monitoring System
 **Author:** Kota
 **Last updated:** 2026-12-25
-**Document status:** v5.6 patch (2026-12-25) — Pillar 2 recorded as carried out, with its departures from the plan (§3.3, §3.6.1, §5.2, §6.2, §9.2); two data limitations added (§12.2); SPEI correction scheduled before Phase 06. Prior: v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
+**Document status:** v5.7 patch (2026-12-25) — SPEI corrected and kept for sensitivity checks only (§5.1, §6.2, §12.2). Prior: v5.6 patch (2026-12-25) — Pillar 2 recorded as carried out, with its departures from the plan (§3.3, §3.6.1, §5.2, §6.2, §9.2); two data limitations added (§12.2); SPEI correction scheduled before Phase 06. Prior: v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
 **GitHub:** https://github.com/kota2003/agriculture-risk-monitoring-system
 
 ---
@@ -335,7 +335,7 @@ Implement literature-grounded climate-extreme indicators rather than bespoke ad-
 | Indicator | Source | What it captures |
 |---|---|---|
 | **SPI** (Standardised Precipitation Index) | McKee et al. (1993); WMO | Precipitation-only drought |
-| **SPEI** (Standardised Precipitation–Evapotranspiration Index) | Vicente-Serrano et al. (2010) | Drought accounting for evaporative demand (uses SILO evappan from 1970). Grids incomplete, to be corrected before Phase 06 (§12.2) |
+| **SPEI** (Standardised Precipitation–Evapotranspiration Index) | Vicente-Serrano et al. (2010) | Drought accounting for evaporative demand (uses SILO evappan from 1970). Sensitivity checks only, because of the evaporation record (§12.2) |
 | **EHF** (Excess Heat Factor) | Nairn & Fawcett (2015) | Summer heatwave occurrence and intensity (threshold is a year-round percentile, so it does not describe heat during the winter-crop season) |
 | **Hot days at flowering** | Threshold-day count (T_max > 30 °C, September–October); heat-stress literature for wheat reproductive development | Heat exposure at the sensitive crop stage |
 | **GDD** (Growing Degree Days) | Standard agronomy | Heat accumulation for crop development |
@@ -490,8 +490,8 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 
 - **Goal:** Implement and validate literature-grounded climate extreme indicators at SILO grid resolution.
 - **Deliverables (actual):** `src/indicators/_base.py` (growing windows, SILO loader, cell map), `heat.py` (GDD, EHF), `drought.py` (SPI-3/12, CDD, SPEI-3/12), `frost.py`, `flowering_stress.py` (hot and frost days around flowering); orchestration scripts `scripts/phase04_s01` … `s06b`; per-year indicator grids under `data/processed/indicators/` (gitignored, ~14 GB) and region series for every indicator; `src/processing/indicator_yield.py` and `outputs/tables/s06_indicator_yield_*.csv` (indicators against yield, with and without rainfall controls); `notebooks/04_climate_indicators.ipynb`. Definitions and validation are in methodology §9.
-- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries are missing for SPEI, EHF and season frost; the flowering window is fixed nationally (no regional phenology); `notebooks/04_climate_indicators.ipynb` predates the final code and does not run against it; the SPEI grids have no value in part of the cells and in some of the driest cell-seasons (found in Phase 05; methodology §9.4), **to be corrected in a separate step before Phase 06**.
-- **Record:** first closed on 2026-07-29 before the work was integrated or fully run; repaired and run end to end on 2026-12-16/17 (PROJECT_LOG, Phase 04 Step 05). Tag `v0.4.1-phase04-repaired` marks the valid state.
+- **Open gaps:** validation is internal only (no comparison with published SPI/SPEI or BoM products); within-region distributional summaries are missing for SPEI, EHF and season frost; the flowering window is fixed nationally (no regional phenology).
+- **Record:** first closed on 2026-07-29 before the work was integrated or fully run; repaired and run end to end on 2026-12-16/17 (PROJECT_LOG, Phase 04 Step 05). Tag `v0.4.1-phase04-repaired` marks the valid state. The SPEI was corrected on 2026-12-25 (Step 08; methodology §9.8).
 - **Exit criterion:** SPI, SPEI (using evappan from 1970), EHF, GDD, consecutive dry days, frost days computed at grid resolution, validated, persisted, and aggregated to AAGIS region.
 
 #### Phase 05 — Extreme Value Analysis ✓ (completed 2026-12-25)
@@ -574,7 +574,7 @@ Phase 01 elapsed calendar time is longer than budgeted primarily due to a 52-day
 ### 7.1 Public (committed and pushed)
 
 - `README.md` — recruiter entry point; structurally similar to Project 4 but stylistically project-specific
-- `docs/project_scope.md` — this document (v5.5 as of 2026-12-20)
+- `docs/project_scope.md` — this document
 - `docs/findings.md` — substantive findings narrative (created at Phase 10)
 - `docs/methodology.md` — methods and conventions reference (skeleton at Phase 01 s09, expanded through Phase 10)
 - `PROJECT_LOG.md` — append-only decision log
@@ -851,7 +851,7 @@ At each phase boundary, recommend Knowledge updates to the user. Aim for ~5 file
 - **SILO interpolation quality** degrades in station-sparse regions. The project's restriction to broadacre cropping mitigates this since cropping zones have denser station coverage.
 - **SILO evappan variable** effectively populated from 1970 onward. SPEI (which uses evappan) is therefore restricted to 1970+ (§3.3, §5.1).
 - **SILO minimum temperature is not homogenised.** It runs warm against ACORN-SAT in the early decades, by about 1.5 °C in the 1960s and 0.3 °C in the 2020s for the coldest August–October night. It is unsuitable for trends in cold extremes, and frost counts carry the drift (methodology §9.4, §10.6).
-- **SPEI grids are incomplete**, and pan evaporation has changed with opposite signs in neighbouring regions, which cannot be told apart from observing changes. SPEI is not used as evidence of change, and not as a predictor until the grids are corrected (methodology §9.4, §10.5).
+- **Pan evaporation has changed with opposite signs in neighbouring regions**, which cannot be told apart from observing changes. SPEI is therefore not used as evidence of change, nor as a main predictor; it serves as a sensitivity check (methodology §9.4, §10.5). The gaps and the biased spread of its first version are corrected (methodology §9.8).
 - **Pre-1990 yield data non-comparability** restricts yield-linkage analysis to 1990+ (§3.3, §4.3).
 - **AAGIS shapefile geometry errors** are known and repaired via `shapely.make_valid()` at ingest time (§3.1).
 
@@ -993,8 +993,7 @@ agriculture-risk-monitoring-system/
 │   ├── phase01_s06_ingest_abares.py
 │   ├── phase01_s07_ingest_abs_census.py
 │   ├── phase01_s08_ingest_openweather.py
-│   ├── (phase02+ scripts to be added)
-│   └── update_readme.py
+│   └── (phase02+ scripts)
 │
 ├── outputs/
 │   ├── figures/
@@ -1005,7 +1004,7 @@ agriculture-risk-monitoring-system/
 │       └── .gitkeep
 │
 └── docs/
-    ├── project_scope.md      # this document (v5.6)
+    ├── project_scope.md      # this document (v5.7)
     ├── findings.md           # Phase 10
     ├── methodology.md        # skeleton at Phase 01 s09, expanded through Phase 10
     └── phase_summaries/      # gitignored
@@ -1048,3 +1047,4 @@ Later tags: `v0.2-phase02-complete`, `v0.3-phase03-complete`, `v0.4.1-phase04-re
 | **v5.4** | **2026-12-18** | **Patch.** (a) Year alignment: FDP years are financial years ending, so yield year *Y* pairs with growing-season year *Y − 1* (§3.3, §4.3); the Phase 03 statement that annual climate weakly predicts yield is withdrawn and replaced (§6.2 Phase 03; methodology §8.4). (b) Phase 04 recorded complete with actual deliverables, open gaps and the repair record (§6.2); §6.4 actual durations; Appendix A/B updated. |
 | **v5.5** | **2026-12-20** | **Patch.** Pillar 1 indicator set revised after checking EHF against its source and the indicators against yield (PROJECT_LOG, Phase 04 Step 06): EHF follows Nairn & Fawcett (T95 over 1971–2000; heatwave days by three-day period) and is re-scoped as a summer heatwave measure; hot days and frost days in the flowering window added (§5.1); §6.2 Phase 04 deliverables and open gaps updated. |
 | **v5.6** | **2026-12-25** | **Patch.** Phase 05 recorded as carried out, with six departures from the plan (§5.2): no GEV on SPI/SPEI or day counts, hottest day and coldest night added, GPD at sampled cells and not for EHF, shape pooled by region, the sample-multiplication statement withdrawn, no `pyextremes`. §3.3, §3.6.1, §6.1, §6.2, §6.4, §9.2 updated to match. §12.2: SILO minimum temperature unsuitable for cold-extreme trends; SPEI grids incomplete, correction scheduled before Phase 06. |
+| **v5.7** | **2026-12-25** | **Patch.** SPEI corrected (PROJECT_LOG, Phase 04 Step 08): generalised logistic for either sign of skewness, unbiased moments. It is kept for sensitivity checks only, because the evaporation record remains in doubt (§5.1, §6.2, §12.2). §7.1 and Appendix A tidied. |

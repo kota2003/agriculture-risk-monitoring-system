@@ -21,13 +21,9 @@ Three things decide what that comparison means:
     distribution is right in the dry tail. Its mean is the reference for "no
     change" and its spread the range to judge a difference by. It treats seasons
     as independent, so droughts lasting several years make it somewhat narrow.
-  * The stored SPEI grids have gaps. Accumulations below the lower end of the
-    fitted distribution are blank although they are the driest of all, and cells
-    whose accumulations are not positively skewed have no fit, because the
-    log-logistic is only one side of the generalised logistic distribution. Here
-    the generalised logistic is fitted with the same moments and either sign of
-    skewness, and a season is in drought when its accumulation is at or below the
-    level itself. Wherever a stored value exists the two agree.
+  * A season is in drought when its accumulation is at or below the level itself,
+    which gives the same answer as the stored index grids and lets the level be
+    estimated again for every order of the seasons.
 """
 
 from __future__ import annotations
@@ -38,7 +34,7 @@ from typing import NamedTuple
 import numpy as np
 from scipy import special, stats
 
-from src.indicators._base import read_cells
+from src.indicators.drought import logistic_fit, logistic_quantile, monthly_cells
 from src.models.evt import SEED
 from src.models.evt_stationary import RegionIndex
 from src.paths import DATA_PROCESSED
@@ -50,7 +46,6 @@ EVENT_LEVEL: float = -1.645
 EVENT_PROB: float = float(stats.norm.cdf(EVENT_LEVEL))
 LAST_EARLY: int = 1990
 N_DRAWS: int = 1000
-MIN_VALUES: int = 6
 PERIODS: tuple[str, str] = ("early", "late")
 
 
@@ -76,13 +71,6 @@ DROUGHT_INDICES: dict[str, DroughtIndex] = {
 # ---------------------------------------------------------------------------
 # Accumulations
 # ---------------------------------------------------------------------------
-
-
-def monthly_cells(variable: str, year: int, flat_idx: np.ndarray, loader=None):
-    """(12, n_cells) monthly totals; NaN where any day of the month is missing."""
-    daily, times = read_cells(variable, year, flat_idx, loader=loader)
-    month = times.astype("datetime64[M]").astype(int) % 12
-    return np.stack([daily[month == m].sum(axis=0, dtype=float) for m in range(12)])
 
 
 def october_totals(
@@ -115,35 +103,6 @@ def gamma_fit(base: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     bad = (n < 4) | ~(a > 0)
     zero = 1 - n / base.shape[0]
     return np.where(bad, np.nan, shape), np.where(bad, np.nan, scale), zero
-
-
-def logistic_fit(base: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """L-skewness, L-scale and mean per column, for the generalised logistic.
-
-    The moments are those of `_loglogistic_fit`, whose shape is the reciprocal of
-    the L-skewness; that function accepts positive L-skewness only.
-    """
-    n = base.shape[0]
-    if n < MIN_VALUES:
-        raise ValueError(f"{n} values are too few for a logistic fit")
-    x = np.sort(base, axis=0)
-    f = (np.arange(1, n + 1) - 0.35) / n
-    w0, w1, w2 = x.mean(axis=0), f @ x / n, f**2 @ x / n
-    l2 = 2 * w1 - w0
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t3 = (6 * w2 - 6 * w1 + w0) / l2
-    bad = ~(l2 > 0) | ~(np.abs(t3) < 1)
-    return np.where(bad, np.nan, t3), np.where(bad, np.nan, l2), w0
-
-
-def logistic_quantile(
-    p: float | np.ndarray, t3: np.ndarray, l2: np.ndarray, mean: np.ndarray
-) -> np.ndarray:
-    """Generalised logistic quantile from its L-moments (Hosking and Wallis)."""
-    k = np.where(np.abs(t3) < 1e-9, 1e-9, -np.asarray(t3, dtype=float))
-    unit = np.pi * k / np.sin(np.pi * k)
-    y = -np.expm1(k * np.log((1 - p) / p)) / k  # (1 - ((1-p)/p)^k) / k
-    return mean + l2 / unit * y - l2 * (1 / unit - 1) / k
 
 
 def drought_level(base: np.ndarray, family: str) -> np.ndarray:
