@@ -2,7 +2,7 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-25 (Phase 05 s06: hot and dry seasons together)
+**Last updated:** 2026-12-25 (Phase 06 s03: §9.7 qualified; Phase 05 s06: hot and dry seasons together)
 **Status:** Progressive document — Sections 1–10 (Phases 01–05) are populated; Sections 11–15 (Phases 06–10) are placeholders that will be filled as each phase executes.
 **Companion documents:** `docs/project_scope.md` (v5.7); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
@@ -368,7 +368,7 @@ Each indicator's region series is joined to ABARES yield on the growing-season y
 Reading, with its limits:
 
 - **Rainfall dominates.** The drought indices correlate with yield about as strongly as annual rainfall does. SPI-12 at October keeps a positive partial correlation for wheat and barley, which suggests the November–October accumulation fits the crop year better than the calendar-year total; this is a hint about timing, not a tested result.
-- **Heat at flowering carries a small, consistent signal beyond rainfall**: the partial correlation is negative in about four regions out of five for all three crops (−0.17 to −0.24). It is the heat indicator taken forward.
+- **Heat at flowering carries a small, consistent signal beyond rainfall**: the partial correlation is negative in about four regions out of five for all three crops (−0.17 to −0.24). It is the heat indicator taken forward. *Tested since (Phase 06 s03, PROJECT_LOG): not supported for wheat. The correlation is found with yield in t/ha only; with log yield it is −0.04, and the pooled model gives no separate effect of heat at given water.*
 - **Frost gives no usable signal.** Flowering-window frost vanishes once rainfall is allowed for. The season-long frost count keeps a partial correlation near −0.18, but most April–July frosts fall before the sensitive stage, so this more plausibly reflects cold, dry, clear-sky winters, or dryness the two rainfall controls miss, than frost damage.
 - **EHF is unrelated to winter-crop yield**, as its definition implies.
 - These are pairwise statistics on about 35 seasons per region, with thirteen series examined and no adjustment for multiple comparisons; rainfall and heat are strongly collinear and the partial correlation assumes linear effects. They rank candidates for Phases 05 and 06. They do not establish effects.

@@ -2470,3 +2470,53 @@ Placed before the models, as Phase 05 Step 06, because it uses no yield and show
 **Tests (measured):** 354 collected: **353 passed, 1 skipped**, 14 min 16 s.
 
 **Impact:** Everything needed for the first fit is in place. Next: Step 03 (wheat: main model, placebo, seasons left out, the 18 checks, the primary rule).
+
+## 2026-12-25 — Phase 06, Step 03: Wheat — heat at flowering is not shown to lower yield at given water
+
+**Context:** First fit to yield, by the design of Step 01. Branch `phase-06-s03-wheat`; the code, with the primary rule written as a function (`src/models/yield_results.py`), was committed (`869d9fd`) before the run. 12 regions, 35 seasons, 420 region-seasons; 1,000 draws; the wider of the two percentile intervals.
+
+**Verdict by the rule: not demonstrated.** Three of the five conditions fail.
+
+| Condition | Met |
+|---|---|
+| (a) Interval of the heat coefficient below zero | no |
+| (b) Negative with season effects (C1) | yes |
+| (c) At least half kept with flexible water (C4) | no (the main estimate is not negative) |
+| (d) Negative in 15 of 18 checks | no (5 of 18) |
+| (e) Placebo includes zero | yes |
+
+**Heat effect**, in per cent of yield for one standard deviation more hot days than the regional trend (4.1 days):
+
+| Model | Effect [95% interval] |
+|---|---|
+| Main model | +3.8 [−5.5, +10.5] |
+| C1, region and season effects | −1.3 [−9.0, +6.0] |
+| C4, water piecewise linear | +1.0 [−6.7, +6.7] |
+| C5, yield in t/ha | −1.0 [−7.6, +3.6] |
+| C6, Poisson | −0.2 [−7.5, +5.7] |
+| C7, all broadacre regions | −0.3 [−7.0, +5.0] |
+| Placebo, hot days of the next season | +2.1 [−6.0, +12.0] |
+
+All checks: `outputs/tables/phase06_s03_wheat_checks.csv`; no interval of a check excludes zero.
+
+**Water:** one unit more SPI-12 goes with +30% [+19, +43] yield, one unit more SPI-3 with +11% [+3, +19].
+
+**Prediction of seasons left out** (squared error of log yield, against the trend alone): annual rainfall removes 41%, SPI-12 with SPI-3 49%, hot days added 49% (no improvement; p = 0.64). SPI-12 with SPI-3 against annual rainfall: p = 0.23.
+
+**Residuals:** 26% of the residual variance is common to a season, which is what resampling whole seasons is for; the season means are not correlated from one season to the next (−0.04).
+
+**Against the expectations:** water positive and placebo zero as expected. The heat coefficient was expected to be negative (moderate confidence), from the partial correlations of Phase 04 Step 06. It is not.
+
+**Why the two results differ** (`scripts/phase06_s03_scale_check.py`, written after the result and not part of the rule). The earlier value is reproduced (−0.185, 14 of 18 regions negative). With log yield in place of t/ha, all else equal, it is −0.04 (11 of 18); with the predictors and the regions of the main model +0.11 (4 of 12). In t/ha it stays negative whatever water terms are used (−0.11 to −0.18), but the pooled effect has an interval that includes zero in all six versions. The earlier association is therefore a feature of the absolute scale and was weak there; it does not hold for proportional differences.
+
+**Reading:**
+
+1. Season-to-season differences in wheat yield in these regions follow water. No separate contribution of heat at flowering is shown.
+2. This is not evidence that heat is harmless. Across the main model and C1–C15 the lower ends of the intervals reach −4% to −9% for a season one standard deviation hotter, so losses up to that size are compatible with the data. A regional mean of screen temperature, a flowering window fixed nationally and 35 seasons may hide an effect that exists in the field.
+3. No other threshold, window or index is searched for. The heat predictor stays as fixed in advance.
+
+**Consequences:** Step 04 goes ahead as designed: an effect in poor or in dry seasons is a separate question. The first secondary test (prediction) is not significant. In Step 07 the heat part of the translation is reported with its interval, which includes zero. The statement in README and methodology §9.7 that heat adds a little beyond rainfall is corrected.
+
+**Tests (measured):** 361 collected: **360 passed, 1 skipped**, 14 min 12 s.
+
+**Impact:** The primary question of Phase 06 is answered for wheat, in the negative sense of "not demonstrated". Next: Step 04 (poor seasons, heat in dry seasons, shape of the responses).
