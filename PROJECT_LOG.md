@@ -2438,3 +2438,35 @@ Placed before the models, as Phase 05 Step 06, because it uses no yield and show
 **Tests (measured):** 324 collected: **323 passed, 1 skipped**, 14 min 36 s.
 
 **Impact:** The hazard side of Phase 06 is complete, including the changes in hot days and SPI needed for its translation into yield terms. Next: Phase 06 Step 02 (panel, temperature bands, estimation code, coverage check on synthetic data).
+
+## 2026-12-25 — Phase 06, Step 02: Samples, estimation code and interval coverage — percentile intervals kept
+
+**Context:** Preparation for the yield models of the design (Step 01). No model has been fitted to yield. Branch `phase-06-s02-estimation`; code committed (`03ce928`) before any run.
+
+**Built:** `src/models/yield_model.py` (panel, main model, checks C1–C15, placebo, parts of the record for C16–C18, prediction of seasons left out), `src/models/season_bootstrap.py` (draws of whole seasons and of blocks of two, intervals, synthetic errors), scripts `phase06_s02_warm_days.py`, `_sample.py`, `_coverage.py`. `statsmodels` added to `requirements.txt`; it serves as the reference in the tests, and the linear, Poisson and season-clustered results of the project's own code agree with it. The estimation is the project's own because one set of draws can then be applied to thousands of outcomes at once.
+
+**Settled before the run, beyond the design:**
+
+- Blocks of two seasons wrap around the record, so that every season is as likely to be drawn.
+- The rule of §5 ("coverage below 93%") is judged in each of four error scenarios without serial correlation, and one failure is enough.
+- The temperature bands are differences of day counts above 24, 26, 28, 30, 32 and 34 °C.
+
+**Samples** (`outputs/tables/phase06_s02_sample.csv`): main samples as in the design (wheat 12 regions and 420 region-seasons, barley 12 and 420, canola 10 and 301); every predictor has a value. Zero yields in the main samples: none for wheat and barley, two for canola (121 in 2002, 122 in 2019).
+
+**Coverage of the 95% interval for the heat coefficient** (synthetic outcomes on the real wheat predictors; 2,000 outcomes per scenario, 1,000 draws; Monte Carlo error about 0.5 points; `phase06_s02_coverage.csv`):
+
+| Errors | Percentile, seasons | Percentile, wider of the two | Studentised, seasons |
+|---|---|---|---|
+| Independent | 94.2% | 94.6% | 95.0% |
+| Half shared within a season | 93.7% | 94.6% | 93.6% |
+| Shared, heavy lower tail | 93.9% | 94.2% | 93.6% |
+| Shared, noisier when dry | 93.8% | 94.6% | 92.8% |
+| Shared, serial correlation 0.4 (not decisive) | 92.6% | 93.7% | 92.2% |
+
+**Decision by the rule:** lowest coverage in the four deciding scenarios 93.7%, above the limit; percentile intervals are used, the wider of the two kinds of draws as designed. They cover slightly less than 95%, so an interval that only just excludes zero is to be read with care.
+
+**Correction during the step:** the validation of the warm-day counts first failed because its upper limit of 61 days left no room for rounding: in two Pastoral regions (311, 712) the weighted mean of 61 days came out as 61.00000000000001. A tolerance of 1e-6 days was added (`e1adb38`); the counts did not change, and those above 30, 32 and 34 °C equal the Phase 04 series exactly.
+
+**Tests (measured):** 354 collected: **353 passed, 1 skipped**, 14 min 16 s.
+
+**Impact:** Everything needed for the first fit is in place. Next: Step 03 (wheat: main model, placebo, seasons left out, the 18 checks, the primary rule).

@@ -1,0 +1,52 @@
+crop,aagis_code,region,zone,seasons,zero_yields,first,last,median_yield,median_production_rse,main_sample
+wheat,121,NSW North West Slopes and Plains,Wheat Sheep,35,0,1989,2023,1.9604,17.0000,True
+wheat,122,NSW Central West,Wheat Sheep,35,0,1989,2023,2.0381,15.0000,True
+wheat,123,NSW Riverina,Wheat Sheep,35,0,1989,2023,2.7582,14.0000,True
+wheat,131,NSW Tablelands (Northern Central and Southern),High Rainfall,35,0,1989,2023,2.2500,46.0000,False
+wheat,221,VIC Mallee,Wheat Sheep,35,0,1989,2023,1.8220,13.0000,True
+wheat,222,VIC Wimmera,Wheat Sheep,35,0,1989,2023,2.7630,14.0000,True
+wheat,223,VIC Central North,Wheat Sheep,35,0,1989,2023,2.5094,19.0000,True
+wheat,231,VIC Southern and Eastern Victoria,High Rainfall,35,0,1989,2023,3.3200,31.0000,False
+wheat,321,QLD Eastern Darling Downs,Wheat Sheep,35,0,1989,2023,2.2708,29.0000,True
+wheat,322,QLD Western Downs and Central Highlands,Wheat Sheep,35,0,1989,2023,1.3879,19.0000,True
+wheat,331,QLD Southern Coastal - Curtis to Moreton,High Rainfall,35,0,1989,2023,1.5714,62.0000,False
+wheat,421,SA Eyre Peninsula,Wheat Sheep,35,0,1989,2023,1.4971,12.0000,True
+wheat,422,SA Murray Lands and Yorke Peninsula,Wheat Sheep,35,0,1989,2023,2.1772,14.0000,True
+wheat,431,SA South East,High Rainfall,35,0,1989,2023,2.5789,24.0000,False
+wheat,521,WA Central and Southern Wheat Belt,Wheat Sheep,35,0,1989,2023,2.0313,11.0000,True
+wheat,522,WA Northern and Eastern Wheat Belt,Wheat Sheep,35,0,1989,2023,1.4335,12.0000,True
+wheat,531,WA South West Coastal,High Rainfall,35,0,1989,2023,2.6667,42.0000,False
+wheat,631,TAS Tasmania,High Rainfall,33,0,1989,2023,4.0000,37.0000,False
+barley,121,NSW North West Slopes and Plains,Wheat Sheep,35,0,1989,2023,1.9091,27.0000,True
+barley,122,NSW Central West,Wheat Sheep,35,0,1989,2023,2.0375,26.0000,True
+barley,123,NSW Riverina,Wheat Sheep,35,0,1989,2023,2.2667,24.0000,True
+barley,131,NSW Tablelands (Northern Central and Southern),High Rainfall,33,1,1989,2023,2.0000,70.0000,False
+barley,132,NSW Coastal,High Rainfall,20,6,1991,2023,1.2500,103.0000,False
+barley,221,VIC Mallee,Wheat Sheep,35,0,1989,2023,2.0189,16.0000,True
+barley,222,VIC Wimmera,Wheat Sheep,35,0,1989,2023,2.6019,15.0000,True
+barley,223,VIC Central North,Wheat Sheep,35,0,1989,2023,2.2000,23.0000,True
+barley,231,VIC Southern and Eastern Victoria,High Rainfall,35,0,1989,2023,2.7500,36.0000,False
+barley,321,QLD Eastern Darling Downs,Wheat Sheep,35,0,1989,2023,2.0606,29.0000,True
+barley,322,QLD Western Downs and Central Highlands,Wheat Sheep,35,0,1989,2023,1.3000,48.0000,True
+barley,331,QLD Southern Coastal - Curtis to Moreton,High Rainfall,29,3,1989,2023,2.0000,61.5000,False
+barley,421,SA Eyre Peninsula,Wheat Sheep,35,0,1989,2023,1.8581,20.0000,True
+barley,422,SA Murray Lands and Yorke Peninsula,Wheat Sheep,35,0,1989,2023,2.2927,15.0000,True
+barley,431,SA South East,High Rainfall,35,0,1989,2023,2.0909,22.0000,False
+barley,521,WA Central and Southern Wheat Belt,Wheat Sheep,35,0,1989,2023,2.0541,16.0000,True
+barley,522,WA Northern and Eastern Wheat Belt,Wheat Sheep,35,0,1989,2023,1.7183,24.0000,True
+barley,531,WA South West Coastal,High Rainfall,35,0,1989,2023,2.6667,28.0000,False
+barley,631,TAS Tasmania,High Rainfall,35,0,1989,2023,3.1429,33.0000,False
+canola,121,NSW North West Slopes and Plains,Wheat Sheep,24,1,1995,2023,1.4643,51.0000,True
+canola,122,NSW Central West,Wheat Sheep,31,1,1993,2023,1.3182,29.0000,True
+canola,123,NSW Riverina,Wheat Sheep,31,0,1993,2023,1.5769,20.0000,True
+canola,131,NSW Tablelands (Northern Central and Southern),High Rainfall,23,1,1998,2023,1.5000,73.0000,False
+canola,221,VIC Mallee,Wheat Sheep,30,0,1994,2023,1.0000,43.0000,True
+canola,222,VIC Wimmera,Wheat Sheep,31,0,1993,2023,1.4348,22.0000,True
+canola,223,VIC Central North,Wheat Sheep,31,0,1993,2023,1.4706,30.0000,True
+canola,231,VIC Southern and Eastern Victoria,High Rainfall,30,0,1994,2023,2.0000,28.5000,False
+canola,421,SA Eyre Peninsula,Wheat Sheep,31,0,1993,2023,1.3800,43.0000,True
+canola,422,SA Murray Lands and Yorke Peninsula,Wheat Sheep,31,0,1993,2023,1.5000,32.0000,True
+canola,431,SA South East,High Rainfall,31,0,1993,2023,1.5455,29.0000,False
+canola,521,WA Central and Southern Wheat Belt,Wheat Sheep,31,0,1993,2023,1.2115,21.0000,True
+canola,522,WA Northern and Eastern Wheat Belt,Wheat Sheep,30,0,1994,2023,0.9246,34.5000,True
+canola,531,WA South West Coastal,High Rainfall,31,0,1993,2023,1.6324,29.0000,False
