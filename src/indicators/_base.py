@@ -292,11 +292,11 @@ def read_cells(
 
 
 def scatter_to_grid(
-    values: np.ndarray, flat_idx: np.ndarray, nlat: int, nlon: int
+    values: np.ndarray, flat_idx: np.ndarray, nlat: int, nlon: int, dtype=np.float32
 ) -> np.ndarray:
-    """Place (..., n_cells) values onto a (..., nlat, nlon) float32 grid."""
+    """Place (..., n_cells) values onto a (..., nlat, nlon) grid."""
     lead = values.shape[:-1]
-    grid = np.full(lead + (nlat * nlon,), np.nan, dtype=np.float32)
+    grid = np.full(lead + (nlat * nlon,), np.nan, dtype=dtype)
     grid[..., flat_idx] = values
     return grid.reshape(lead + (nlat, nlon))
 

@@ -27,9 +27,7 @@ from src.indicators.drought import (
     cdd_growing_season,
     fit_spei_params,
     fit_spi_params,
-    monthly_pet,
     monthly_rain,
-    monthly_water_balance,
     spei_for_year,
     spi_for_year,
 )
@@ -88,8 +86,6 @@ __all__ = [
     "EVAP_BASELINE_START",
     "EVAP_BASELINE_END",
     "SPEI_SCALES",
-    "monthly_pet",
-    "monthly_water_balance",
     "fit_spei_params",
     "spei_for_year",
     # flowering stress

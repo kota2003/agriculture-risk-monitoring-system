@@ -13,9 +13,10 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import pytest  # noqa: E402
 import xarray as xr  # noqa: E402
+from reference_loglogistic import loglogistic_fit  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from src.indicators.drought import _loglogistic_fit, _thom_gamma_fit  # noqa: E402
+from src.indicators.drought import _thom_gamma_fit  # noqa: E402
 from src.models import drought_frequency as df  # noqa: E402
 from src.models.evt_stationary import RegionIndex  # noqa: E402
 
@@ -54,13 +55,17 @@ def test_fits_match_the_index_code():
 
 
 def test_logistic_level_matches_the_spei_code_and_extends_it():
-    d = np.random.default_rng(1).gamma(1, 30, (30, 6)) - 900
-    alpha, beta, origin = np.array([_loglogistic_fit(c) for c in d.T]).T
+    d = np.random.default_rng(1).gamma(1, 30, (30, 6)) - 100
+    alpha, beta, origin = np.array([loglogistic_fit(c) for c in d.T]).T
     odds = df.EVENT_PROB / (1 - df.EVENT_PROB)
+    former = df.logistic_fit(d, "plotting-position")
     np.testing.assert_allclose(
-        df.drought_level(d, "logistic"), origin + alpha * odds ** (1 / beta)
+        df.logistic_quantile(df.EVENT_PROB, *former),
+        origin + alpha * odds ** (1 / beta),
     )
-    assert np.isnan(_loglogistic_fit(-d[:, 0])[0])  # negative skewness
+    level = df.logistic_quantile(df.EVENT_PROB, *df.logistic_fit(d))
+    np.testing.assert_allclose(df.drought_level(d, "logistic"), level)
+    assert np.isnan(loglogistic_fit(-d[:, 0])[0])  # negative skewness
     t3, l2, mean = df.logistic_fit(-d)
     mirrored = df.logistic_quantile(0.3, t3, l2, mean)
     t3, l2, mean = df.logistic_fit(np.random.default_rng(2).normal(size=(5000, 1)))
@@ -87,7 +92,7 @@ def test_total_below_the_support_is_a_drought():
     x = np.random.default_rng(3).gamma(1, 30, (40, 1))
     x[-1] = -1000
     base = np.arange(40) < 30
-    origin = _loglogistic_fit(x[base, 0])[2]
+    origin = loglogistic_fit(x[base, 0])[2]
     assert x[-1, 0] < origin
     assert df.drought_events(x, base, "logistic")[-1, 0] == 1
 

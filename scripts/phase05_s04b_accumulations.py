@@ -11,9 +11,8 @@ Output:
     data/processed/evt/drought/october_accumulations.nc
 
 Validation (exit code 1 on failure): the index computed from each total agrees
-with the stored grid, and drought is assigned identically by index and by total,
-wherever the grid has a value; every gap in the grid is either a cell without a
-log-logistic fit or a total below the lower end of that fit. The gaps are counted.
+with the stored grid, drought is assigned identically by index and by total, and
+the grid has no gap.
 """
 
 from __future__ import annotations
@@ -42,7 +41,7 @@ from src.indicators._base import (  # noqa: E402
     load_silo_year,
     open_indicator_dataset,
 )
-from src.indicators.drought import _loglogistic_fit  # noqa: E402
+from src.indicators.drought import logistic_cdf  # noqa: E402
 from src.models import drought_frequency as dq  # noqa: E402
 
 logging.basicConfig(
@@ -71,18 +70,14 @@ def _stored(index: dq.DroughtIndex, li, lo) -> np.ndarray:
     return np.array(out)
 
 
-def _index_values(x: np.ndarray, base: np.ndarray, family: str):
-    """The index as Phase 04 defines it, cells it cannot fit, totals it leaves out."""
+def _index_values(x: np.ndarray, base: np.ndarray, family: str) -> np.ndarray:
+    """The index as Phase 04 defines it."""
     if family == "gamma":
         shape, scale, zero = dq.gamma_fit(x[base])
         h = zero + (1 - zero) * stats.gamma.cdf(x, shape, scale=scale)
-        no_fit, below = np.isnan(shape), np.zeros(x.shape, bool)
     else:
-        fits = np.array([_loglogistic_fit(c) for c in x[base].T])
-        alpha, beta, origin = fits.T
-        no_fit, below = np.isnan(beta), x <= origin
-        h = np.where(below, np.nan, stats.fisk.cdf(x - origin, beta, scale=alpha))
-    return stats.norm.ppf(np.clip(h, 1e-6, 1 - 1e-6)), no_fit, below
+        h = logistic_cdf(x, *dq.logistic_fit(x[base]))
+    return stats.norm.ppf(np.clip(h, 1e-6, 1 - 1e-6))
 
 
 def main(workers: int) -> None:
@@ -108,7 +103,7 @@ def main(workers: int) -> None:
         x = dq.october_totals(source, index.months, index.first, LAST)
         season = np.arange(index.first, LAST + 1)
         base = (season >= index.baseline[0]) & (season <= index.baseline[1])
-        ours, no_fit, below = _index_values(x, base, index.family)
+        ours = _index_values(x, base, index.family)
         stored = _stored(index, agg.li, agg.lo)
         gaps = np.isnan(stored)
         diff = float(np.nanmax(np.abs(ours - stored)))
@@ -116,23 +111,21 @@ def main(workers: int) -> None:
         same = gaps | ((stored <= dq.EVENT_LEVEL) == (event == 1))
         log.info(
             "%s: %d seasons (%d in the baseline); largest difference from the grid "
-            "%.1e; %d of %d cell-seasons assigned differently; no value in the grid: "
-            "%d cells without a fit, %d cell-seasons below the support",
+            "%.1e; %d of %d cell-seasons assigned differently; %d gaps in the grid",
             name,
             season.size,
             base.sum(),
             diff,
             (~same).sum(),
             same.size,
-            no_fit.sum(),
-            below.sum(),
+            gaps.sum(),
         )
         if diff > TOLERANCE:
             errors.append(f"{name}: differs from the stored grid by {diff:.4f}")
         if (~same).mean() > 1e-5:
             errors.append(f"{name}: drought assigned differently")
-        if (gaps != (below | no_fit)).any():
-            errors.append(f"{name}: unexplained gaps in the stored grid")
+        if gaps.any():
+            errors.append(f"{name}: gaps in the stored grid")
         if np.isnan(x).any():
             errors.append(f"{name}: missing totals")
         full = np.full((LAST - 1961 + 1, len(cells)), np.nan)

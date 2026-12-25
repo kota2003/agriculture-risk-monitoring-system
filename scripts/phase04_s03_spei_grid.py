@@ -1,34 +1,26 @@
-"""Phase 04 Step 03 — SPEI grid computation.
+"""Phase 04 Step 03 — SPEI grid computation (corrected in Step 08).
 
-Computes SPEI-3 and SPEI-12 for all years 1970–2024 at SILO grid resolution.
-Persists fitted parameters and annual SPEI arrays to the indicators directory.
+Computes SPEI-3 and SPEI-12 for 1970–2024 at every cropping cell and the monthly
+regional means. Rainfall and pan evaporation are read once for all years; nothing
+is held on the full continental grid except one year of output at a time.
 
-Usage (dry-run):
-    python scripts/phase04_s03_spei_grid.py --dry-run
+Usage:
+    python scripts/phase04_s03_spei_grid.py [--dry-run]
 
-Usage (full run):
-    python scripts/phase04_s03_spei_grid.py
+Outputs (data/processed/indicators/spei/):
+    params/spei_params_k{k}.nc         distribution per cell and calendar month
+    annual/{year}.spei{k}.nc           SPEI (month, lat, lon)
+    spei_region_timeseries.parquet     regional means per month
 
-Outputs
--------
-indicators/spei/params/
-    spei_params_k{k}.nc              — fitted log-logistic params (1970-1999 baseline)
+Years already on disk are read, not computed again. Files made with another
+distribution or estimator are never reused: the script stops and asks for them to
+be moved.
 
-indicators/spei/annual/
-    {year}.spei{k}.nc                — annual SPEI array (month, lat, lon)
-
-indicators/spei/
-    spei_region_timeseries.parquet   — AAGIS region-level monthly SPEI time-series
-
-Validation assertions (exit code 1 on failure):
-  - Fitted beta > 1 for ≥ 80% of finite cells (all calendar months).
-  - SPEI mean ∈ (−0.5, 0.5) over 1970–1999 baseline period.
-  - SPEI std ∈ (0.5, 1.5) over 1970–1999 baseline period.
-
-References
-----------
-Vicente-Serrano, S.M., Begueria, S. & Lopez-Moreno, J.I. (2010).
-    Journal of Climate, 23, 1696-1718.
+Validation (exit code 1 on failure):
+  - every mapped cropping cell has a distribution in every calendar month and a
+    value in every month whose total lies inside the record;
+  - over the baseline, the mean of the index is within ±0.5 of 0 and its standard
+    deviation between 0.5 and 1.5.
 """
 
 from __future__ import annotations
@@ -44,20 +36,26 @@ if str(_REPO_ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import xarray as xr  # noqa: E402
 
-from src.indicators._base import (
+from src.indicators._base import (  # noqa: E402
+    EVAP,
     INDICATORS_DIR,
     RegionAggregator,
+    finite_cell_index,
     get_cropping_cells,
     open_indicator_dataarray,
     open_indicator_dataset,
-)  # noqa: E402
+)
+from src.indicators.coverage import complete_months  # noqa: E402
 from src.indicators.drought import (  # noqa: E402
     EVAP_BASELINE_END,
     EVAP_BASELINE_START,
+    INDEX_BOUND,
+    SPEI_DISTRIBUTION,
+    SPEI_METHOD,
     SPEI_SCALES,
     fit_spei_params,
+    monthly_balance,
     spei_for_year,
 )
 
@@ -68,201 +66,151 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------------------------
-
-SPEI_YEARS: list[int] = list(range(1970, 2025))  # 1970–2024
+SPEI_YEARS: list[int] = list(range(EVAP_BASELINE_START, 2025))
 BASELINE_YEARS: list[int] = list(range(EVAP_BASELINE_START, EVAP_BASELINE_END + 1))
 
 SPEI_DIR: Path = INDICATORS_DIR / "spei"
-PARAMS_DIR: Path = SPEI_DIR / "params"
-ANNUAL_DIR: Path = SPEI_DIR / "annual"
-
 REGION_TS_PATH: Path = SPEI_DIR / "spei_region_timeseries.parquet"
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+def _params_path(k: int) -> Path:
+    return SPEI_DIR / "params" / f"spei_params_k{k}.nc"
 
 
-def _ensure_dirs(dry_run: bool) -> None:
-    if not dry_run:
-        for d in (PARAMS_DIR, ANNUAL_DIR):
-            d.mkdir(parents=True, exist_ok=True)
+def _annual_path(k: int, year: int) -> Path:
+    return SPEI_DIR / "annual" / f"{year}.spei{k}.nc"
 
 
-def _save_nc(da_or_ds, path: Path, dry_run: bool) -> None:
-    if dry_run:
-        log.info("[DRY-RUN] would write → %s", path)
-        return
+def _other_definition() -> list[Path]:
+    """Files on disk not made with the present distribution and estimator."""
+    paths = [_params_path(k) for k in SPEI_SCALES]
+    paths += [_annual_path(k, y) for k in SPEI_SCALES for y in SPEI_YEARS]
+    found = []
+    for path in filter(Path.exists, paths):
+        with open_indicator_dataset(path) as ds:
+            attrs = dict(ds.attrs)
+            for var in ds.data_vars.values():
+                attrs.update(var.attrs)
+        made = (attrs.get("distribution"), attrs.get("method"))
+        if made != (SPEI_DISTRIBUTION, SPEI_METHOD):
+            found.append(path)
+    return found
+
+
+def _save_nc(data, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    da_or_ds.to_netcdf(path)
-    log.info("Saved → %s", path)
+    tmp = path.with_suffix(".nc.part")
+    ds = data if hasattr(data, "data_vars") else data.to_dataset()
+    ds.to_netcdf(
+        tmp, encoding={n: {"zlib": True, "complevel": 4} for n in ds.data_vars}
+    )
+    tmp.replace(path)
 
 
-def _region_aggregate(
-    spei_da: xr.DataArray,
-    cells: pd.DataFrame,
-    year: int,
-    k: int,
-) -> pd.DataFrame:
-    """Area-weighted mean SPEI per AAGIS region per month.
+def compute(k: int, balance, flat_idx, cells: pd.DataFrame, dry_run: bool):
+    """Grids of one accumulation length: regional means and validation errors."""
+    path = _params_path(k)
+    if path.exists():
+        with open_indicator_dataset(path) as ds:
+            params = ds.load()
+        log.info("SPEI-%d: parameters read from %s", k, path)
+    else:
+        params = fit_spei_params(BASELINE_YEARS, k, balance, flat_idx)
+        if not dry_run:
+            _save_nc(params, path)
 
-    Shared definition (`_base.RegionAggregator`); regions without a finite
-    cell are kept as NaN rows, as in the original output.
-    """
-    agg = RegionAggregator.for_grid(cells, spei_da)
-    values = spei_da.values  # (month, lat, lon)
-    records = []
-    for m in range(values.shape[0]):
-        for r in agg.summarise(values[m], keep_empty=True):
-            records.append(
-                {
-                    "year": year,
-                    "month": m + 1,
-                    "aagis_code": r["aagis_code"],
-                    f"spei{k}_mean": r["mean"],
-                }
-            )
-    return pd.DataFrame(records)
+    agg = RegionAggregator(cells, params["lat"].values, params["lon"].values)
+    no_fit = int(np.isnan(agg.sample(params["l_scale"].values)).sum())
+    frames, baseline, gaps, bound, total = [], [], 0, 0, 0
+    for year in SPEI_YEARS:
+        path = _annual_path(k, year)
+        if path.exists():
+            with open_indicator_dataarray(path) as da:
+                values = da.values
+        else:
+            da = spei_for_year(year, params, balance, flat_idx)
+            values = da.values
+            if not dry_run:
+                _save_nc(da, path)
+        at_cells = agg.sample(values)[complete_months(year, k, SPEI_YEARS[0])]
+        gaps += int(np.isnan(at_cells).sum())
+        bound += int((np.abs(at_cells) > INDEX_BOUND - 1e-3).sum())
+        total += at_cells.size
+        if year <= EVAP_BASELINE_END:
+            baseline.append(at_cells.ravel())
+        for m in range(12):
+            rows = agg.summarise(values[m], keep_empty=True)
+            frames += [(year, m + 1, r["aagis_code"], r["mean"]) for r in rows]
 
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+    base = np.concatenate(baseline).astype(float)
+    mean, std = float(np.nanmean(base)), float(np.nanstd(base))
+    log.info(
+        "SPEI-%d: cell-months without a distribution %d; cell-months without a "
+        "value %d of %d; at the bound %d (%.3f%%); baseline mean %.3f, std %.3f",
+        k,
+        no_fit,
+        gaps,
+        total,
+        bound,
+        100 * bound / total,
+        mean,
+        std,
+    )
+    errors = []
+    if no_fit or gaps:
+        errors.append(f"SPEI-{k}: the grid has gaps")
+    if not (abs(mean) < 0.5 and 0.5 < std < 1.5):
+        errors.append(f"SPEI-{k}: baseline mean {mean:.3f}, std {std:.3f}")
+    keys = ["year", "month", "aagis_code"]
+    series = pd.DataFrame(frames, columns=[*keys, f"spei{k}_mean"]).set_index(keys)
+    return series, errors
 
 
 def main(dry_run: bool = False) -> None:
-    log.info("Phase 04 Step 03 — SPEI grid computation (dry_run=%s)", dry_run)
-    _ensure_dirs(dry_run)
+    other = _other_definition()
+    if other:
+        log.error(
+            "%d files in %s were made with another definition (first: %s). "
+            "Move the folder aside and run again.",
+            len(other),
+            SPEI_DIR,
+            other[0].name,
+        )
+        sys.exit(1)
 
     cells = get_cropping_cells()
+    flat_idx = finite_cell_index(EVAP, EVAP_BASELINE_START)
     log.info(
-        "Cropping cells loaded: %d cells, %d regions",
+        "%d mapped cells; %d cells with data; reading %d years",
         len(cells),
-        cells["aagis_code"].nunique(),
+        flat_idx.size,
+        len(SPEI_YEARS),
     )
+    balance = {y: monthly_balance(y, flat_idx) for y in SPEI_YEARS}
+    log.info("Water balance read")
 
-    region_frames: list[pd.DataFrame] = []
-
+    series, errors = [], []
     for k in SPEI_SCALES:
-        log.info("─── SPEI-%d ─────────────────────────────────────────────────", k)
+        s, e = compute(k, balance, flat_idx, cells, dry_run)
+        series.append(s)
+        errors += e
+    for e in errors:
+        log.error("VALIDATION FAILED: %s", e)
+    if errors:
+        sys.exit(1)
+    log.info("Validation PASSED")
 
-        # ── Fit parameters ────────────────────────────────────────────────
-        params_path = PARAMS_DIR / f"spei_params_k{k}.nc"
-        if params_path.exists() and not dry_run:
-            log.info("Loading cached params from %s", params_path)
-            params = open_indicator_dataset(params_path)
-        else:
-            log.info(
-                "Fitting log-logistic params on baseline %d–%d (k=%d)...",
-                EVAP_BASELINE_START,
-                EVAP_BASELINE_END,
-                k,
-            )
-            params = fit_spei_params(baseline_years=BASELINE_YEARS, k=k)
-            _save_nc(params, params_path, dry_run)
-
-        # ── Validate fitted params ─────────────────────────────────────────
-        beta = params["ll_beta"].values
-        finite_beta = beta[np.isfinite(beta)]
-        if len(finite_beta) > 0:
-            frac_valid = np.mean(finite_beta > 1.0)
-            log.info(
-                "SPEI-%d: %.1f%% of fitted cells have beta > 1", k, frac_valid * 100
-            )
-            if frac_valid < 0.80:
-                log.error(
-                    "VALIDATION FAILED: fewer than 80%% of cells have beta > 1 "
-                    "(got %.1f%%)",
-                    frac_valid * 100,
-                )
-                sys.exit(1)
-        else:
-            log.warning("No finite beta values — all cells degenerate. Check data.")
-
-        # ── Annual SPEI computation ────────────────────────────────────────
-        spei_baseline_vals: list[np.ndarray] = []
-
-        for year in SPEI_YEARS:
-            out_path = ANNUAL_DIR / f"{year}.spei{k}.nc"
-            if out_path.exists() and not dry_run:
-                log.debug("Skipping %d (already exists)", year)
-                spei_da = open_indicator_dataarray(out_path)
-            else:
-                try:
-                    spei_da = spei_for_year(year, params)
-                except FileNotFoundError as exc:
-                    log.warning("SPEI-%d %d: skipping — %s", k, year, exc)
-                    continue
-                _save_nc(spei_da, out_path, dry_run)
-
-            # Collect baseline SPEI for validation.
-            if EVAP_BASELINE_START <= year <= EVAP_BASELINE_END:
-                spei_baseline_vals.append(spei_da.values)
-
-            # Region aggregation.
-            df_region = _region_aggregate(spei_da, cells, year, k)
-            region_frames.append(df_region)
-
-        # ── Validate SPEI distribution over baseline period ───────────────
-        if spei_baseline_vals:
-            all_baseline = np.concatenate([v.ravel() for v in spei_baseline_vals])
-            finite_bl = all_baseline[np.isfinite(all_baseline)]
-            if len(finite_bl) > 0:
-                mean_bl = float(np.mean(finite_bl))
-                std_bl = float(np.std(finite_bl))
-                log.info(
-                    "SPEI-%d baseline validation: mean=%.3f std=%.3f",
-                    k,
-                    mean_bl,
-                    std_bl,
-                )
-                if not (-0.5 < mean_bl < 0.5):
-                    log.error(
-                        "VALIDATION FAILED: SPEI-%d baseline mean=%.3f not in (-0.5, 0.5)",
-                        k,
-                        mean_bl,
-                    )
-                    sys.exit(1)
-                if not (0.5 < std_bl < 1.5):
-                    log.error(
-                        "VALIDATION FAILED: SPEI-%d baseline std=%.3f not in (0.5, 1.5)",
-                        k,
-                        std_bl,
-                    )
-                    sys.exit(1)
-                log.info("SPEI-%d baseline validation PASSED ✓", k)
-
-    # ── Persist region time-series ─────────────────────────────────────────
-    if region_frames:
-        df_all = pd.concat(region_frames, ignore_index=True)
-        df_all = df_all.sort_values(["year", "month", "aagis_code"])
-        # Pivot k columns into single rows (merge on year/month/aagis_code).
-        key_cols = ["year", "month", "aagis_code"]
-        df_merged = df_all.groupby(key_cols, sort=False).first().reset_index()
-        if not dry_run:
-            REGION_TS_PATH.parent.mkdir(parents=True, exist_ok=True)
-            df_merged.to_parquet(REGION_TS_PATH, index=False)
-            log.info(
-                "Region time-series → %s  (%d rows)", REGION_TS_PATH, len(df_merged)
-            )
-        else:
-            log.info("[DRY-RUN] would write region time-series → %s", REGION_TS_PATH)
-
-    log.info("Phase 04 Step 03 — SPEI computation complete.")
+    out = pd.concat(series, axis=1).reset_index()
+    if dry_run:
+        log.info("[DRY-RUN] nothing written; regional series has %d rows", len(out))
+        return
+    tmp = REGION_TS_PATH.with_suffix(".parquet.part")
+    out.to_parquet(tmp, index=False)
+    tmp.replace(REGION_TS_PATH)
+    log.info("Saved -> %s (%d rows)", REGION_TS_PATH, len(out))
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Phase 04 Step 03: SPEI grid computation"
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Log what would be written without writing any files.",
-    )
-    args = parser.parse_args()
-    main(dry_run=args.dry_run)
+    parser = argparse.ArgumentParser(description="Phase 04 Step 03: SPEI grids")
+    parser.add_argument("--dry-run", action="store_true", help="compute, write nothing")
+    main(parser.parse_args().dry_run)
