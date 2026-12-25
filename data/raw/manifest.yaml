@@ -1,6 +1,6 @@
 project:
   name: agriculture-risk-monitoring-system
-  scope_version: v5.6
+  scope_version: v5.7
   manifest_schema_version: '1.0'
   description: Data source registry for Project 5. Each entry under 'sources' records canonical
     provenance (retrieval URL, date, retriever), storage layout, semantic schema, known quirks,
@@ -786,7 +786,8 @@ phase04_processed_products:
       params: data/processed/indicators/spei/params/spei_params_k{3,12}.nc
       region_series: data/processed/indicators/spei/spei_region_timeseries.parquet
       producer: scripts/phase04_s03_spei_grid.py
-      description: SPEI-3 and SPEI-12 (rainfall minus pan evaporation, log-logistic,
+      description: SPEI-3 and SPEI-12 (rainfall minus pan evaporation, generalised
+        logistic by unbiased probability-weighted moments,
         baseline 1970-1999), monthly, 1970-2024.
     - key: ehf
       path: data/processed/indicators/ehf/monthly/{year}.ehf_monthly.nc
@@ -812,14 +813,17 @@ phase04_processed_products:
   committed_output_tables:
     - outputs/tables/s06_indicator_yield_linkage.csv
     - outputs/tables/s06_indicator_yield_summary.csv
+    - outputs/tables/phase04_s08_spei_coverage_{before,after}_{regions,summary}.csv
+    - outputs/tables/phase04_s08_spei_compare.csv
+    - outputs/tables/phase04_s08_spei_estimator.csv
   notes:
     - "Indicator series are labelled by calendar (growing-season) year. Join to ABARES yields
       on season_year = yield year - 1 (src/processing/crop_calendar.py)."
     - "Definitions, validation performed and known limitations: docs/methodology.md section 9."
-    - "Total size on disk about 14 GB, of which the SPEI monthly grids are 5.7 GB."
-    - "Known defect (found in Phase 05): the SPEI grids have no value where the baseline totals are
-      not positively skewed (October SPEI-12: 4,409 of 28,577 cropping cells) and in cell-seasons
-      below the lower end of the fitted distribution. Not corrected yet; do not use as a predictor."
+    - "Total size on disk about 12 GB."
+    - "SPEI corrected on 2026-12-25 (PROJECT_LOG, Phase 04 Step 08; docs/methodology.md 9.8): the
+      first grids had no value in part of the cells and were too variable. For sensitivity checks
+      only, because pan evaporation changed with opposite signs in neighbouring regions."
     - "Frost counts use SILO minimum temperature, which is not homogenised; their trends are not
       evidence of a change in climate (docs/methodology.md 10.6)."
 phase05_processed_products:

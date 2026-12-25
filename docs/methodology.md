@@ -2,9 +2,9 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-25 (Phase 05: extreme value analysis; corrections to §9 on the growing window, SPEI and minimum temperature)
+**Last updated:** 2026-12-25 (Phase 04 s08: SPEI corrected; Phase 05: extreme value analysis)
 **Status:** Progressive document — Sections 1–10 (Phases 01–05) are populated; Sections 11–15 (Phases 06–10) are placeholders that will be filled as each phase executes.
-**Companion documents:** `docs/project_scope.md` (v5.6); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
+**Companion documents:** `docs/project_scope.md` (v5.7); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
 ---
 
@@ -155,7 +155,7 @@ Different phases use different temporal windows, justified per phase:
 | Use | Period | Justification |
 |---|---|---|
 | Climate climatology baseline | 1961–1990 and 1991–2020 | WMO standard reference periods; needed for SPI/SPEI. |
-| EVT (Pillar 2) | 1961+ for tmax/tmin/rainfall; 1970+ for evappan-derived indices | Long record for tail-parameter stability. Evappan effective start = 1970 per SILO empirical finding. |
+| EVT (Pillar 2) | 1961+ for tmax/tmin/rainfall; 1970+ for evappan-derived indices | Long record for the tails: about 64 seasons, and no more than that however many cells are used (§10.3). Pan evaporation starts in 1970; SPEI enters the frequency analysis only, as a sensitivity (§10.5). |
 | Climate–yield modelling (Pillars 3-5) | 1990–2024 (35 years) | ABARES FDP earliest year = 1990. Scope v4 originally specified 1980+; v5 §3.3 adjusted. |
 | OpenWeather–SILO comparison (Phase 02) | 2022–2024 (3 years) | Cost-containment sample; sufficient for 3-year seasonal-cycle statistical power. |
 
@@ -163,7 +163,7 @@ Different phases use different temporal windows, justified per phase:
 
 SILO daily (1961–2024) vs ABARES annual (1990–2024, financial year ending) vs ABS 2020-21 cross-section vs OpenWeather daily (2022–2024). Yield modelling window bounded by ABARES (1990+); SPEI bounded by SILO evap_pan (1970+); OpenWeather comparison bounded by the 3-year sample window. Phase 02 §6.2 will implement the alignment.
 
-**Year-alignment rule (Phase 03 s07).** ABARES labels a financial year by the year in which it ends (1989-90 → 1990), so the crop reported in yield year *Y* was grown in calendar year *Y − 1*. Every join between yield and climate therefore uses the growing-season year, `season_year = year − 1`, provided by `src/processing/crop_calendar.py`; the ABARES `year` column is kept unchanged alongside it. The rule covers both growing windows used here: the winter window (April–October of *Y − 1*) and the Queensland summer window (September of *Y − 1* to February of *Y*, labelled by its start year). The first version of the Phase 03 climate–yield analysis joined on the ABARES year and so paired each crop with the following year's climate; see §8.4.
+**Year-alignment rule (Phase 03 s07).** ABARES labels a financial year by the year in which it ends (1989-90 → 1990), so the crop reported in yield year *Y* was grown in calendar year *Y − 1*. Every join between yield and climate therefore uses the growing-season year, `season_year = year − 1`, provided by `src/processing/crop_calendar.py`; the ABARES `year` column is kept unchanged alongside it. The growing window is April–October of *Y − 1* in every region (§9.1). The first version of the Phase 03 climate–yield analysis joined on the ABARES year and so paired each crop with the following year's climate; see §8.4.
 
 ---
 
@@ -315,7 +315,7 @@ April–October in every region, Queensland included. The three crops of this pr
 | GDD | Sum over the growing window of max(T_mean − 0 °C, 0) | none | 1961–2024 |
 | SPI-3, SPI-12 | k-month rainfall totals from a continuous monthly series; zero-adjusted Gamma fitted per cell and calendar month (Thom's estimator); H(x) = q + (1 − q)·G(x); SPI = Φ⁻¹(H) | 1961–1990 | 1961–2024 (SPI-12 from 1962) |
 | CDD | Longest run of days with rainfall < 1 mm in the growing window | none | 1961–2024 |
-| SPEI-3, SPEI-12 | k-month totals of D = rainfall − pan evaporation; three-parameter log-logistic fitted per cell and calendar month by probability-weighted moments | 1970–1999 | 1970–2024 |
+| SPEI-3, SPEI-12 | k-month totals of D = rainfall − pan evaporation; generalised logistic fitted per cell and calendar month by unbiased probability-weighted moments (Beguería et al. 2014). For positively skewed totals this is the three-parameter log-logistic of Vicente-Serrano et al. (2010). Totals beyond the end of the fitted distribution get ±4.753, the bound also used for SPI | 1970–1999 | 1970–2024 |
 | EHF heatwave days | Nairn & Fawcett (2015): T95 = 95th percentile of daily T_mean, all days pooled, per cell; for each three-day period (TDP), EHI_sig = T3day − T95, EHI_accl = T3day − mean of the 30 days before the TDP, EHF = EHI_sig × max(1, EHI_accl); every day of a TDP with EHF > 0 is a heatwave day. Stored as monthly heatwave-day counts and monthly maximum EHF | 1971–2000 | 1961–2024 |
 | Hot days at flowering | Days with T_max > 30 °C in September–October (32 °C and 34 °C kept for sensitivity) | none | 1961–2024 |
 | Frost days at flowering | Days with T_min < 2 °C (and < 0 °C) in August–October | none | 1961–2024 |
@@ -325,7 +325,7 @@ Pan evaporation stands in for potential evapotranspiration in SPEI; this is a si
 
 ### 9.3 Validation performed
 
-Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean −0.02, std 1.11; SPEI-12 mean −0.02, std 1.16; shape parameter β > 1 in every fitted cell (this holds by construction and says nothing about the cells without a fit; see §9.4). The EHF threshold (T95) ranges 17.5–33.1 °C; broadacre-mean heatwave days fall almost entirely in November–March (January 9.2, February 6.9, December 4.8 days; zero from May to September), as the source definition implies, and summer totals rise from about 19 days per summer in the 1960s to 33 in the 2010s. Hot days at flowering average 5.5 per season across broadacre regions (4.5 in the 1960s, 7.4 in the 2010s), from none in Tasmania to 20 in the Queensland Western Downs. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
+Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean −0.08, std 0.97. SPEI over the baseline: SPEI-3 mean 0.00, std 0.98; SPEI-12 mean 0.00, std 0.98. Every indicator is tested for a value in every mapped cropping cell (`tests/test_indicator_coverage.py`). The EHF threshold (T95) ranges 17.5–33.1 °C; broadacre-mean heatwave days fall almost entirely in November–March (January 9.2, February 6.9, December 4.8 days; zero from May to September), as the source definition implies, and summer totals rise from about 19 days per summer in the 1960s to 33 in the 2010s. Hot days at flowering average 5.5 per season across broadacre regions (4.5 in the 1960s, 7.4 in the 2010s), from none in Tasmania to 20 in the Queensland Western Downs. The driest October SPEI-3 years are 2019, 2006, 2023 and 2002 and the wettest 2022, 1975 and 2010, matching the known record. Frost days are highest in the NSW Tablelands (75 per season), Tasmania (50) and the Riverina and Central West (41), and zero in the tropics. No comparison against published SPI/SPEI or BoM heatwave products has been made; that gap is open.
 
 ### 9.4 Known limitations
 
@@ -334,7 +334,7 @@ Internal checks only. SPI-3 over all years: mean −0.10, std 1.07; SPI-12: mean
 - **The 30 °C heat threshold was fixed in advance** from the heat-stress literature on wheat reproductive development, with 32 °C and 34 °C stored for sensitivity; it was not selected by its correlation with yield (§9.7).
 - **Frost is not separable from drought at this scale.** Dry seasons have clear, cold nights. Flowering-window frost counts show no association with regional yield once rainfall is allowed for (§9.7). Frost damage is also local (topography, canopy conditions), which a regional mean of screen temperature cannot resolve. No claim about frost damage is made from these series.
 - **Within-region distributional summaries** exist for GDD, CDD and SPI (p10, p25, p75, p90, std) and for the flowering-window counts (p10, p50, p90, std); SPEI, EHF and season frost carry the regional mean only.
-- **SPEI grids are incomplete (found in Phase 05 s04b; not yet corrected).** The log-logistic as implemented can be fitted only where the baseline totals are positively skewed. October SPEI-12 has no value in 4,409 of the 28,577 cropping cells, and in the fitted cells a season whose total lies below the lower end of the fitted distribution is blank, although it is the driest of all (15,184 cell-seasons). Regional SPEI means are therefore means over part of the cells and leave out the driest cases. SPEI-3 uses the same code. An earlier version of this section stated that no broadacre region was affected; that referred to regions with no value at all and was misleading. SPEI is not to be used as a predictor until corrected (planned before Phase 06). The SPEI-3 row of §9.7 is subject to this. SPI is not affected.
+- **SPEI depends on pan evaporation, and is used for sensitivity checks only.** Pan evaporation has changed with opposite signs in neighbouring regions (§10.5). The clearest case is the Eyre Peninsula (421): its October SPEI-12 is lowest in 2008 (−3.7) and 2007 (−3.4), two seasons that are not among its five driest by SPI-12, and in mid-2008 the regional mean lies near the bound of the index. This cannot be told apart from a change in how evaporation was observed or interpolated. The correction described in §9.8 does not touch it.
 - **Minimum temperature in SILO is not homogenised (Phase 05 s04a).** Against the homogenised station record, the coldest August–October night in SILO is about 1.5 °C too warm in the 1960s and 0.3 °C in the 2020s (§10.6). Frost-day counts carry this drift: a trend in them is not evidence of a change in climate.
 - **Daily EHF grids are not stored** (about 1.5 GB per year); monthly heatwave-day counts and monthly maximum EHF are kept, so any seasonal or annual block can be formed later.
 
@@ -356,7 +356,7 @@ Each indicator's region series is joined to ABARES yield on the growing-season y
 |---|---|---|---|---|---|
 | Annual rainfall (control) | +0.66 | — | — | — | — |
 | SPI-12, October | +0.69 | +0.25 | +0.27 | +0.09 | 22% |
-| SPEI-3, September | +0.68 | +0.19 | +0.24 | −0.01 | 33% |
+| SPEI-3, September | +0.68 | +0.19 | +0.19 | −0.05 | 33% |
 | CDD, April–October | −0.42 | −0.09 | −0.13 | −0.11 | 89% |
 | Hot days > 30 °C, September–October | −0.52 | −0.18 | −0.17 | −0.24 | 78% |
 | Hot days > 34 °C, September–October | −0.41 | −0.13 | −0.12 | −0.11 | 76% |
@@ -372,6 +372,32 @@ Reading, with its limits:
 - **Frost gives no usable signal.** Flowering-window frost vanishes once rainfall is allowed for. The season-long frost count keeps a partial correlation near −0.18, but most April–July frosts fall before the sensitive stage, so this more plausibly reflects cold, dry, clear-sky winters, or dryness the two rainfall controls miss, than frost damage.
 - **EHF is unrelated to winter-crop yield**, as its definition implies.
 - These are pairwise statistics on about 35 seasons per region, with thirteen series examined and no adjustment for multiple comparisons; rainfall and heat are strongly collinear and the partial correlation assumes linear effects. They rank candidates for Phases 05 and 06. They do not establish effects.
+- The SPEI-3 row was computed again after the correction of §9.8 (barley partial +0.24 before, canola −0.01). All other rows are unchanged.
+
+### 9.8 Correction of the SPEI (Phase 04 s08)
+
+The first version of the SPEI had two faults. Both are corrected; SPI and the other indicators are not affected.
+
+**Missing values.** The log-logistic has a solution only for positively skewed totals. Cells without one had no value in any season, and in the fitted cells a total below the lower end of the distribution was blank although it was the driest of all. A regional mean is taken over the cells that have a value, so the gaps did not show. Share of broadacre cell-seasons without a value (`outputs/tables/phase04_s08_spei_coverage_*`):
+
+| Series | Before | Worst region | Regions with more than half blank | After |
+|---|---|---|---|---|
+| SPEI-3, September | 44.8% | 99.8% (223) | 9 of 20 | 0 |
+| SPEI-3, October | 33.7% | 96.8% (122) | 4 of 20 | 0 |
+| SPEI-12, October | 16.9% | 93.1% (321) | 3 of 20 | 0 |
+
+The generalised logistic, of which the log-logistic is the positively skewed part, is defined for either sign.
+
+**Biased spread.** The moments were estimated with plotting positions, (*i* − 0.35)/*n*, as in the original formulation of the index. With these the L-scale changes when a constant is added to the data, by 0.3/*n* times that constant. Twelve-month totals lie far from zero, near −1,000 mm in the median broadacre region, so the L-scale came out about 10 mm too small there and the index too variable. The authors of the index recommend unbiased moments instead (Beguería et al. 2014), which do not have this fault. Broadacre cells, range over the calendar months (`outputs/tables/phase04_s08_spei_estimator.csv`; both estimators applied to all cells):
+
+| | Baseline std | Baseline share at or below the 1-in-20 level |
+|---|---|---|
+| SPEI-3, plotting positions | 1.02–1.25 | 5.7–9.4% |
+| SPEI-3, unbiased | 0.98–0.99 | 3.6–5.1% |
+| SPEI-12, plotting positions | 1.13–1.20 | 7.9–9.8% |
+| SPEI-12, unbiased | 0.98 | 4.3–5.1% |
+
+**Checks.** With the former estimator the new code reproduces the 30.1 million values of the former grids (largest difference 2.2e-06 where the index is within ±3, 1.9e-05 beyond). Between the former and the corrected regional series the correlation is 0.925 or more in every broadacre region and month. As a sensitivity to the bound, holding every cell within ±3 changes the regional mean by at most 0.42 for September SPEI-3 and 0.72 for October SPEI-12; the largest effect in any month is 1.7, on the Eyre Peninsula (§9.4).
 
 ---
 
@@ -429,7 +455,7 @@ The share of cell-seasons at or below −1.645 is compared between the seasons u
 | SPI-12 (main) | 9.5% | 6.4% | 2.4–11.4% |
 | SPI-3, August–October (second) | 16.2% | 7.1% | 2.1–13.7% |
 
-An increase in twelve-month drought is not demonstrated. Dry August–October periods have become more frequent, in the east and South Australia and not in Western Australia. SPEI-12 rises too but is not used as support: it follows changes in pan evaporation that have opposite signs in neighbouring regions.
+An increase in twelve-month drought is not demonstrated. Dry August–October periods have become more frequent, in the east and South Australia and not in Western Australia. SPEI-12 rises too (10.5% against 5.1% expected, 95% range 1.5–9.4%) but is not used as support: it follows changes in pan evaporation that have opposite signs in neighbouring regions. The SPEI-12 figures were computed again after the correction of §9.8 (16.1% against 8.1% before); the reading is the same.
 
 ### 10.6 Results withheld: the coldest night
 
@@ -554,5 +580,6 @@ GPD fits at 192 cells (9 or 10 per region) to events above the 95th percentile o
 | 2026-12-20 | Section 9 revised at Phase 04 s06: EHF brought to the Nairn & Fawcett definition (T95, 1971–2000, three-day-period heatwave days, monthly outputs); flowering-window heat and frost counts added; §9.7 indicator–yield check added; companion scope version v5.5. |
 | 2026-12-20 | §9.5 updated at Phase 04 s07: shared region aggregation, cell I/O, feature table, and the day-count reading fix. |
 | 2026-12-25 | Section 10 (Phase 05) populated. §9.1 growing window corrected (April–October everywhere); §9.3–9.4 corrected on SPEI coverage and extended by the minimum-temperature limitation; companion scope version v5.6. |
+| 2026-12-25 | SPEI corrected (Phase 04 s08): §9.2, §9.3, §9.4, §9.7 and §10.5 updated, §9.8 added; §4.1 (extreme value row) and §4.2 (growing window) brought into line with Phase 05; companion scope version v5.7. |
 
 *End of methodology.md.*

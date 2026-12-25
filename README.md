@@ -2,7 +2,7 @@
 
 *A Multi-Method Research Framework for Australian Broadacre Cropping*
 
-_Last updated: 2026-12-25 — Phase 05 (extreme value analysis) complete_
+_Last updated: 2026-12-25 — Phase 05 (extreme value analysis) complete; SPEI corrected_
 
 ## Overview
 
@@ -64,6 +64,11 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 **Climate extremes since 1961** ([notebook](notebooks/05_extreme_value_analysis.ipynb); medians over the 20 broadacre regions, 95% intervals)
 
 - **Extreme heat at flowering has become much more frequent.** The hottest September–October day of a 1-in-20 season is 2.1 °C [0.5, 3.7] higher than in the climate of 1961; what was a 1-in-20 season now returns about every 5. The homogenised station record agrees.
+
+  ![Change in the hottest September–October day of a 1-in-20 season between 1961 and 2024, by region](outputs/figures/readme_hottest_day_change.png)
+
+  *Change in the 1-in-20 hottest September–October day, 1961 to 2024. Up in all 20 regions; the interval of a single region is typically as wide as its estimate, so regions are not ranked.*
+
 - **Dry August–October periods are more frequent**: 16% of cell-seasons since 1991 against 7% expected without change, in the east and South Australia but not in Western Australia. An increase in twelve-month drought is not demonstrated, and the longest dry spell shows no change.
 - **Summer heatwaves are more intense**, by an amount that depends on the model (9 to 22 °C² in the Excess Heat Factor).
 - **No claim is made about frost.** The gridded minimum temperature disagrees with the homogenised station record on the direction of change, so that trend is withheld.
@@ -73,7 +78,7 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 - **Whole-belt warming and drying.** Maximum temperature has risen in all 20 broadacre regions (~+0.2 °C/decade; +0.61 °C median between the 1961–1990 and 1991–2020 baselines) and annual rainfall has fallen in all 20 (~−7% median).
 - **Yields are rising but the downside risk is large.** Wheat/barley/canola yields trend up ~+0.2–0.26 t/ha/decade despite the climate, yet a 1-in-10 year is only ~half the regional median — and yield variability concentrates in the drier, more climate-variable regions.
 - **Rainfall drives year-to-year yield in the inland wheat belt.** With yields aligned to the season in which the crop grew, detrended annual rainfall and yield correlate at a median of +0.65 for wheat (+0.56 barley, +0.55 canola) across regions, strongest in the inland wheat–sheep belt and weak in high-rainfall and coastal regions. The lowest-yield seasons are the known droughts (2006, 2002, 1994, 2018). Maximum temperature relates negatively to yield but moves with rainfall, so heat and water are not yet separated.
-- **Climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), summer heatwaves (Excess Heat Factor), frost days, and hot and frost days in the flowering window are computed per grid cell and aggregated to regions.
+- **Climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), summer heatwaves (Excess Heat Factor), frost days, and hot and frost days in the flowering window are computed per grid cell and aggregated to regions. The SPEI was corrected in December 2026: its first version had no value in part of the cells and was too variable (`docs/methodology.md` §9.8).
 - **Heat at flowering adds a little beyond rainfall; frost does not.** After allowing for rainfall, days above 30 °C in September–October relate negatively to yield in about four regions out of five for all three crops (median partial correlation −0.17 to −0.24). Frost counts show no separable association at regional scale. Descriptive only; effects are tested in Phase 06.
 - **Correction.** An earlier version of this README reported that annual climate was a weak predictor of yield. That came from joining each crop to the following year's climate (ABARES years are financial years ending) and has been withdrawn; see `docs/methodology.md` §8.4.
 - **Optional crops (sorghum, cotton) excluded** on the evidence; coverage is locked to wheat/barley/canola for v1.0.
@@ -124,13 +129,13 @@ agriculture-risk-monitoring-system/
 
 | Document | Description |
 |---|---|
-| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.6 |
+| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.7 |
 | [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 05) |
 | [`PROJECT_LOG.md`](PROJECT_LOG.md) | Append-only decision log (audit trail) |
 
 ## Limitations and Future Work
 
-The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, gridded minimum temperature that is not homogenised, and SPEI grids with missing cells that are to be corrected before Phase 06. See `docs/project_scope.md` §12 and `docs/methodology.md` §9.4 and §10.8 for detail.
+The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, gridded minimum temperature that is not homogenised, and a pan-evaporation record whose changes differ in sign between neighbouring regions (SPEI is therefore used for sensitivity checks only). See `docs/project_scope.md` §12 and `docs/methodology.md` §9.4 and §10.8 for detail.
 
 ## Author
 

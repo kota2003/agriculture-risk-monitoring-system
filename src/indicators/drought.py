@@ -477,8 +477,9 @@ def cdd_growing_season(
 # of Climatology, 34, 3001–3023). The plotting positions (i - 0.35)/n of the
 # original formulation, used here before Step 08, do not sum to the weights of a
 # proper L-scale: adding a constant to the totals changes the estimated spread by
-# 0.3/n times that constant. With totals near -1300 mm the L-scale came out about
-# 15% too small and the index too variable. They remain available as
+# 0.3/n times that constant. Totals are far from zero (about -1000 mm over twelve
+# months), so the spread came out too small and the index too variable
+# (docs/methodology.md, section 9.8). They remain available as
 # method="plotting-position" for comparison with the former grids only.
 #
 # Totals beyond the end of the fitted distribution (below it for positive

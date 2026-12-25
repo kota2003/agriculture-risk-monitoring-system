@@ -207,7 +207,7 @@ def main() -> int:
     log("  - populate data/raw/manifest.yaml with s01-s08 source entries")
     log("  - append PROJECT_LOG entries for s02-s08")
     log("  - draft scope v4 patch for Phase 01 empirical findings")
-    log("  - regenerate README via scripts/update_readme.py")
+    log("  - update README.md")
     log("  - merge phase-01-data-acquisition → main with --no-ff")
     log("  - tag v0.1-phase01-complete")
 
