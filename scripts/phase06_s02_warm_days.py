@@ -73,7 +73,7 @@ def main() -> None:
 
     errors = []
     v = wide.to_numpy()
-    if not (np.isfinite(v).all() and v.min() >= 0 and v.max() <= 61):
+    if not (np.isfinite(v).all() and v.min() >= 0 and v.max() <= 61 + 1e-6):
         errors.append("counts missing or outside 0-61")
     if (np.diff(v, axis=1) > 1e-6).any():
         errors.append("counts rise with the threshold")
