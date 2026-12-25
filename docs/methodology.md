@@ -2,7 +2,7 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-25 (Phase 04 s08: SPEI corrected; Phase 05: extreme value analysis)
+**Last updated:** 2026-12-25 (Phase 05 s06: hot and dry seasons together)
 **Status:** Progressive document — Sections 1–10 (Phases 01–05) are populated; Sections 11–15 (Phases 06–10) are placeholders that will be filled as each phase executes.
 **Companion documents:** `docs/project_scope.md` (v5.7); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
@@ -455,7 +455,7 @@ The share of cell-seasons at or below −1.645 is compared between the seasons u
 | SPI-12 (main) | 9.5% | 6.4% | 2.4–11.4% |
 | SPI-3, August–October (second) | 16.2% | 7.1% | 2.1–13.7% |
 
-An increase in twelve-month drought is not demonstrated. Dry August–October periods have become more frequent, in the east and South Australia and not in Western Australia. SPEI-12 rises too (10.5% against 5.1% expected, 95% range 1.5–9.4%) but is not used as support: it follows changes in pan evaporation that have opposite signs in neighbouring regions. The SPEI-12 figures were computed again after the correction of §9.8 (16.1% against 8.1% before); the reading is the same.
+An increase in twelve-month drought at this level is not demonstrated (for a more moderate level see §10.10). Dry August–October periods have become more frequent, in the east and South Australia and not in Western Australia. SPEI-12 rises too (10.5% against 5.1% expected, 95% range 1.5–9.4%) but is not used as support: it follows changes in pan evaporation that have opposite signs in neighbouring regions. The SPEI-12 figures were computed again after the correction of §9.8 (16.1% against 8.1% before); the reading is the same.
 
 ### 10.6 Results withheld: the coldest night
 
@@ -476,7 +476,25 @@ GPD fits at 192 cells (9 or 10 per region) to events above the 95th percentile o
 
 ### 10.9 Software
 
-`scipy` and `numpy` only. `pyextremes` was planned and not used: the design needs fits vectorised over cells and a likelihood pooled over cells. Modules: `src/models/evt.py`, `block_maxima.py`, `evt_screening.py`, `evt_stationary.py`, `evt_trend.py`, `evt_checks.py`, `drought_frequency.py`, `pot.py`.
+`scipy` and `numpy` only. `pyextremes` was planned and not used: the design needs fits vectorised over cells and a likelihood pooled over cells. Modules: `src/models/evt.py`, `block_maxima.py`, `evt_screening.py`, `evt_stationary.py`, `evt_trend.py`, `evt_checks.py`, `drought_frequency.py`, `pot.py`, `compound.py`.
+
+### 10.10 Hot and dry seasons together
+
+Region series, 1962–2024 (`outputs/tables/phase05_s06_*`). A season is *hot* when the region's days above 30 °C in September–October reach their 80th percentile of the baseline (1961–1990; 29 seasons, as SPI-12 starts in 1962), *dry* when October SPI-12 is at or below its 20th percentile, and compound when both. Tasmania is left out: the 80th percentile of its hot days is zero. The reference for "no change" is that of §10.5, with all regions following the same random order.
+
+| Share of region-seasons from 1991, 19 broadacre regions | Observed | Expected | 95% range, random order |
+|---|---|---|---|
+| Hot | 46% [34, 57] | 22% | 12–36% |
+| Dry | 38% [29, 48] | 22% | 12–35% |
+| Hot and dry | 27% [19, 35] | 11% | 4–20% |
+
+- **Hot and dry seasons are about two and a half times as frequent as expected without change.** In the wheat–sheep zone alone the figures are 27% against 11%, range 4–22%. Eight of 19 regions lie above their own range. By number of regions, the most widespread were 2019 (17 regions) and 2006 (15), followed by 1965, 2007 and 2014 (13 each).
+- **Dry seasons, and how this fits with §10.5.** At this moderate level dry seasons are more frequent than the range allows over the broadacre regions, but not in the wheat–sheep zone alone (37%, range 11–37%). The fall in SPI-12 along its linear trend has an interval that includes zero (−0.42 [−0.95, 0.16] from 1961 to 2023). An increase in severe twelve-month drought, at the 1-in-20 level and the main question of §10.5, remains not demonstrated. The levels, the unit (region instead of cell) and the summary (all region-seasons instead of the median region) differ between the two analyses.
+- **Heat and dryness go together.** In 1989–2023, 72% of dry region-seasons were also hot, against 29% of the others.
+
+**What this means for the yield models.** After removal of the trends, SPI-12 and SPI-3 explain 43% of the variation in hot days in the wheat–sheep zone in 1989–2023 (variance inflation 1.75, so a standard error about 1.3 times what it would be with independent predictors). Of its 420 region-seasons, 87 are hot and not dry, spread over 24 seasons. A heat coefficient at given water supply can therefore be estimated. Hot seasons that are also wet are nearly absent, so nothing can be said about heat under ample water.
+
+**Change in the predictors** along the linear trend from 1961 to 2023, wheat–sheep zone: hot days +5.4 [2.7, 8.1] (up in all 12 regions), SPI-12 −0.41 [−1.03, 0.26], SPI-3 −0.70 [−1.41, 0.07].
 
 ---
 
@@ -581,5 +599,6 @@ GPD fits at 192 cells (9 or 10 per region) to events above the 95th percentile o
 | 2026-12-20 | §9.5 updated at Phase 04 s07: shared region aggregation, cell I/O, feature table, and the day-count reading fix. |
 | 2026-12-25 | Section 10 (Phase 05) populated. §9.1 growing window corrected (April–October everywhere); §9.3–9.4 corrected on SPEI coverage and extended by the minimum-temperature limitation; companion scope version v5.6. |
 | 2026-12-25 | SPEI corrected (Phase 04 s08): §9.2, §9.3, §9.4, §9.7 and §10.5 updated, §9.8 added; §4.1 (extreme value row) and §4.2 (growing window) brought into line with Phase 05; companion scope version v5.7. |
+| 2026-12-25 | §10.10 added (Phase 05 s06: hot and dry seasons together). |
 
 *End of methodology.md.*

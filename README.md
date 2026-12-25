@@ -69,7 +69,8 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 
   *Change in the 1-in-20 hottest September–October day, 1961 to 2024. Up in all 20 regions; the interval of a single region is typically as wide as its estimate, so regions are not ranked.*
 
-- **Dry August–October periods are more frequent**: 16% of cell-seasons since 1991 against 7% expected without change, in the east and South Australia but not in Western Australia. An increase in twelve-month drought is not demonstrated, and the longest dry spell shows no change.
+- **Dry August–October periods are more frequent**: 16% of cell-seasons since 1991 against 7% expected without change, in the east and South Australia but not in Western Australia. An increase in severe twelve-month drought is not demonstrated, and the longest dry spell shows no change.
+- **Seasons that are both hot at flowering and dry are more common**: 27% of region-seasons since 1991 against 11% expected without change.
 - **Summer heatwaves are more intense**, by an amount that depends on the model (9 to 22 °C² in the Excess Heat Factor).
 - **No claim is made about frost.** The gridded minimum temperature disagrees with the homogenised station record on the direction of change, so that trend is withheld.
 
