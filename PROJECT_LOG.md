@@ -2171,3 +2171,66 @@ Regions above the range of random orders: SPI-12 2 (321, 331); SPI-3 6 (121, 123
 **Scope:** v5.6 (patch), as above.
 
 **Impact:** Phase 05 (Pillar 2) is complete. Next: the SPEI correction, then Phase 06 (climate–yield statistical models).
+
+## 2026-12-25 — Phase 04, Step 08: SPEI corrected (missing cells and a biased estimator); tidy-up before Phase 06
+
+**Context:** Phase 05 Step 04b found that the SPEI grids of Phase 04 have no value in part of the cropping cells. This step measures the gap, corrects the index, recomputes what depends on it and clears small open items. Branch `phase-04-s08-spei-correction`.
+
+**1. The gap, measured on the former grids** (`scripts/phase04_s08_spei_coverage.py`, committed as `66ff704` before it was run; broadacre cell-seasons):
+
+| Series | Without a value | Worst region | Regions with more than half blank |
+|---|---|---|---|
+| SPEI-3, September (the series in `feature_panel.py`) | 44.8% | 99.8% (223) | 9 of 20 |
+| SPEI-3, October | 33.7% | 96.8% (122) | 4 of 20 |
+| SPEI-12, October | 16.9% | 93.1% (321) | 3 of 20 |
+
+The regional means of September SPEI-3 in regions 123, 222, 223, 422 and 431 rested on 0.2 to 3.9% of their cells. The other indicators have no gap in the seasons checked (1962 and 2006 by hand; 1971 and 2006 in the new test).
+
+**2. A second fault, found while the correction was being tested.** A constant series did not get an L-scale of zero. The moments were estimated with plotting positions (*i* − 0.35)/*n*, as in the original formulation of the index; with these the L-scale changes by 0.3/*n* times any constant added to the data. Water-balance totals lie near −1,000 mm over twelve months, so the spread was underestimated and the index too variable. The baseline standard deviations of 1.11 and 1.16 recorded in Step 05 were a sign of this and were accepted because they lay within a wide limit. The authors of the index recommend unbiased moments (Beguería et al. 2014, Int. J. Climatology 34, 3001–3023).
+
+**Decisions:**
+
+1. *Distribution:* generalised logistic, which equals the log-logistic for positive skewness and is defined for either sign.
+2. *Estimator:* unbiased moments. This departs from the plan of the step, which was to leave every existing value unchanged. It was decided after comparing the two estimators on the October SPEI-12 totals, so the effect on the drought share had been seen. The reason is the dependence on an added constant, which is a fault whatever the result.
+3. *Totals beyond the end of the fitted distribution* get ±4.753, the bound of SPI, which is also what values approach near that end. Regional means with every cell held within ±3 are reported as a sensitivity.
+4. *Acceptance rule:* the new code with the former estimator must reproduce the former grids within 1e-4 where the index is within ±3 and 1e-2 beyond; the change of estimator is reported and not judged. The looser limit in the tails was set after a test on synthetic data and before the real comparison.
+5. *Use:* SPEI stays a sensitivity check and does not become a main predictor, for the reason under point 4 of the results.
+
+The code was committed (`d32f76b`) before the grids were computed.
+
+**Results:**
+
+1. *Coverage:* no cell without a distribution and no season without a value, in all 30 regions and 12 months.
+2. *Reproduction:* 30,101,841 values compared; largest difference 2.2e-06 within ±3 and 1.9e-05 beyond; none outside the limits, none lost; 7,248,298 filled.
+3. *Spread over the baseline, range over the months:* SPEI-3 0.977–0.988 (former estimator 1.022–1.245), SPEI-12 0.977–0.980 (1.132–1.202). Share at or below the 1-in-20 level: 3.6–5.1% (5.7–9.4%) and 4.3–5.1% (7.9–9.8%).
+4. *Eyre Peninsula (421):* the regional SPEI-12 falls to about −4.7 in mid-2008, with about 95% of cells at the bound in single months. Its October values are lowest in 2008 and 2007, which are not among its five driest seasons by SPI-12. Pan evaporation there rose by 115 mm (Phase 05 Step 04b). This points to the evaporation record and not to the fit, and the correction does not remove it.
+5. *Sensitivity to the bound:* holding cells within ±3 changes the regional mean by at most 0.42 (September SPEI-3) and 0.72 (October SPEI-12); at most 1.72 in any month, in region 421.
+6. *Run time of the grids:* 12 minutes (2 h 4 min before); size on disk 175 MB (6.0 GB).
+
+**Computed again:**
+
+- *Drought frequency (Phase 05 Step 04b), SPEI-12:* from 1991 10.5% [5.8, 15.2] against 5.1% expected, 95% range of random orders 1.5–9.4%; above the range in 8 regions; 0.9% of random orders reach the observed median. Before: 16.1%, 8.1%, 3.7–14.4%, 9 regions, 1.0%. The reading of Step 04b stands: SPEI-12 rises and is not used as support.
+- *Indicators against yield, September SPEI-3:* partial correlation wheat +0.19 (unchanged), barley +0.19 (+0.24), canola −0.05 (−0.01).
+- Every row for SPI-12, SPI-3 and the other indicators is identical to the committed one.
+
+**Corrections to earlier entries:** the SPEI-12 row and its reading in Phase 05 Step 04b are replaced by the figures above. The statement in Phase 04 Step 05 that no broadacre region is affected by SPEI gaps was wrong (first noted in Phase 05 Step 05); the table under point 1 gives the extent. The driest October SPEI-3 years named there (2019, 2006, 2023, 2002) are the same after the correction.
+
+**Deliverables:** `src/indicators/drought.py` (SPEI part rewritten; works on the cropping cells), `src/indicators/coverage.py`; scripts `phase04_s08_spei_coverage.py`, `_spei_compare.py`, `_indicator_figures.py`, `phase05_s05_readme_figure.py`; `phase04_s03_spei_grid.py` rewritten (atomic writes; refuses files made with another definition, which the former version would have reused silently); tests `test_coverage.py`, `test_indicator_coverage.py`, the former fit kept as a reference in `tests/reference_loglogistic.py`; seven tables and seven figures.
+
+**Tidy-up:**
+
+- `notebooks/04_climate_indicators.ipynb` rewritten; it reads committed tables and figures only and checks the statements in its text. The six driest seasons by broadacre SPI-12 are 2019, 2002, 2006, 1982, 1994 and 2018.
+- README: one figure added (the hottest day only, because the trend of the coldest night is withheld).
+- `scripts/update_readme.py` removed, as it produced an outdated layout; `docs/phase_summaries/phase04_summary.md` no longer tracked.
+- Out-of-date statements corrected in scope §7.1 and methodology §4.1 and §4.2; PROJECT_WORKFLOW §4.6, §9.1 and §10 brought into line with practice.
+- Left as they are: merged branches, and the tag `v0.4-phase04-complete` (explained in scope, Appendix B).
+
+**Not done:** automatic tests on GitHub are prepared but not set up. Pan evaporation was not checked against station records.
+
+**Tests (measured):** 317 collected: **316 passed, 1 skipped**, 14 min 50 s.
+
+**Process lesson:** a check with a wide limit passed on a value that was itself the symptom (a standard deviation of 1.16 where 1 is expected by construction). When theory gives the value, test against that value.
+
+**Scope:** v5.7 (patch).
+
+**Impact:** The SPEI is complete and correctly scaled, and its remaining weakness is on record. No conclusion of Phase 05 changes. Next: Phase 06 (climate–yield statistical models), starting with its design.
