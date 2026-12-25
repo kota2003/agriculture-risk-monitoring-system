@@ -2400,3 +2400,41 @@ Placed before the models, as Phase 05 Step 06, because it uses no yield and show
 **Presentation.** The README and the findings are written for a reader with five minutes; methodology, notebooks and this log are for the reader who checks the work. This affects wording only.
 
 **Impact:** Phase 06 is designed. Nothing was fitted to yield. Next: Phase 05 Step 06 (compound seasons), then Phase 06 Step 02.
+
+## 2026-12-25 — Phase 05, Step 06: Hot and dry seasons together — more frequent; heat and water can be told apart
+
+**Context:** The step placed before the yield models by the design of Phase 06 (Step 01, §8). It uses region series only and no yield. Branch `phase-05-s06-compound-seasons`; the code was committed (`9f215bd`) before the first run, with the expected directions in the head of the script.
+
+**Settled before the run, beyond the design:** a region whose 80th percentile of hot days is zero has no level and is left out (Tasmania, 631); all series start in 1962 with SPI-12, so the baseline holds 29 seasons; a group share is the mean over region-seasons.
+
+**Results** (`outputs/tables/phase05_s06_*`; share of region-seasons from 1991; expected and range from 1,000 random orders of the seasons):
+
+| Group | Event | Observed | Expected | 95% range | Orders reaching it |
+|---|---|---|---|---|---|
+| Broadacre, 19 regions | hot | 45.7% [34.2, 57.3] | 22.1% | 11.9–35.5% | 0.0% |
+| | dry | 38.4% [28.9, 47.7] | 22.1% | 11.5–35.0% | 0.6% |
+| | hot and dry | 27.2% [19.0, 35.3] | 10.7% | 4.3–19.7% | 0.1% |
+| Wheat–sheep zone, 12 regions | hot | 47.8% [34.6, 60.5] | 22.1% | 10.3–38.2% | 0.0% |
+| | dry | 36.5% [26.5, 47.1] | 22.1% | 10.5–37.3% | 2.8% |
+| | hot and dry | 26.7% [17.9, 35.8] | 11.0% | 3.9–21.6% | 0.4% |
+
+- Above their own range: hot 9 regions, dry 6, hot and dry 8, of 19.
+- Heat and water, 1989–2023, detrended, wheat–sheep zone: correlation of hot days with SPI-12 −0.56 and with SPI-3 −0.64; the two explain 43% of the variation in hot days (variance inflation 1.75). Of 420 region-seasons 196 are hot, 109 of them dry and 87 not dry; the 87 fall in 24 seasons.
+- Change along the linear trend, 1961 to 2023, wheat–sheep zone: hot days +5.4 [2.7, 8.1], SPI-12 −0.41 [−1.03, 0.26], SPI-3 −0.70 [−1.41, 0.07].
+
+**Against the expectations:** hot, compound and the sign of the correlations as expected. Dry seasons were expected to stay inside the range of random orders; over the broadacre regions they lie above it.
+
+**Reading:**
+
+1. Hot and dry seasons are about two and a half times as frequent as an unchanged climate would give.
+2. The result for dry seasons is not raised to a headline. It holds at the 1-in-5 level over all broadacre regions, not in the wheat–sheep zone alone, and the trend in SPI-12 has an interval that includes zero. The main question of Step 04b, drought at the 1-in-20 level, remains not demonstrated. The two analyses differ in level, unit and summary.
+3. A heat coefficient at given water supply can be estimated in Phase 06, with a standard error about 1.3 times that of independent predictors. Hot seasons that are also wet are nearly absent, so nothing can be said about heat under ample water, and an interaction rests on dry against near-normal seasons.
+4. The design of Phase 06 is unchanged.
+
+**Correction:** the first version of `tests/test_compound.py` lacked the lines that add the repository to the path and failed when run alone, after which the code was committed and run; with the lines added (`8fdc54b`) the tests pass. The code under test did not change.
+
+**Documents:** methodology §10.10 added and one sentence of §10.5 qualified; two range limits in its table corrected before the merge (they had been rounded twice); README: one finding added, and "twelve-month drought" made "severe twelve-month drought". `notebooks/05_extreme_value_analysis.ipynb` does not show this step yet; to be added at the closure of Phase 06, together with the scope patch.
+
+**Tests (measured):** 324 collected: **323 passed, 1 skipped**, 14 min 36 s.
+
+**Impact:** The hazard side of Phase 06 is complete, including the changes in hot days and SPI needed for its translation into yield terms. Next: Phase 06 Step 02 (panel, temperature bands, estimation code, coverage check on synthetic data).
