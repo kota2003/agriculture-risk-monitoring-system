@@ -2520,3 +2520,44 @@ All checks: `outputs/tables/phase06_s03_wheat_checks.csv`; no interval of a chec
 **Tests (measured):** 361 collected: **360 passed, 1 skipped**, 14 min 12 s.
 
 **Impact:** The primary question of Phase 06 is answered for wheat, in the negative sense of "not demonstrated". Next: Step 04 (poor seasons, heat in dry seasons, shape of the responses).
+
+## 2026-12-26 — Phase 06, Step 04: Wheat — no larger heat effect in poor or dry seasons; the water response is one-sided
+
+**Context:** Design §7a and the secondary tests of §10. Branch `phase-06-s04-tail`; code committed (`8b7098b`) before the run. Same sample, draws and intervals as Step 03.
+
+**Settled before the run, beyond the design:** quantile regression on yield and predictors after removal of region intercepts and trends, the removal repeated in every draw; p-values from the draws, the larger of the two kinds of draws; the interaction as the product of departures from the regional means; poor seasons judged on log yield, with fixed labels. Quantile and logistic fits are the project's own and agree with `statsmodels` in the tests.
+
+**Secondary tests (three, Holm):** none supported.
+
+| Test | p | Holm |
+|---|---|---|
+| Hot days improve the prediction of seasons left out (Step 03) | 0.64 | 0.64 |
+| Heat coefficient at the 0.1 against the 0.5 quantile | 0.12 | 0.33 |
+| Heat coefficient depends on dryness, log scale | 0.11 | 0.33 |
+
+**Against the expectations:** heat was expected to be more harmful at the 0.1 quantile (low confidence); the estimate points the other way (+0.022 per day at 0.1, −0.017 at 0.9, every interval including zero). Heat was expected to be more harmful when dry (low confidence); the sign agrees (+0.011 [−0.003, 0.024] per unit of SPI-12 and day), without support. The water response was expected to be steeper below SPI 0 than above (moderate confidence); it is.
+
+**Shape of the water response** (check C4; change in yield for one unit less SPI-12, SPI-3 and heat held):
+
+| Range of SPI-12 | Change in yield | Region-seasons in the range |
+|---|---|---|
+| 0 to −1 | −39% [−47, −30] | 151 (−1 to 0) |
+| −1 to −2 | −32% [−49, −15] | 94 (below −1), in 23 seasons |
+| +1 to 0 | −1% [−11, +6] | 175 (0 or above) |
+
+The difference between the slopes above and below 0 is −0.49 [−0.66, −0.29]. For SPI-3 the same shape is seen and is not resolved.
+
+**Exploratory, not called supported:**
+
+- *Poor seasons* (84 region-seasons at or below the regional 20th percentile): for one standard deviation less SPI-12 the modelled chance of a poor season rises from 6% to 37% (odds ratio 0.11 [0.04, 0.19] for one standard deviation more). Hot days: odds ratio 0.84 [0.50, 1.57]. Most widespread: 2002 and 2006 (83% of regions), 1994 and 2007 (75%), 2018 (58%).
+- *Temperature bands:* signs alternate between neighbouring bands and every interval includes zero. From what temperature heat matters cannot be read from these data.
+
+**Reading:**
+
+1. The risk of a poor wheat season follows twelve-month rainfall. Yield falls steeply once the season is drier than normal, and rainfall above normal adds almost nothing.
+2. Heat at flowering is not shown to matter on average, in poor seasons, or in dry seasons. As said in the design, 35 seasons may not resolve the last two.
+3. The hazard that has changed most clearly since 1961 (heat, Phase 05) is not the one to which yield responds most clearly (water). Phase 09 has to keep the two apart.
+
+**Tests (measured):** 372 collected: **371 passed, 1 skipped**, 13 min 47 s.
+
+**Impact:** The questions put to wheat at the level of all regions are answered. README extended. Next: Step 05 (region-specific estimates).

@@ -1,0 +1,4 @@
+test,p,p_holm,supported
+hot days improve the prediction of seasons left out,0.643468,0.643468,False
+heat coefficient differs between quantiles 0.1 and 0.5,0.115884,0.329670,False
+heat coefficient depends on dryness (log scale),0.109890,0.329670,False
