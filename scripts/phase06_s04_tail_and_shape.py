@@ -197,7 +197,13 @@ def main(crop: str, n_draws: int) -> None:
     gap = q[(q["predictor"] == ym.HEAT) & (q["quantile"] == "0.1 less 0.5")].iloc[0]
     cross = i[(i["outcome"] == "log_yield") & (i["quantity"] == "interaction")].iloc[0]
     s03 = pd.read_csv(TABLES_DIR / f"phase06_s03_{crop}_prediction.csv")
-    p_pred = float(s03.loc[s03["model"] == "M1", "p_against_previous"].iloc[0])
+    s03 = s03.set_index("model")
+    p_pred = float(s03.loc["M1", "p_against_previous"])
+    # The claim is that hot days IMPROVE the prediction; a change for the worse is no
+    # support, however regular. It is also what to expect without an effect: a
+    # coefficient estimated near zero adds a little error in almost every season.
+    if s03.loc["M1", "rmse_log"] >= s03.loc["M0", "rmse_log"]:
+        p_pred = 1.0
     p = {
         "hot days improve the prediction of seasons left out": p_pred,
         "heat coefficient differs between quantiles 0.1 and 0.5": gap["p"],
