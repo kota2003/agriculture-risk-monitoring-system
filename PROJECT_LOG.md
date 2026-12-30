@@ -2591,3 +2591,42 @@ The difference between the slopes above and below 0 is −0.49 [−0.66, −0.29
 **Tests (measured):** 380 collected: **379 passed, 1 skipped**, 14 min 41 s.
 
 **Impact:** The differences between regions are an input for the hierarchical model of Phase 08. The wheat steps are complete; the code is now frozen. It was run on a synthetic panel shaped like canola (start in 1993, zero yields) and needs no change. Next: Step 06, barley and canola with the frozen code.
+
+## 2026-12-30 — Phase 06, Step 06: Barley and canola — the response to water is the same; heat is not shown for barley and has a direction only for canola
+
+**Context:** Replication of Steps 03 to 05 with the wheat code of tag `v0.6.4-s05-regions`. Branch `phase-06-s06-barley-canola`. Barley: 12 regions, 420 region-seasons; canola: 10 regions, 301 region-seasons from 1993, two with zero yield. The primary rule is applied without adjustment and labelled as replication.
+
+**Results, wheat–sheep zone** (`outputs/tables/phase06_s06_crops.csv`; heat for one standard deviation more hot days):
+
+| | Wheat | Barley | Canola |
+|---|---|---|---|
+| Verdict on heat | not demonstrated | not demonstrated | direction only |
+| Heat, main model | +3.8% [−5.5, +10.5] | +3.4% [−6.8, +11.5] | −0.1% [−10.2, +6.6] |
+| Heat, region and season effects (C1) | −1.3% [−9.0, +6.0] | −3.5% [−12.1, +5.0] | −7.5% [−14.8, −0.4] |
+| Heat, Poisson with zero yields (C6) | −0.2% [−7.5, +5.7] | −0.4% [−7.9, +5.8] | −3.9% [−14.9, +3.1] |
+| Negative checks of 18 | 5 | 6 | 11 |
+| Placebo includes zero | yes | yes | yes |
+| Yield, SPI-12 from 0 to −1 | −39% [−47, −30] | −36% [−45, −21] | −28% [−36, −14] |
+| Yield, SPI-12 from −1 to −2 | −32% [−49, −15] | −36% [−55, −18] | −17% [−42, +18] |
+| Yield, SPI-12 from +1 to 0 | −1% [−11, +6] | +1% [−10, +8] | +3% [−12, +17] |
+| Error removed by SPI-12 and SPI-3, seasons left out | 49% | 39% | 39% |
+
+No secondary test is supported for any crop.
+
+**Regions:** the response to SPI-12 differs between regions for all three crops (p = 0.002, 0.001, 0.004), that to SPI-3 for wheat and barley. For barley the heat response differs as well (p = 0.003); the difference lies mainly between the zones (median of the regions' own coefficients +0.01 per day in the wheat–sheep and −0.11 in the high-rainfall zone), where barley is a minor crop with large survey errors. In the South West of Western Australia (531) more rain goes with lower yield of barley (−7% [−16, −1]) and canola (−9% [−16, −1]).
+
+**Against the expectations:** barley as wheat, as expected. Canola: SPI-12 weaker than for wheat, as expected (+15% [+5, +25] against +30% per unit); heat more negative, in line in sign and not supported. Differences between crops were not tested.
+
+**Reading:**
+
+1. The one-sided response to twelve-month rainfall holds for three crops. It is the firmest result of the phase.
+2. The verdict for canola is weak. The main estimate is close to zero, so the condition that half of it be kept under flexible water is met almost by itself; only one of the 18 checks has an interval that excludes zero. Canola is the crop for which a heat effect remains the most plausible, and nothing more is claimed.
+3. The wheat verdict does not depend on this step.
+
+**Error found and corrected in the code:** the secondary table first showed "hot days improve the prediction" as supported for canola (p = 0.0002), although the prediction got worse in 28 of 31 seasons. The test was two-sided and did not look at the direction. On synthetic data without a heat effect the added predictor made the prediction worse in 87% of the cases, and "significantly" so in 35%: a coefficient estimated near zero adds a little error in almost every season. The test now counts only an improvement (`1b22bf1`). For wheat the p-value of this test changes from 0.64 to 1; the other tables came out identical when run again. The table of Step 04 in this log shows the former value; its conclusion stands.
+
+**Tests (measured):** 380 collected: **379 passed, 1 skipped**, 14 min 35 s.
+
+**Process lesson:** a two-sided test attached to a one-sided claim can report the opposite as support. State the direction in the code, and look at the estimate before the p-value.
+
+**Impact:** README extended to the three crops. Next: Step 07 (the change in climate since 1961 in yield terms).
