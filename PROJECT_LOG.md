@@ -2630,3 +2630,35 @@ No secondary test is supported for any crop.
 **Process lesson:** a two-sided test attached to a one-sided claim can report the opposite as support. State the direction in the code, and look at the estimate before the p-value.
 
 **Impact:** README extended to the three crops. Next: Step 07 (the change in climate since 1961 in yield terms).
+
+## 2026-12-30 — Phase 06, Step 07: The change in climate since 1961 in yield terms — about −12 to −15%, with intervals that include zero
+
+**Context:** Design §7c, exploratory. Branch `phase-06-s07-hazard-in-yield`; code committed (`5a67507`) before the run. The seasons of each region are moved along the linear trend of hot days, SPI-12 and SPI-3, once to the level of 1961 and once to that of 2023, and the difference in expected yield under the fitted yield model is taken. Mean over the regions of the main sample, unweighted.
+
+**Settled before the run, beyond the design:** the main model gives the result, and the model with piecewise water (C4) is the sensitivity; climate and yield seasons are drawn separately, because the error of a yield coefficient does not depend on that of a climate trend.
+
+**Results** (`outputs/tables/phase06_s07_hazard_in_yield.csv`; difference in yield, 95% interval):
+
+| Crop | Model | Hot days | Rainfall | Together |
+|---|---|---|---|---|
+| Wheat | main | +5% [−8, +15] | −16% [−36, +6] | −12% [−34, +9] |
+| | piecewise water | +1% [−9, +10] | −15% [−33, +5] | −14% [−34, +5] |
+| Barley | main | +5% [−9, +17] | −16% [−36, +6] | −12% [−35, +8] |
+| | piecewise water | 0% [−12, +9] | −14% [−31, +5] | −14% [−34, +4] |
+| Canola | main | 0% [−12, +8] | −14% [−32, +4] | −15% [−35, +3] |
+| | piecewise water | −4% [−17, +2] | −12% [−27, +2] | −15% [−34, −0.3] |
+
+By region, the interval of the rainfall part or of both parts together lies below zero in two canola regions under the sensitivity model and nowhere else.
+
+**Against the expectations:** as recorded in the script before the run: rainfall part negative with an interval that includes zero, heat part near zero and wide, piecewise water of similar size or slightly smaller.
+
+**Reading:**
+
+1. The direction is towards lower yield in all three crops, and it comes from rainfall. No loss is demonstrated: in the main model every interval includes zero. The single interval that does not, canola under the sensitivity model, is one of eighteen and ends at −0.3%.
+2. The uncertainty comes from the hazard as well as from the response. The response to water is firm; the trend in SPI-12 and SPI-3 since 1961 is not (Phase 05, Step 06).
+3. The clearest climate change of Phase 05, more hot days, does not translate into a yield difference, because no separate response to heat was found. A positive value for heat is not a benefit of warming; its interval includes zero.
+4. This is a translation of an association. It assumes that the response to season-to-season differences also holds for a lasting change, with no adaptation. It is neither an attribution nor a forecast. Observed yields rose over the period, for reasons the regional trends absorb.
+
+**Tests (measured):** 386 collected: **385 passed, 1 skipped**, 14 min 36 s.
+
+**Impact:** All analyses of the Phase 06 design are done. Next: Step 08, closure (notebook 06, compound seasons in notebook 05, methodology §11, scope, manifest, README).
