@@ -862,8 +862,23 @@ phase05_processed_products:
       producer: scripts/phase05_s04c_sample.py
       description: Daily maximum and minimum temperature and rainfall in the season windows at 192
         sampled cells.
-  committed_output_tables: "outputs/tables/phase05_*.csv (22 files)"
-  committed_figures: "outputs/figures/phase05_*.png (25 files)"
+  committed_output_tables: "outputs/tables/phase05_*.csv (27 files)"
+  committed_figures: "outputs/figures/phase05_*.png (28 files)"
   notebook: notebooks/05_extreme_value_analysis.ipynb (reads the committed tables and figures only).
   notes:
     - "Methods, results and limits: docs/methodology.md section 10."
+phase06_processed_products:
+  description: Derived data products created in Phase 06 (Climate-Yield Statistical Models).
+    Gitignored and regenerable from the committed scripts and the products of Phases 01 to 04.
+  products:
+    - key: warm_days
+      path: data/processed/indicators/flowering_stress/warm_days_region.parquet
+      producer: scripts/phase06_s02_warm_days.py
+      description: Region means of the number of days with maximum temperature above 24, 26, 28,
+        30, 32 and 34 degC in September-October, seasons 1989-2023. The counts above 30, 32 and 34 degC
+        equal the flowering_stress series of Phase 04.
+  committed_output_tables: "outputs/tables/phase06_*.csv (50 files)"
+  committed_figures: "outputs/figures/phase06_*.png (20 files)"
+  notebook: notebooks/06_climate_yield_statistical.ipynb (reads the committed tables and figures only).
+  notes:
+    - "Methods, results and limits: docs/methodology.md section 11."

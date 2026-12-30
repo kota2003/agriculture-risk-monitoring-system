@@ -2,9 +2,9 @@
 
 *Agriculture Risk Monitoring System — Master research-grade portfolio project*
 
-**Last updated:** 2026-12-25 (Phase 06 s03: §9.7 qualified; Phase 05 s06: hot and dry seasons together)
-**Status:** Progressive document — Sections 1–10 (Phases 01–05) are populated; Sections 11–15 (Phases 06–10) are placeholders that will be filled as each phase executes.
-**Companion documents:** `docs/project_scope.md` (v5.7); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
+**Last updated:** 2026-12-30 (Phase 06 closure: Section 11 populated)
+**Status:** Progressive document — Sections 1–11 (Phases 01–06) are populated; Sections 12–15 (Phases 07–10) are placeholders that will be filled as each phase executes.
+**Companion documents:** `docs/project_scope.md` (v5.8); `PROJECT_LOG.md` (append-only decision log); `data/raw/manifest.yaml` (data provenance).
 
 ---
 
@@ -500,12 +500,85 @@ Region series, 1962–2024 (`outputs/tables/phase05_s06_*`). A season is *hot* w
 
 ## 11. Phase 06 — Climate–Yield Statistical Models
 
-*Placeholder — this section will be populated at Phase 06 completion. Planned content:*
+Design, checks and decision rule were fixed in `PROJECT_LOG.md` (Phase 06, Step 01) before any model was fitted to yield. Results as a narrative: `notebooks/06_climate_yield_statistical.ipynb`. All relations are associations.
 
-- Panel regression specification: region + year fixed effects, clustered SEs at region level.
-- Quantile regression at τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9}.
-- Lag structure and non-linear specification choices (piecewise / GAM).
-- Robustness suite.
+### 11.1 Sample
+
+| Crop | Regions | Region-seasons | Growing seasons |
+|---|---|---|---|
+| Wheat | 12 | 420 | 1989–2023 |
+| Barley | 12 | 420 | 1989–2023 |
+| Canola | 10 | 301 | 1993–2023 |
+
+The main sample is the wheat–sheep zone regions with at least 20 seasons. High-rainfall regions enter a check (C7) and the regional estimates. Yields join on the growing season (§4.2). The outcome is the logarithm of yield; two canola seasons with zero yield are left out of the logarithmic models and kept in the check on yield itself (C5) and in the Poisson check (C6). The main model is not weighted by survey error, because the error is largest in poor seasons, which are the ones of interest.
+
+### 11.2 Main model
+
+log(yield) = region intercept + region linear trend + β₁·SPI-12(October) + β₂·SPI-3(October) + β₃·hot days + error, with hot days the regional mean number of days above 30 °C in September–October.
+
+- **Region trends instead of season effects.** Season effects remove everything common to a season, which includes the shared droughts. They serve as a stricter check (C1, C2).
+- **SPI-3** is included so that the heat coefficient is not read from the dryness of the same weeks.
+- **SPEI** serves one check only (§9.8).
+
+### 11.3 Uncertainty
+
+Regions share their weather, so whole seasons are resampled with all their regions (1,000 samples), once as single seasons and once in blocks of two; the wider percentile interval is reported. On synthetic outcomes with a known coefficient these intervals covered it in 94.2–94.6% of the cases in the four deciding scenarios. Standard errors clustered by region, planned at first, are not used: twelve clusters are too few.
+
+### 11.4 Rule and result for heat
+
+Heat is called *supported* if its interval is below zero, the sign holds with season effects, at least half of the effect is kept when the response to water is flexible, 15 of 18 named checks are negative, and the weather of the following season shows nothing (placebo).
+
+| | Wheat | Barley | Canola |
+|---|---|---|---|
+| Verdict | not demonstrated | not demonstrated | direction only |
+| Yield, one standard deviation more hot days | +3.8% [−5.5, +10.5] | +3.4% [−6.8, +11.5] | −0.1% [−10.2, +6.6] |
+| The same with region and season effects | −1.3% [−9.0, +6.0] | −3.5% [−12.1, +5.0] | −7.5% [−14.8, −0.4] |
+| Negative checks of 18 | 5 | 6 | 11 |
+
+- **Not demonstrated does not mean harmless.** For wheat the intervals of the main model and of C1–C15 reach losses of 4–9%.
+- **Canola** meets "direction only" weakly: its main estimate is close to zero, so half of it is easily kept.
+- **The association of §9.7** (partial correlation −0.18 for wheat) is reproduced, and holds for yield in tonnes only (−0.04 for log yield).
+- **Three secondary tests for wheat** (better prediction, a larger effect in poor seasons, a larger effect in dry seasons; Holm correction): none supported. Neither is any for barley or canola.
+
+### 11.5 Response to water
+
+| Change in yield | Wheat | Barley | Canola |
+|---|---|---|---|
+| SPI-12 from +1 to 0 | −1% [−11, +6] | +1% [−10, +8] | +3% [−12, +17] |
+| SPI-12 from 0 to −1 | −39% [−47, −30] | −36% [−45, −21] | −28% [−36, −14] |
+| SPI-12 from −1 to −2 | −32% [−49, −15] | −36% [−55, −18] | −17% [−42, +18] |
+
+Yield falls once the twelve months are drier than normal and gains almost nothing when they are wetter. In seasons left out of the fit, SPI-12 and SPI-3 remove 49% of the squared error for wheat and 39% for barley and canola, against the trend alone. Hot days add nothing.
+
+### 11.6 Regions
+
+The model is fitted per region and the coefficients are drawn towards their mean by a random-effects estimate, repeated on every draw of seasons. Differences between regions are judged by Cochran's Q against its distribution under common coefficients. The interval of the between-region standard deviation, as designed, was replaced before the run, because on synthetic data without differences it excluded zero in 25% of the cases.
+
+For wheat the responses to SPI-12 and SPI-3 differ between regions (p = 0.002 each), the response to heat does not (p = 0.19), and no region has a heat interval that excludes zero. Regions are not ranked. For barley the heat response differs (p = 0.003), mainly between the two zones; barley is a minor crop in the high-rainfall zone and its survey errors there are large.
+
+### 11.7 The change in climate since 1961 in yield terms (exploratory)
+
+The seasons of each region are moved along the linear trend of the three predictors to the level of 1961 and of 2023, and the expected yields are compared.
+
+| Mean over regions | Wheat | Barley | Canola |
+|---|---|---|---|
+| Hot days | +5% [−8, +15] | +4% [−9, +17] | 0% [−12, +8] |
+| Rainfall | −16% [−36, +6] | −16% [−36, +6] | −14% [−32, +4] |
+| Together | −12% [−34, +9] | −12% [−35, +8] | −15% [−35, +3] |
+
+No loss is demonstrated. The response to water is firm; the trend in rainfall is not (§10.10). The figures assume that the response to a season holds for a lasting change, without adaptation. They are neither an attribution nor a forecast.
+
+### 11.8 Limits
+
+- About 35 seasons carry the information, and a few droughts carry the poor seasons.
+- Hot seasons are mostly dry; hot and wet seasons are nearly absent, so nothing is known about heat under ample water.
+- The flowering window is fixed for the country, and regional mean air temperature stands in for the temperature of the crop.
+- SPI is standardised within regions: one unit stands for different amounts of rain. The one-sided response may account for part of the differences between regions, whose models are linear.
+- No other heat threshold, window or index was searched for after the result.
+
+### 11.9 Software
+
+`statsmodels` is the reference in the tests. The estimates come from the project's own code (`src/models/yield_model.py`, `season_bootstrap.py`, `yield_tail.py`, `regional_effects.py`, `hazard_yield.py`), which applies one set of draws to all models. `linearmodels` is not used.
 
 ---
 
@@ -600,5 +673,6 @@ Region series, 1962–2024 (`outputs/tables/phase05_s06_*`). A season is *hot* w
 | 2026-12-25 | Section 10 (Phase 05) populated. §9.1 growing window corrected (April–October everywhere); §9.3–9.4 corrected on SPEI coverage and extended by the minimum-temperature limitation; companion scope version v5.6. |
 | 2026-12-25 | SPEI corrected (Phase 04 s08): §9.2, §9.3, §9.4, §9.7 and §10.5 updated, §9.8 added; §4.1 (extreme value row) and §4.2 (growing window) brought into line with Phase 05; companion scope version v5.7. |
 | 2026-12-25 | §10.10 added (Phase 05 s06: hot and dry seasons together). |
+| 2026-12-30 | Section 11 (Phase 06) populated; companion scope version v5.8. |
 
 *End of methodology.md.*
