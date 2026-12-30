@@ -1,0 +1,5 @@
+model,label,rmse_log,error_removed_pct,seasons_better_than_previous,p_against_previous
+trend,Trend only,0.480268,0.000000,,
+rain,Annual rainfall,0.391661,33.495302,26,0.000100
+M0,M0,0.375895,38.741738,18,0.294035
+M1,M1,0.378963,37.737607,3,0.000050
