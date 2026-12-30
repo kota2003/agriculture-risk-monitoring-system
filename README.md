@@ -2,7 +2,7 @@
 
 *A Multi-Method Research Framework for Australian Broadacre Cropping*
 
-_Last updated: 2026-12-25 — Phase 05 (extreme value analysis) complete; Phase 06 (yield models) in progress_
+_Last updated: 2026-12-30 — Phase 06 (climate–yield statistical models) complete_
 
 ## Overview
 
@@ -37,7 +37,7 @@ The framework is research-depth-first; an interactive monitoring layer (dashboar
 - **Spatial / raster:** xarray, netCDF4, rasterio, geopandas, shapely, pyproj
 - **Visualization:** matplotlib, seaborn
 - **Extreme value analysis:** scipy, numpy (own estimators in `src/models/`)
-- **Statistical models (later phases):** statsmodels, linearmodels
+- **Statistical models:** numpy (own estimators in `src/models/`), statsmodels
 - **Machine learning (later phases):** scikit-learn, xgboost, lightgbm, shap
 - **Code quality:** black, ruff, pre-commit
 
@@ -53,7 +53,7 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 | Phase 03 | Exploratory Analysis | ✅ Complete |
 | Phase 04 | Climate Indicator Engineering | ✅ Complete |
 | Phase 05 | Extreme Value Analysis | ✅ Complete |
-| Phase 06 | Climate–Yield Statistical Models | 🔄 In progress |
+| Phase 06 | Climate–Yield Statistical Models | ✅ Complete |
 | Phase 07 | Machine Learning Models | Planned |
 | Phase 08 | Spatio-Temporal Modeling | Planned |
 | Phase 09 | Multi-Method Synthesis & Validation | Planned |
@@ -74,19 +74,25 @@ _Libraries are added Phase-by-Phase; see `requirements.txt` for the current runt
 - **Summer heatwaves are more intense**, by an amount that depends on the model (9 to 22 °C² in the Excess Heat Factor).
 - **No claim is made about frost.** The gridded minimum temperature disagrees with the homogenised station record on the direction of change, so that trend is withheld.
 
-**Climate and yield**
+**Climate and yield** ([notebook](notebooks/06_climate_yield_statistical.ipynb); wheat–sheep belt, 95% intervals)
 
+- **The response of wheat to water is one-sided.** From a normal to a moderately dry season (SPI-12 from 0 to −1) yield is 39% [30, 47] lower; rainfall above normal adds almost nothing. Barley (36% [21, 45]) and canola (28% [14, 36]) show the same shape.
+
+  ![Left: change in yield for one unit less twelve-month rainfall index, for three ranges of the index; right: change in yield for a season with more hot days at flowering, under several models. Wheat, barley and canola with 95% intervals](outputs/figures/phase06_s06_crops.png)
+
+  *Left: yield falls steeply once the twelve months to October are drier than normal, and gains almost nothing above normal. Right: at the same rainfall, more hot days at flowering show no separate effect that holds across models.*
+
+- **Wheat yield follows water; a separate effect of heat at flowering is not shown.** In the wheat–sheep belt, SPI-12 and SPI-3 remove 49% of the error in predicting seasons left out, and days above 30 °C in September–October add nothing to that. For a season one standard deviation hotter the estimate at the same rainfall is +4% [−5, +10], so losses of a few per cent remain possible. No larger effect was found in poor or in dry seasons. Barley gives the same answer; for canola most checks have a negative sign, without support. The rule for calling an effect supported was fixed before the model was fitted. An earlier version of this README reported a small negative association; it holds only for yield in tonnes, not for proportional differences. Frost counts show no separable association at regional scale.
+- **Regions differ in their response to water.** It is strongest inland in the east and in South Australia and close to zero in the south of Western Australia, where rain in August–October matters more than the twelve-month total.
+- **The climate change since 1961 corresponds to yields an estimated 12–15% lower, mainly through rainfall, but this is not demonstrated**: the interval for wheat runs from −34% to +9%. It assumes no adaptation and is not an attribution.
 - **Whole-belt warming and drying.** Maximum temperature has risen in all 20 broadacre regions (~+0.2 °C/decade; +0.61 °C median between the 1961–1990 and 1991–2020 baselines) and annual rainfall has fallen in all 20 (~−7% median).
 - **Yields are rising but the downside risk is large.** Wheat/barley/canola yields trend up ~+0.2–0.26 t/ha/decade despite the climate, yet a 1-in-10 year is only ~half the regional median — and yield variability concentrates in the drier, more climate-variable regions.
-- **Rainfall drives year-to-year yield in the inland wheat belt.** With yields aligned to the season in which the crop grew, detrended annual rainfall and yield correlate at a median of +0.65 for wheat (+0.56 barley, +0.55 canola) across regions, strongest in the inland wheat–sheep belt and weak in high-rainfall and coastal regions. The lowest-yield seasons are the known droughts (2006, 2002, 1994, 2018). Maximum temperature relates negatively to yield but moves with rainfall, so heat and water are not yet separated.
+- **Rainfall drives year-to-year yield in the inland wheat belt.** With yields aligned to the season in which the crop grew, detrended annual rainfall and yield correlate at a median of +0.65 for wheat (+0.56 barley, +0.55 canola) across regions, strongest in the inland wheat–sheep belt and weak in high-rainfall and coastal regions. The lowest-yield seasons are the known droughts (2006, 2002, 1994, 2018). Maximum temperature relates negatively to yield but moves with rainfall, so the two have to be separated in one model, as above.
 - **Climate indicators at ~5 km resolution, 1961–2024.** GDD, SPI, consecutive dry days, SPEI (from 1970), summer heatwaves (Excess Heat Factor), frost days, and hot and frost days in the flowering window are computed per grid cell and aggregated to regions. The SPEI was corrected in December 2026: its first version had no value in part of the cells and was too variable (`docs/methodology.md` §9.8).
-- **The response of wheat to water is one-sided.** From a normal to a moderately dry season (SPI-12 from 0 to −1) yield is 39% [30, 47] lower; rainfall above normal adds almost nothing. Barley (36% [21, 45]) and canola (28% [14, 36]) show the same shape.
-- **Regions differ in that response.** It is strongest inland in the east and in South Australia and close to zero in the south of Western Australia, where rain in August–October matters more than the twelve-month total.
-- **Wheat yield follows water; a separate effect of heat at flowering is not shown.** In the wheat–sheep belt, SPI-12 and SPI-3 remove 49% of the error in predicting seasons left out, and days above 30 °C in September–October add nothing to that. For a season one standard deviation hotter the estimate at the same rainfall is +4% [−5, +10], so losses of a few per cent remain possible. No larger effect was found in poor or in dry seasons. Barley gives the same answer; for canola most checks have a negative sign, without support. The rule for calling an effect supported was fixed before the model was fitted. An earlier version of this README reported a small negative association; it holds only for yield in tonnes, not for proportional differences. Frost counts show no separable association at regional scale.
 - **Correction.** An earlier version of this README reported that annual climate was a weak predictor of yield. That came from joining each crop to the following year's climate (ABARES years are financial years ending) and has been withdrawn; see `docs/methodology.md` §8.4.
 - **Optional crops (sorghum, cotton) excluded** on the evidence; coverage is locked to wheat/barley/canola for v1.0.
 
-_All relations between climate and yield are associations. Modelling and validation continue in Phases 06–09._
+_All relations between climate and yield are associations. Modelling and validation continue in Phases 07–09._
 
 ## Installation
 
@@ -132,13 +138,13 @@ agriculture-risk-monitoring-system/
 
 | Document | Description |
 |---|---|
-| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.7 |
-| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 05) |
+| [`docs/project_scope.md`](docs/project_scope.md) | Full project scope (research questions, data, methods, phase plan) — v5.8 |
+| [`docs/methodology.md`](docs/methodology.md) | Methods & conventions reference (populated through Phase 06) |
 | [`PROJECT_LOG.md`](PROJECT_LOG.md) | Append-only decision log (audit trail) |
 
 ## Limitations and Future Work
 
-The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, gridded minimum temperature that is not homogenised, and a pan-evaporation record whose changes differ in sign between neighbouring regions (SPEI is therefore used for sensitivity checks only). See `docs/project_scope.md` §12 and `docs/methodology.md` §9.4 and §10.8 for detail.
+The binding data constraint is the fixed set of ~20 broadacre AAGIS regions × ~35 reliable years; the mixed-resolution design (grid-level climate aggregated to region-level yield) is the deliberate response. Known caveats include ABARES survey error (reported per region), sparse ACORN-SAT coverage in a few broadacre regions, gridded minimum temperature that is not homogenised, and a pan-evaporation record whose changes differ in sign between neighbouring regions (SPEI is therefore used for sensitivity checks only). See `docs/project_scope.md` §12 and `docs/methodology.md` §9.4, §10.8 and §11.8 for detail.
 
 ## Author
 

@@ -1,11 +1,11 @@
-# Project 5 — Project Scope (v5.7)
+# Project 5 — Project Scope (v5.8)
 
 **Repo / project codename:** `agriculture-risk-monitoring-system`
 **Formal title:** *Agriculture Risk Monitoring System: A Multi-Method Research Framework for Australian Broadacre Cropping*
 **Short title:** P5 — Agriculture Risk Monitoring System
 **Author:** Kota
-**Last updated:** 2026-12-25
-**Document status:** v5.7 patch (2026-12-25) — SPEI corrected and kept for sensitivity checks only (§5.1, §6.2, §12.2). Prior: v5.6 patch (2026-12-25) — Pillar 2 recorded as carried out, with its departures from the plan (§3.3, §3.6.1, §5.2, §6.2, §9.2); two data limitations added (§12.2); SPEI correction scheduled before Phase 06. Prior: v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
+**Last updated:** 2026-12-30
+**Document status:** v5.8 patch (2026-12-30) — Pillar 3 recorded as carried out, with its departures from the plan (§5.3, §6.2, §9.2); hot and dry seasons together added to Pillar 2 (§5.2). Prior: v5.7 patch (2026-12-25) — SPEI corrected and kept for sensitivity checks only (§5.1, §6.2, §12.2). Prior: v5.6 patch (2026-12-25) — Pillar 2 recorded as carried out, with its departures from the plan (§3.3, §3.6.1, §5.2, §6.2, §9.2); two data limitations added (§12.2); SPEI correction scheduled before Phase 06. Prior: v5.5 patch (2026-12-20) — Pillar 1 indicator set revised (§5.1, §6.2): EHF aligned to its source definition and re-scoped as a summer heatwave measure; flowering-window heat and frost counts added. Prior: v5.4 patch (2026-12-18) — Phase 03 climate–yield finding corrected for year alignment (§3.3, §4.3, §6.2); Phase 04 recorded complete with actual deliverables and open gaps (§6.2). See Appendix C. Prior: v5.2 patch at Phase 03 close — §3.2 optional-crop decision resolved (cotton excluded, sorghum deferred; see Appendix C and `docs/phase_summaries/phase03_summary.md`). Prior: v5.1 (Phase 02 close, §3.3 canola reliable-yield window). Base: post-Phase 01 empirical reconciliation (v5, 2026-07-09), which replaced `p5_ProjectScope_v4.md` (v4, 2026-05-14).
 **GitHub:** https://github.com/kota2003/agriculture-risk-monitoring-system
 
 ---
@@ -355,6 +355,7 @@ Apply EVT to characterize the tails of climate-extreme distributions.
 - **Return levels** for 10, 20 and 50 seasons with intervals from resampling whole seasons.
 - **Non-stationary GEV:** location, and location with scale, linear in time; both reported, effect sizes with intervals.
 - **Drought** as the change in how often SPI falls below its baseline 1-in-20 level, not as a return level.
+- **Hot and dry seasons together** (added in v5.8): how often a region's season is both hot at flowering and dry over twelve months, before and since 1991 (methodology §10.10).
 - **GPD** (peaks over threshold) at 192 sampled cells as a check on the GEV levels, with mean-residual-life plots and threshold stability.
 
 **Departures from the plan of v5.5, and why:**
@@ -374,10 +375,21 @@ Establish associational links between climate indicators and yields at AAGIS reg
 
 **Per-farm semantics discipline (from s06 empirical finding):** ABARES FDP yield (t/ha) is used directly as the dependent variable, since per-farm yield ≈ regional-average yield under survey-weighted aggregation. Area and production variables, being per-typical-farm, are used only as covariates and never as region totals unless explicitly converted via farm-count weighting.
 
-- **Panel regression** with region and year fixed effects (continuity with Project 4 methodology).
-- **Quantile regression** at multiple quantiles (τ = 0.1, 0.25, 0.5, 0.75, 0.9). The risk-relevant findings live in the lower quantiles of yield, not the mean.
-- **Lag and non-linear specifications**: piecewise / GAM where the climate–yield relationship is empirically non-linear (e.g., temperature thresholds).
-- **Robustness**: clustered standard errors at the region level; specification curve where appropriate.
+**As carried out (v5.8; methodology §11):**
+
+- **Panel regression** of log yield on SPI-12, SPI-3 and hot days at flowering, with region intercepts and region trends, for wheat and then, unchanged, for barley and canola.
+- **Quantile regression** at τ = 0.1, 0.25, 0.5, 0.75 and 0.9, and an exploratory model for the chance of a poor season.
+- **Non-linear and lag specifications:** water piecewise linear, heat by dryness, 2 °C temperature bands, SPI-12 of the season before.
+- **Robustness:** 18 checks named in advance, a placebo with the weather of the following season, and prediction of seasons left out.
+- **Regional effects**, partly pooled.
+- **The change in climate since 1961 in yield terms** (exploratory), linking Pillars 2 and 3.
+
+**Departures from the plan of v5.7, and why:**
+
+1. *Region trends, not year effects, in the main model.* Year effects remove the droughts that regions share. They are kept as a stricter check.
+2. *Seasons are resampled; standard errors are not clustered by region.* Regions share their weather, and twelve clusters are too few.
+3. *`linearmodels` is not used* (§9.2).
+4. *Differences between regions are judged by Cochran's Q*, not by the interval of the between-region spread, which gave false positives on synthetic data.
 
 ### 5.4 Pillar 4 — Machine Learning Models
 
@@ -442,7 +454,7 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 | 03 | Exploratory Analysis | — | Spatial-temporal patterns of climate and yields |
 | 04 | Climate Indicator Engineering (grid-level) | P1 | Compute literature-grounded indicators at SILO grid resolution |
 | 05 | Extreme Value Analysis (grid-level fit, region rollup) ✓ | P2 | EVT on climate extremes; return levels; change since 1961 |
-| 06 | Climate–Yield Statistical Models | P3 | Panel + quantile regression linkage |
+| 06 | Climate–Yield Statistical Models ✓ | P3 | Panel + quantile regression linkage |
 | 07 | Machine Learning Models | P4 | ML benchmarks + SHAP |
 | 08 | Spatio-Temporal Modeling | P5 | Hierarchical / spatial structure |
 | 09 | Multi-Method Synthesis & Validation | P6 | Cross-method comparison; MAUP robustness; AGFD validation |
@@ -499,14 +511,17 @@ Presented as a methodological side-finding from Phase 02 (data quality study) us
 - **Goal:** Apply EVT to climate extremes at grid level, aggregate return periods to region, test stationarity.
 - **Deliverables (actual):** `src/models/` (`evt.py`, `block_maxima.py`, `evt_screening.py`, `evt_stationary.py`, `evt_trend.py`, `evt_checks.py`, `drought_frequency.py`, `pot.py`); `scripts/phase05_s02` … `s04c`; `outputs/tables/phase05_*.csv` and `outputs/figures/phase05_*.png`; `notebooks/05_extreme_value_analysis.ipynb`; methodology §10.
 - **Outcome:** the hottest September–October day of a 1-in-20 season is 2.1 °C [0.5, 3.7] higher than in the climate of 1961, supported by the homogenised station record. Summer EHF has risen, by an amount that depends on the model. Dry August–October periods are more frequent in the east and South Australia; an increase in twelve-month drought is not demonstrated. Dry-spell length shows no change. The trend in cold extremes is withheld, because SILO minimum temperature is not homogenised.
+- **Added after closure (Step 06, 2026-12-25):** seasons both hot at flowering and dry make up 27% of region-seasons since 1991, against 11% expected without change (`src/models/compound.py`; `scripts/phase05_s06_*`).
 - **Open gaps:** no homogenised rainfall or evaporation record was used; multi-year droughts are not represented; whether the EHF rise is understated by the minimum-temperature drift was not checked.
 - **Exit criterion:** Return periods estimated with appropriate diagnostics; grid-level fitting yields stable per-region tail estimates; non-stationary results reported with honest uncertainty. *Met, except for cold extremes, whose change is not reported.*
 
-#### Phase 06 — Climate–Yield Statistical Models
+#### Phase 06 — Climate–Yield Statistical Models ✓ (completed 2026-12-30)
 
 - **Goal:** Establish associational climate–yield links via panel and quantile methods at AAGIS region level. Uses 1990–present yield data per §3.3.
-- **Deliverables:** Panel regression results; quantile regression at multiple τ; non-linear / lag specifications; robustness suite.
-- **Exit criterion:** Findings reportable with clustered SEs and appropriate caveats.
+- **Deliverables (actual):** `src/models/` (`season_bootstrap.py`, `yield_model.py`, `yield_results.py`, `yield_tail.py`, `regional_effects.py`, `hazard_yield.py`); `scripts/phase06_s02` … `s07`; `outputs/tables/phase06_*.csv` and `outputs/figures/phase06_*.png`; `notebooks/06_climate_yield_statistical.ipynb`; methodology §11.
+- **Outcome:** yield follows twelve-month rainfall, on the dry side only, in all three crops (wheat −39% [−47, −30] from a normal to a moderately dry season). A separate effect of heat at flowering is not demonstrated for wheat or barley and has a direction only for canola; losses of a few per cent remain possible. Regions differ in their response to water. The change in climate since 1961 corresponds to yields an estimated 12–15% lower, with intervals that include zero.
+- **Open gaps:** heat under ample water cannot be judged; the flowering window has no regional phenology; the spatial structure of the regional effects is left to Phase 08.
+- **Exit criterion:** Findings reportable with intervals that rest on seasons, and appropriate caveats. *Met.*
 
 #### Phase 07 — Machine Learning Models
 
@@ -558,7 +573,7 @@ Indicative only. The user has stated time horizon is open; quality-gating (per P
 | 03 (EDA) | 1–2 | 2026-07-18 → 2026-07-19; year-alignment correction 2026-12-18 |
 | 04 (indicators) | 2–3 | 2026-07-21 → 2026-07-29 initial work; repaired and fully run 2026-12-16 → 2026-12-17 |
 | 05 (EVT) | 2–4 | 2026-12-20 → 2026-12-25 |
-| 06 (Statistical) | 3–5 | |
+| 06 (Statistical) | 3–5 | 2026-12-25 → 2026-12-30 |
 | 07 (ML) | 2–4 | |
 | 08 (Spatio-temporal) | 2–4 | |
 | 09 (synthesis + MAUP + AGFD) | 3–5 | |
@@ -666,7 +681,7 @@ Additional libraries added phase-by-phase per §11.7:
 - Phase 03 EDA: matplotlib, seaborn
 - Phase 04 indicators: scipy
 - Phase 05 EVT: (no new deps; scipy and numpy)
-- Phase 06 statistical: statsmodels, linearmodels
+- Phase 06 statistical: statsmodels
 - Phase 07 ML: scikit-learn, xgboost, lightgbm, shap
 - Phase 08 spatial extra: libpysal, contextily
 - Phase 09 synthesis: (no new deps; AGFD via xarray/netCDF4 already installed)
@@ -976,7 +991,13 @@ agriculture-risk-monitoring-system/
 │   │   ├── evt_checks.py        # Phase 05
 │   │   ├── drought_frequency.py # Phase 05
 │   │   ├── pot.py               # Phase 05 (peaks over threshold)
-│   │   ├── statistical.py       # Phase 06
+│   │   ├── compound.py          # Phase 05 (hot and dry seasons)
+│   │   ├── season_bootstrap.py  # Phase 06 (draws of seasons, intervals)
+│   │   ├── yield_model.py       # Phase 06 (main model, checks, prediction)
+│   │   ├── yield_results.py     # Phase 06 (decision rule)
+│   │   ├── yield_tail.py        # Phase 06 (quantiles, poor seasons, shape)
+│   │   ├── regional_effects.py  # Phase 06
+│   │   ├── hazard_yield.py      # Phase 06 (change since 1961 in yield terms)
 │   │   ├── ml.py                # Phase 07
 │   │   └── spatial.py           # Phase 08
 │   └── viz/
@@ -1004,7 +1025,7 @@ agriculture-risk-monitoring-system/
 │       └── .gitkeep
 │
 └── docs/
-    ├── project_scope.md      # this document (v5.7)
+    ├── project_scope.md      # this document (v5.8)
     ├── findings.md           # Phase 10
     ├── methodology.md        # skeleton at Phase 01 s09, expanded through Phase 10
     └── phase_summaries/      # gitignored
@@ -1048,3 +1069,4 @@ Later tags: `v0.2-phase02-complete`, `v0.3-phase03-complete`, `v0.4.1-phase04-re
 | **v5.5** | **2026-12-20** | **Patch.** Pillar 1 indicator set revised after checking EHF against its source and the indicators against yield (PROJECT_LOG, Phase 04 Step 06): EHF follows Nairn & Fawcett (T95 over 1971–2000; heatwave days by three-day period) and is re-scoped as a summer heatwave measure; hot days and frost days in the flowering window added (§5.1); §6.2 Phase 04 deliverables and open gaps updated. |
 | **v5.6** | **2026-12-25** | **Patch.** Phase 05 recorded as carried out, with six departures from the plan (§5.2): no GEV on SPI/SPEI or day counts, hottest day and coldest night added, GPD at sampled cells and not for EHF, shape pooled by region, the sample-multiplication statement withdrawn, no `pyextremes`. §3.3, §3.6.1, §6.1, §6.2, §6.4, §9.2 updated to match. §12.2: SILO minimum temperature unsuitable for cold-extreme trends; SPEI grids incomplete, correction scheduled before Phase 06. |
 | **v5.7** | **2026-12-25** | **Patch.** SPEI corrected (PROJECT_LOG, Phase 04 Step 08): generalised logistic for either sign of skewness, unbiased moments. It is kept for sensitivity checks only, because the evaporation record remains in doubt (§5.1, §6.2, §12.2). §7.1 and Appendix A tidied. |
+| **v5.8** | **2026-12-30** | **Patch.** Phase 06 recorded as carried out, with four departures from the plan (§5.3): region trends instead of year effects in the main model, seasons resampled instead of clustered standard errors, no `linearmodels`, differences between regions judged by Cochran's Q. Hot and dry seasons together added to Pillar 2 (§5.2, §6.2). §6.1, §6.4, §9.2 and Appendix A updated to match. |
