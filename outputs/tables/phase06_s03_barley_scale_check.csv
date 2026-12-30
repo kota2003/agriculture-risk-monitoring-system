@@ -1,0 +1,13 @@
+sample,outcome,water,regions,median_partial_r,regions_negative,pooled_effect_pct,low,high
+all,yield_t_ha,"annual rainfall, SPI-3",19,-0.1686,16,-3.7848,-9.2245,0.5853
+all,yield_t_ha,"SPI-12, SPI-3",19,-0.1197,16,-3.0845,-8.2178,0.8406
+all,yield_t_ha,"SPI-12, SPI-3 piecewise",19,-0.1222,15,-4.8687,-9.5576,-1.6060
+all,log_yield,"annual rainfall, SPI-3",19,-0.0457,12,-2.5825,-10.6386,3.6827
+all,log_yield,"SPI-12, SPI-3",19,-0.0048,10,-1.7433,-9.5470,3.9671
+all,log_yield,"SPI-12, SPI-3 piecewise",19,-0.0490,10,-4.3618,-10.8353,0.3460
+main,yield_t_ha,"annual rainfall, SPI-3",12,-0.1381,9,-2.1956,-9.4847,3.6777
+main,yield_t_ha,"SPI-12, SPI-3",12,-0.0868,9,-1.5766,-8.3564,3.3839
+main,yield_t_ha,"SPI-12, SPI-3 piecewise",12,-0.1003,9,-3.4789,-9.5364,0.8722
+main,log_yield,"annual rainfall, SPI-3",12,0.0284,5,2.7068,-8.6358,11.8888
+main,log_yield,"SPI-12, SPI-3",12,0.0828,4,3.4190,-6.8235,11.4535
+main,log_yield,"SPI-12, SPI-3 piecewise",12,0.0758,4,-0.0667,-8.2870,5.9613

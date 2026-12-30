@@ -1,0 +1,4 @@
+predictor,step,odds_ratio,low,high,chance_at_average_pct,chance_one_step_up_pct,chance_one_step_down_pct,poor_seasons,n
+spi12_oct,0.969674,0.145629,0.053669,0.354967,6.498222,1.001958,32.305664,84,420
+spi3_oct,1.191450,0.363990,0.102502,0.864880,6.498222,2.467259,16.032348,84,420
+hot_days_gt30_sep_oct,4.097065,0.921238,0.517395,1.915211,6.498222,6.017208,7.014819,84,420

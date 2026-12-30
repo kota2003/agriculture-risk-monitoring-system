@@ -1,0 +1,49 @@
+crop,quantity,estimate,low,high,text
+wheat,verdict on heat,,,,not demonstrated
+wheat,negative checks of 18,5.0000,,,
+wheat,"heat, M1 (%, one sd)",3.8051,-5.4577,10.4653,
+wheat,"heat, C1 (%, one sd)",-1.2858,-9.0100,5.9573,
+wheat,"heat, C4 (%, one sd)",1.0481,-6.6560,6.6657,
+wheat,"heat, C6 (%, one sd)",-0.1974,-7.4522,5.6852,
+wheat,"heat, placebo (%, one sd)",2.0503,-5.9692,12.0116,
+wheat,SPI-12 −1 to −2 (%),-32.1425,-48.9400,-15.4120,
+wheat,SPI-12 0 to −1 (%),-39.4743,-46.9001,-29.6799,
+wheat,SPI-12 +1 to 0 (%),-1.0942,-11.3473,5.6366,
+wheat,"error removed, rain (%)",40.8413,,,
+wheat,"error removed, M0 (%)",49.1688,,,
+wheat,"error removed, M1 (%)",48.7871,,,
+wheat,"regions differ, spi12_oct (p)",0.0020,,,True
+wheat,"regions differ, spi3_oct (p)",0.0020,,,True
+wheat,"regions differ, hot_days_gt30_sep_oct (p)",0.1858,,,False
+barley,verdict on heat,,,,not demonstrated
+barley,negative checks of 18,6.0000,,,
+barley,"heat, M1 (%, one sd)",3.4190,-6.8235,11.4535,
+barley,"heat, C1 (%, one sd)",-3.5165,-12.0724,5.0179,
+barley,"heat, C4 (%, one sd)",-0.0667,-8.2870,5.9613,
+barley,"heat, C6 (%, one sd)",-0.4414,-7.8931,5.8460,
+barley,"heat, placebo (%, one sd)",2.1039,-5.9109,11.0928,
+barley,SPI-12 −1 to −2 (%),-36.1521,-55.2491,-17.9960,
+barley,SPI-12 0 to −1 (%),-36.0722,-45.4272,-21.2255,
+barley,SPI-12 +1 to 0 (%),0.9627,-10.4837,8.2825,
+barley,"error removed, rain (%)",33.7899,,,
+barley,"error removed, M0 (%)",39.3174,,,
+barley,"error removed, M1 (%)",38.5846,,,
+barley,"regions differ, spi12_oct (p)",0.0010,,,True
+barley,"regions differ, spi3_oct (p)",0.0060,,,True
+barley,"regions differ, hot_days_gt30_sep_oct (p)",0.0030,,,True
+canola,verdict on heat,,,,direction only
+canola,negative checks of 18,11.0000,,,
+canola,"heat, M1 (%, one sd)",-0.0808,-10.1648,6.5904,
+canola,"heat, C1 (%, one sd)",-7.4605,-14.7541,-0.3767,
+canola,"heat, C4 (%, one sd)",-3.3958,-13.5668,2.1827,
+canola,"heat, C6 (%, one sd)",-3.8789,-14.8587,3.0757,
+canola,"heat, placebo (%, one sd)",-2.1760,-10.0620,10.2579,
+canola,SPI-12 −1 to −2 (%),-17.4949,-42.1833,18.0096,
+canola,SPI-12 0 to −1 (%),-28.3275,-35.9849,-13.7220,
+canola,SPI-12 +1 to 0 (%),2.8428,-12.0023,17.4918,
+canola,"error removed, rain (%)",33.4953,,,
+canola,"error removed, M0 (%)",38.7417,,,
+canola,"error removed, M1 (%)",37.7376,,,
+canola,"regions differ, spi12_oct (p)",0.0040,,,True
+canola,"regions differ, spi3_oct (p)",0.4735,,,False
+canola,"regions differ, hot_days_gt30_sep_oct (p)",0.0739,,,False

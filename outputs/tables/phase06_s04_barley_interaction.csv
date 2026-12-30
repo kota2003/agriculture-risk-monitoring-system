@@ -1,0 +1,9 @@
+outcome,quantity,estimate,low,high,p
+log_yield,interaction,0.013979,-0.003403,0.030262,0.101898
+log_yield,heat at SPI-12 -1 from the regional mean,-0.006247,-0.043705,0.018527,0.609391
+log_yield,heat at SPI-12 +0 from the regional mean,0.007732,-0.019789,0.025825,0.649351
+log_yield,heat at SPI-12 +1 from the regional mean,0.021711,-0.008576,0.041413,0.135864
+yield_t_ha,interaction,0.022113,-0.003859,0.046245,0.091908
+yield_t_ha,heat at SPI-12 -1 from the regional mean,-0.030356,-0.078837,0.004491,0.087912
+yield_t_ha,heat at SPI-12 +0 from the regional mean,-0.008243,-0.043969,0.014768,0.435564
+yield_t_ha,heat at SPI-12 +1 from the regional mean,0.013870,-0.029798,0.041963,0.509491
