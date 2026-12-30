@@ -2662,3 +2662,33 @@ By region, the interval of the rainfall part or of both parts together lies belo
 **Tests (measured):** 386 collected: **385 passed, 1 skipped**, 14 min 36 s.
 
 **Impact:** All analyses of the Phase 06 design are done. Next: Step 08, closure (notebook 06, compound seasons in notebook 05, methodology §11, scope, manifest, README).
+
+## 2026-12-30 — Phase 06, Step 08: Closure — climate–yield statistical models complete
+
+**Context:** Closing step of Phase 06. No new analysis and no change to code under `src/`, `scripts/` or `tests/`. Branch `phase-06-s08-closure`.
+
+**Done:**
+
+- `notebooks/06_climate_yield_statistical.ipynb`: the phase as a narrative. It reads the committed tables and figures only.
+- `notebooks/05_extreme_value_analysis.ipynb`: section 4.1, hot and dry seasons together (Phase 05 Step 06), added as announced in that entry.
+- `docs/methodology.md` §11 written; `docs/project_scope.md` v5.8 (Pillar 3 as carried out, four departures from the plan; hot and dry seasons added to Pillar 2); manifest: products of Phase 06, and the file counts of Phase 05 brought up to date.
+- README: status, the results of the yield models placed first in their section, one figure, one finding added (the change since 1961 in yield terms).
+
+**Verification (measured):** both notebooks run from top to bottom in the project environment without error. Each compares the numbers quoted in its text with the committed tables: 29 of 29 agree in notebook 06, 21 of 21 in notebook 05. The last full test run is that of Step 07 (386 collected, 385 passed, 1 skipped); no code has changed since.
+
+**Phase 06 in four statements:**
+
+1. Yield follows twelve-month rainfall, on the dry side only, in wheat, barley and canola.
+2. A separate effect of heat at flowering is not demonstrated for wheat or barley and has a direction only for canola. Losses of a few per cent remain possible.
+3. Regions differ in their response to water.
+4. The change in climate since 1961 corresponds to yields an estimated 12 to 15% lower, with intervals that include zero in the main model.
+
+**Expected at the design and not found:** a negative heat coefficient (moderate confidence), an improvement in prediction from hot days (low), and a larger heat effect in poor seasons (low).
+
+**Carried forward:**
+
+- Phase 07: the same left-out seasons, and the prediction of SPI-12 and SPI-3 as the standard to beat (49% of the squared error removed for wheat, 39% for barley and for canola).
+- Phase 08: the differences between regions in the response to water.
+- Phase 09: the hazard that has changed most (heat) is not the one yield follows most closely (water).
+
+**Impact:** Phase 06 is complete. Next: Phase 07 (machine learning models), starting with a design step.
