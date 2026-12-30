@@ -2561,3 +2561,33 @@ The difference between the slopes above and below 0 is −0.49 [−0.66, −0.29
 **Tests (measured):** 372 collected: **371 passed, 1 skipped**, 13 min 47 s.
 
 **Impact:** The questions put to wheat at the level of all regions are answered. README extended. Next: Step 05 (region-specific estimates).
+
+## 2026-12-30 — Phase 06, Step 05: Wheat by region — the response to water differs between regions; no region shows a heat effect
+
+**Context:** Design §7b, exploratory. Branch `phase-06-s05-regions`; code committed (`beb9111`) before the run. The main model is fitted to each of the 18 broadacre regions with at least 20 seasons (12 wheat–sheep, 6 high-rainfall; 628 region-seasons) and the coefficients are drawn towards their mean according to their precision; the whole procedure is repeated on every draw of seasons.
+
+**Departure from the design, settled before the run:** the design judged differences between regions by the interval of the between-region standard deviation. On synthetic data in which all regions responded alike, that interval excluded zero in 25% of the cases, because resampling adds noise that reads as difference. Cochran's Q is used instead, against its distribution under common coefficients (residuals keep their size and get one random sign per season for all regions). It rejected in 0–3% of the same cases and found a real spread in 83%. The regional intervals follow the design; they contained the true effect in 91–96% of synthetic cases.
+
+**Differences between regions** (`outputs/tables/phase06_s05_wheat_between.csv`):
+
+| Effect | Q | Q expected | p | Differ | Pooled interval excludes zero |
+|---|---|---|---|---|---|
+| SPI-12 | 56.9 | 18.7 | 0.002 | yes | 12 of 18 |
+| SPI-3 | 47.5 | 16.9 | 0.002 | yes | 7 of 18 |
+| Hot days | 24.8 | 18.4 | 0.19 | not shown | 0 of 18 |
+
+**Response to one unit more SPI-12:** strongest inland in the east and in South Australia (for example 121, +38% [+13, +69]; 222, +37% [+17, +90]); close to zero in the Western Australian Central and Southern Wheat Belt (521, +4% [−5, +13]) and South West (531, +2% [−12, +10]). The median of the regions' own coefficients is 0.24 in the wheat–sheep zone and 0.05 in the high-rainfall zone.
+
+**The two water indices play different parts.** In inland Queensland (321, 322) yield follows SPI-12 (+24% and +27%) and not SPI-3 (0% and −2%); in the Western Australian Central and Southern Wheat Belt it follows SPI-3 (+14% [+5, +27]) and not SPI-12.
+
+**Reading:**
+
+1. That regions differ in their response to water is clear; the order of single regions is not, because their intervals overlap widely. No ranking is given.
+2. The contrast between Queensland and Western Australia agrees with growing on stored soil water in the north and on in-season rain in the west. This is an interpretation and was not tested.
+3. SPI is standardised within each region, so one unit stands for different amounts of rain. The model is linear, and the one-sided response of Step 04 may account for part of the differences.
+4. The high-rainfall regions respond less to water, which supports keeping them out of the pooled sample.
+5. No region gives evidence of a heat effect. The estimate for Tasmania has no meaning, as hot days hardly occur there.
+
+**Tests (measured):** 380 collected: **379 passed, 1 skipped**, 14 min 41 s.
+
+**Impact:** The differences between regions are an input for the hierarchical model of Phase 08. The wheat steps are complete; the code is now frozen. It was run on a synthetic panel shaped like canola (start in 1993, zero yields) and needs no change. Next: Step 06, barley and canola with the frozen code.
