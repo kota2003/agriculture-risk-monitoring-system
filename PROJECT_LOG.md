@@ -2692,3 +2692,167 @@ By region, the interval of the rainfall part or of both parts together lies belo
 - Phase 09: the hazard that has changed most (heat) is not the one yield follows most closely (water).
 
 **Impact:** Phase 06 is complete. Next: Phase 07 (machine learning models), starting with a design step.
+
+## 2026-12-30 — Phase 07, Step 01 (design): Machine learning models — what is fixed before any model is fitted
+
+**Context:** Phase 07 is Pillar 4. This entry is the design of record. It is committed before any machine learning model is fitted to yield; later steps implement it and do not redesign it. A choice made after a result has been seen is logged as such. Branch `phase-07-s01-design`. No code was written and nothing was run on yield.
+
+**What had been seen when this was written.** All results of Phase 06 (methodology §11), including the error of M0 in each season left out (`outputs/tables/phase06_s03_{crop}_season_error.csv`). The response to water is known to be one-sided and to differ between regions; hot days are known to add nothing to prediction. The direction of several results below is therefore not a blind prediction. Not seen: the prediction of seasons left out by the piecewise model (C4 was fitted in Phase 06 but never used for prediction), any model with more than three climate predictors, any tree model.
+
+**Sample facts used for the design** (no model was run): wheat 12 regions, 35 seasons (1989–2023), 420 region-seasons; barley the same; canola 10 regions, 31 seasons, 301 region-seasons. In seasons left out, against the trend alone, annual rainfall removes 41% of the squared error of log wheat yield and M0 49%; that difference of 8 points has p = 0.23 (Phase 06 Step 03). A gain of a few points cannot be told from none with 35 seasons.
+
+### 1. Question
+
+> Does a flexible model find structure in the relation between climate and yield that the statistical models of Phase 06 miss, or does it only overfit about 35 seasons?
+
+A gain in prediction can have three sources: (a) the one-sided response to water, (b) differences between regions, (c) anything else. Sources (a) and (b) are known from Phase 06. Only (c) counts as something machine learning adds.
+
+### 2. Criteria for the decisions below, in order of priority
+
+1. No choice may let information from a test season into the training of the model that predicts it.
+2. One primary test, named here. Everything else is secondary or exploratory and is labelled so.
+3. Rules already fixed are kept: no search for a heat threshold, frost counts carry the drift of SILO minimum temperature, SPEI is for sensitivity checks only, OpenWeather and AGFD are never inputs.
+4. Comparability with Phase 06: the same seasons left out, the same outcome, the same standard.
+5. Complexity in proportion to the information: about 35 seasons.
+6. Expectations and the decision rule are written before the first fit, and a result of "no gain" is reported as such.
+
+### 3. Features (fixed here)
+
+| Set | Columns | Purpose |
+|---|---|---|
+| F1 | SPI-12 (October), SPI-3 (October) | The predictors of M0: any difference from M0 is one of functional form |
+| **F2 (primary)** | F1, hot days above 30 °C (September–October), CDD (April–October), GDD (April–October), SPI-12 of the previous season | Main comparison |
+| F3 | F2, and the 10th and 90th percentile over the cells of each region for SPI-12, SPI-3, CDD, GDD and hot days | Within-region distributions (scope §5.4) |
+
+Excluded, with the reason:
+
+| Candidate | Reason |
+|---|---|
+| Hot days above 32 °C and 34 °C; days in 2 °C bands | A tree chooses its own split points: several thresholds offered together amount to a search for a threshold |
+| Annual rainfall | Nearly the same information as SPI-12 |
+| SPEI | Sensitivity checks only (methodology §9.4) |
+| EHF | A summer measure, near zero in the growing season |
+| Frost days (season and flowering) | They carry the drift of SILO minimum temperature, which a tree could use as a proxy for time. Added to F3 in one sensitivity run only |
+| Region identity | Twelve levels with 35 rows each; differences between regions are handled by a linear comparison model (§6) |
+| OpenWeather, AGFD | Never inputs (scope §2.5, §4.6) |
+
+Features are passed as they are; SPI is already standardised within regions and cells.
+
+### 4. Outcome and trend
+
+Logarithm of yield, as in Phase 06; the two canola region-seasons with zero yield are left out. Within the training seasons of a fold, a region intercept and a region linear trend are fitted by least squares and the residual is the target. The prediction for the season left out is the region's trend value plus the model's prediction. The trend is estimated again inside every inner fold.
+
+M0 was estimated in Phase 06 with trend and climate terms together. It is computed again in the two-stage form used here, and both are reported. **The standard to beat is the better of the two.**
+
+Not chosen: the year as a feature (a tree cannot extrapolate a trend). Kept as a named secondary analysis: boosting started from the prediction of M0, which asks directly whether anything is left after M0.
+
+### 5. Validation
+
+- **Main:** each season left out in turn with all its regions, the folds of Phase 06 (35 for wheat and barley, 31 for canola).
+- **Tuning is nested.** Within the training seasons of each fold, the seasons are split into five groups (fixed assignment, `SEED = 42`), and settings are chosen by the squared error in the groups left out. The test season takes no part.
+- **Second scheme, a different question (does the response transfer to a region not seen?):** region *r* and season *s* are both removed, and region *r* in season *s* is predicted. Removing the region alone would leave its season in the training data through the other regions. The target is the departure of the region from its own trend. Settings are those most often chosen in the main scheme.
+- **Check:** blocks of five consecutive seasons left out (serial dependence).
+
+### 6. Models compared, all on the same folds and with the same treatment of the trend
+
+| | Model | What a gain over the previous would show |
+|---|---|---|
+| 1 | Trend only | — |
+| 2 | M0 (linear in SPI-12 and SPI-3) | Water |
+| 3 | Piecewise water, knots at −1 and 0 as in Phase 06 | Source (a) |
+| 4 | M0 with region-specific slopes, shrunk by ridge | Source (b) |
+| 5 | Ridge regression on F2 | More predictors, linear |
+| 6 | Random forest, XGBoost, LightGBM on F1, F2, F3 | Flexible form |
+
+Settings (the whole grid, fixed here):
+
+- Random forest: 500 trees; share of features per split 1/3, 1/2, 1; minimum rows per leaf 5, 10, 20 (9 settings).
+- XGBoost and LightGBM: depth 1, 2, 3; learning rate 0.03, 0.1; 100 or 300 rounds; minimum rows per leaf 10, 20 (24 settings each); 80% of rows and of features per tree; L2 penalty 1. Depth 1 allows no interaction: if it is chosen, no interaction was found.
+- Ridge: penalty on a logarithmic grid of 13 values from 0.01 to 100, predictors standardised within the training seasons.
+- Results with the libraries' default settings are reported beside the tuned ones.
+- A final prediction is the mean over five seeds (42 to 46); the spread over seeds is reported.
+
+Monotone constraints (yield not falling as SPI rises) are a secondary analysis only. In the main models they would hand the finding of Phase 06 to the model, and it could no longer be said whether the model found the shape or was given it.
+
+### 7. Primary test and rule
+
+**The primary test (one, wheat):** the procedure "choose among random forest, XGBoost and LightGBM and their settings on F2, within the training seasons" gives one prediction for every season left out. Its squared error per season is compared with that of the standard (§4) by a sign-flip test on the season differences, **one-sided, in the direction of a gain**, at 5%. The interval of the difference comes from resampling seasons.
+
+Choosing the best of three models and three feature sets after the fact would be nine attempts; the procedure is tested as a whole instead. Which single model does best is shown in a secondary table and is not a conclusion.
+
+| Verdict | Condition |
+|---|---|
+| Adds structure | Better than the standard and better than models 3 and 4, each one-sided p < 0.05 |
+| Recovers what was known | Better than the standard, not better than models 3 and 4 |
+| No gain | Not better than the standard |
+| Worse | Error larger than the standard; reported as such |
+
+**Before the first fit to yield** the rule is run on synthetic outcomes built on the real feature table: (i) M0 structure with errors shared within seasons and nothing else, at least 100 data sets, to measure how often the rule reports a gain; (ii) the piecewise response of Phase 06 planted, to measure what size of gain can be detected. If (i) exceeds 10%, the p-value is taken from the distribution of the difference over the synthetic data sets instead of the sign-flip test. This switch is decided here. A verdict of "no gain" is reported together with the smallest gain that (ii) shows to be detectable.
+
+**Replication:** barley and canola with the code as tagged after the wheat steps, the rule applied without adjustment.
+
+**Secondary, never the basis of the verdict:** each model and feature set separately; F1 and F3; default settings; monotone constraints; boosting started from M0; frost added to F3; the second validation scheme; the block check.
+
+**Exploratory:** quantile boosting (LightGBM, τ = 0.1 and 0.5, pinball loss in seasons left out) beside the quantile regressions of Phase 06.
+
+### 8. Interpretation
+
+- SHAP values (tree explainer) from the model fitted to all seasons with the settings most often chosen. They are summed over two groups fixed here: **water** (SPI-12, SPI-3, CDD, SPI-12 of the previous season) and **heat** (hot days, GDD). SPI-12 and SPI-3 explain 43% of the variation in hot days (methodology §10.10), so the division of a contribution between correlated features is not determined by the data; statements are made at group level.
+- **Stability:** the model is refitted on 200 draws of whole seasons; the rank and the share of each group are given with their range.
+- **Dependence plots** for SPI-12, SPI-3 and hot days, drawn over observed values only, with the piecewise estimate of Phase 06 beside the SPI-12 curve. Hot and wet seasons are nearly absent, so nothing is drawn or said about them.
+- **Agreement with Phase 06, defined here:** the water group has the larger share in at least 95% of the draws; the SPI-12 curve is steeper below zero than above; the change in predicted yield for one standard deviation more hot days lies within the Phase 06 interval for wheat (−5.5% to +10.5%).
+- If the model does not beat the standard, its SHAP values describe what a model of equal skill uses. They are not reported as a finding about the crop.
+- A SHAP value is a share of a prediction, not an effect.
+
+### 9. Crops
+
+One model per crop, wheat first. Pooling the crops would add rows and no seasons, since the crops share their weather.
+
+### 10. Expected results (recorded beforehand)
+
+| Quantity | Expected | Confidence |
+|---|---|---|
+| Piecewise model against M0, seasons left out | small gain | moderate |
+| Trees on F1 against the piecewise model | about equal | moderate |
+| Primary procedure (F2) against the standard | a gain by the rule in about 4 cases of 10 | low |
+| Verdict "adds structure" | unlikely (about 15%) | low |
+| F3 against F2 | no gain or worse | moderate |
+| Ridge on F2 against M0 | about equal | moderate |
+| Depth chosen for boosting | 1 or 2 | low |
+| Water group share of SHAP larger than heat | yes | high |
+| Barley and canola | as wheat | moderate |
+
+### 11. Software
+
+Current releases on PyPI on 2026-12-30, all for Python 3.12: scikit-learn 1.10.0, xgboost 3.5.0, lightgbm 4.7.0, shap 0.54.1 (which requires numpy 2 or later; the environment holds numpy 2.4.4 and pandas 3.0.2). Each is added to `requirements.txt` in the commit of its first import, with the installed version as the lower bound. Whether they run with pandas 3 is checked first in Step 02; arrays, not data frames, are passed to them. CPU only, one thread inside a model, folds in parallel. Functions take the panel as an argument, as in Phase 06, so that Phase 09 can pass another spatial unit.
+
+### 12. Steps
+
+| Step | Content |
+|---|---|
+| 07 s01 | This design |
+| 07 s02 | Feature table for F1–F3; validation code (folds, nested tuning, trend inside the training seasons) with tests on synthetic data; models 1–5 in seasons left out; the synthetic runs of §7; libraries |
+| 07 s03 | Wheat: tuning, tree models, primary rule applied; secondary tables |
+| 07 s04 | Wheat: SHAP, dependence, stability |
+| 07 s05 | Regions left out; blocks of seasons |
+| 07 s06 | Barley and canola with the tagged code |
+| 07 s07 | Quantile boosting (exploratory) |
+| 07 s08 | Notebook 07, methodology §12, scope patch, README, phase closure |
+
+Models 2–5 on wheat in Step 02 are linear models on the folds of Phase 06 and are run before any tree model; the code of Step 03 is committed before its first run.
+
+### 13. Limits known in advance
+
+- About 35 seasons carry the information. The primary test has little power; a real gain of a few points would not be detected.
+- Leaving out one season at a time lets later seasons inform earlier ones. This measures how well the relation is described, as in Phase 06, and is not a forecast.
+- The flowering window is fixed for the country, and a regional mean of screen temperature stands in for the crop.
+- The wording rules of Phase 06 hold: never "heat is harmless", no search for another threshold, no ranking of single regions.
+
+### 14. Departures from the plan in scope §5.4
+
+- Whole seasons are left out as the main scheme; regions are left out as a second scheme with the season removed as well. Leaving out regions alone, as planned, leaks the season.
+- Features include within-region percentiles in F3 only; the primary set uses regional means.
+
+Scope patch at phase closure.
+
+**Impact:** Phase 07 is designed. Nothing was fitted. Next: Step 02.
